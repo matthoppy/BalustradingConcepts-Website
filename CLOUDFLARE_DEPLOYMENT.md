@@ -162,13 +162,14 @@ Then set the secrets locally:
 ```bash
 npx wrangler pages secret put RESEND_API_KEY
 npx wrangler pages secret put TURNSTILE_SECRET_KEY
+npx wrangler pages secret put LEAD_INTAKE_TOKEN
 ```
 
 ## Email Configuration
 
 Emails are sent via Resend from the Pages Function:
 - **From**: `Balustrading Concepts NZ <noreply@balustrading.co.nz>`
-- **To**: `admin@balustrading.co.nz`
+- **To**: `admin@balustrading.co.nz` and `kevin@balustrading.co.nz`
 - **Subject**: `New Quote Request from [Name]`
 
 To change these settings, edit `functions/api/submit-contact-form.ts` and

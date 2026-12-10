@@ -97,6 +97,7 @@ Other Notes: ${data.otherNotes || "N/A"}
           email: data.email,
           message,
           captchaToken: captchaValue,
+          page_url: window.location.href,
           // For the admin dashboard: which form, and every field by name.
           kind: "heatpump",
           source: "heatpump-form",

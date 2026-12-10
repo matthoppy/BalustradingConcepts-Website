@@ -47,6 +47,9 @@ export interface Env {
   TURNSTILE_SECRET_KEY?: string;
   BUSINESS_EMAIL?: string;
   FROM_EMAIL?: string;
+  // Server-only token for POST https://portal.balustrading.co.nz/api/leads.
+  // Never sent to the browser.
+  LEAD_INTAKE_TOKEN?: string;
   // The dashboard (functions/admin-api)
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;

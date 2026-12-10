@@ -206,6 +206,9 @@ describe("QuoteFormModal", () => {
       expect(body.phone).toBe("0211234567");
       expect(body.email).toBe("john@example.com");
       expect(body.captchaToken).toBe("test-token");
+      expect(body.page_url).toBe(window.location.href);
+      expect(JSON.stringify(body)).not.toMatch(/LEAD_INTAKE|X-Lead-Token/);
+      expect(fetchCall[0]).toBe("/api/submit-contact-form");
       expect(body.message).toContain("Company Name: Test Co");
       expect(body.message).toContain("Site Address: 123 Test St");
       expect(body.message).toContain("Site Suburb: Auckland");

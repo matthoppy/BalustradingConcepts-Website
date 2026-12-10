@@ -18,6 +18,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Backend: **Cloudflare Pages Function** at `functions/api/submit-contact-form.ts` (logic in `functions/_lib/enquiries.ts`).
   - Verifies Cloudflare Turnstile token via `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
   - Keeps the enquiry in D1 (`DB` binding) with the photo in KV (`FILES_KV`) for the admin dashboard; never fatal if unbound.
+  - POSTs a lead to `https://portal.balustrading.co.nz/api/leads` with header `X-Lead-Token` from the Pages secret `LEAD_INTAKE_TOKEN` (never sent to the browser). Body: `{name, email, phone, address, suburb, message, product, source: "website", page_url}`. A CRM failure is logged and does not block the email or the success response.
   - Emails the office via Resend (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement.
 - **Supabase is not used.** The form used to call a Supabase Edge Function; that was removed in commit `00bd09c`.
 
@@ -42,7 +43,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 ## Email — Resend
 - Pages env var: **`RESEND_API_KEY`** (Production).
 - From: `Balustrading Concepts NZ <noreply@balustrading.co.nz>`
-- To: `admin@balustrading.co.nz`
+- To: `admin@balustrading.co.nz` and `kevin@balustrading.co.nz` (Kevin is always copied; `BUSINESS_EMAIL` still overrides the first address)
 - `balustrading.co.nz` must be a verified sending domain in Resend (SPF + DKIM + DMARC records live on Cloudflare DNS).
 
 ## Working with deployments
