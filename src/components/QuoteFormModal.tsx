@@ -85,6 +85,7 @@ Other Notes: ${data.otherNotes || 'N/A'}
           email: data.email,
           message: message,
           captchaToken: captchaValue,
+          page_url: window.location.href,
           // For the admin dashboard: which form, and every field by name.
           kind: 'balustrade',
           source: 'quote-modal',

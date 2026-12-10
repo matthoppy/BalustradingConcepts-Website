@@ -170,9 +170,12 @@ and every status change and note is kept in the enquiry's history with who
 made it. The Overview shows what is waiting for a reply and flags anything
 not contacted within a day.
 
-The email to admin@balustrading.co.nz now carries the enquiry number in its
-subject and a link straight to the enquiry in the dashboard, and the
-customer receives an acknowledgement with the office number.
+The email to admin@balustrading.co.nz and kevin@balustrading.co.nz carries
+the enquiry number in its subject and a link straight to the enquiry in the
+dashboard, and the customer receives an acknowledgement with the office
+number. The same submission is also posted to the portal CRM
+(`LEAD_INTAKE_TOKEN` on this Pages project, header `X-Lead-Token`). A CRM
+failure is logged and does not stop the email.
 
 ## Switching the file store to R2
 

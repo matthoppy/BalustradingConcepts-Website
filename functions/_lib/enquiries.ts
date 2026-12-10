@@ -63,6 +63,8 @@ export interface EnquiryInput {
   message: string;
   captchaToken: string;
   photo: EnquiryPhotoInput | null;
+  /** Page the visitor submitted from, when the form sent one. */
+  pageUrl: string;
 }
 
 export interface EnquiryPhoto {
@@ -149,6 +151,7 @@ export function readEnquiry(body: unknown): EnquiryInput {
     message: text(b.message, 8000),
     captchaToken: text(b.captchaToken, 4000),
     photo,
+    pageUrl: text(b.page_url, 500) || text(b.pageUrl, 500),
   };
 }
 
@@ -352,6 +355,98 @@ export function customerHtml(q: EnquiryInput, businessEmail: string): string {
         <p style="margin-top:28px;">Balustrading Concepts NZ<br><span style="color:#777;">661a Rosebank Road, Avondale, Auckland</span></p>
       </div>
     </div>`;
+}
+
+/** Always copied on the office enquiry email, alongside BUSINESS_EMAIL. */
+export const KEVIN_EMAIL = 'kevin@balustrading.co.nz';
+
+/** CRM lead intake. The matching endpoint is added on the portal (201 on success). */
+export const CRM_LEADS_URL = 'https://portal.balustrading.co.nz/api/leads';
+
+const CRM_TIMEOUT_MS = 8000;
+
+/** Office recipients. Kevin is always included; a duplicate address is sent once. */
+export function enquiryRecipients(businessEmail: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of [businessEmail, KEVIN_EMAIL]) {
+    const email = raw.trim();
+    const key = email.toLowerCase();
+    if (!email || seen.has(key)) continue;
+    seen.add(key);
+    out.push(email);
+  }
+  return out;
+}
+
+/** An http(s) URL, or empty. Anything else (including javascript:) is dropped. */
+export function safePageUrl(value: string | null | undefined): string {
+  const v = (value || '').trim().slice(0, 500);
+  if (!v) return '';
+  try {
+    const u = new URL(v);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    return u.toString();
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Product line for the CRM. The quote forms are balustrade enquiries; the
+ * heat pump form names the cover, and the style when the visitor picked one.
+ */
+export function leadProduct(q: EnquiryInput): string {
+  if (q.kind === 'heatpump') {
+    const style = q.fields.style;
+    return style ? `Heat pump cover (${style})` : 'Heat pump cover';
+  }
+  return 'Balustrade';
+}
+
+/** The portal contract. `source` is always `website`; the form's own source stays on the dashboard copy. */
+export function leadBody(q: EnquiryInput, pageUrl: string): Record<string, string> {
+  const address = [q.siteAddress, q.postcode].filter(Boolean).join(', ');
+  return {
+    name: q.name,
+    email: q.email,
+    phone: q.phone,
+    address,
+    suburb: q.suburb,
+    message: q.message,
+    product: leadProduct(q),
+    source: 'website',
+    page_url: pageUrl,
+  };
+}
+
+/**
+ * Create the CRM lead. Never throws: a failure is logged and the caller
+ * still emails and answers success. The token stays in the request header.
+ */
+export async function postCrmLead(env: Env, q: EnquiryInput, pageUrl: string): Promise<boolean> {
+  if (!env.LEAD_INTAKE_TOKEN) {
+    console.error('LEAD_INTAKE_TOKEN is not set; the enquiry was not sent to the CRM');
+    return false;
+  }
+  try {
+    const res = await fetch(CRM_LEADS_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Lead-Token': env.LEAD_INTAKE_TOKEN,
+      },
+      body: JSON.stringify(leadBody(q, pageUrl)),
+      signal: AbortSignal.timeout(CRM_TIMEOUT_MS),
+    });
+    if (res.status === 201) return true;
+    const detail = await res.text().catch(() => '');
+    console.error('CRM lead intake failed', res.status, detail.slice(0, 300));
+    return false;
+  } catch (err) {
+    console.error('CRM lead intake failed', err instanceof Error ? err.message : String(err));
+    return false;
+  }
 }
 
 export async function sendEmail(env: Env, payload: Record<string, unknown>): Promise<boolean> {
