@@ -69,6 +69,9 @@ describe('readEnquiry', () => {
     expect(q.source).toBe('quote-form');
     expect(q.photo?.tooBig).toBe(true);
     expect(readEnquiry({ kind: 'heatpump' }).source).toBe('heatpump-form');
+    expect(readEnquiry({ kind: 'fencing' }).source).toBe('fencing-form');
+    expect(readEnquiry({ kind: 'fencing' }).kind).toBe('fencing');
+    expect(readEnquiry({ kind: 'nonsense' }).kind).toBe('balustrade');
   });
 });
 

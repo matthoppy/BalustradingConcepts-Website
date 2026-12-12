@@ -58,6 +58,13 @@ export function mapsUrl(e: Enquiry): string | null {
 
 /** The one-line summary under the name in the list. */
 export function headline(e: Enquiry): string {
+  if (e.kind === 'fencing') {
+    const parts = [e.fields.fenceRange || 'Fencing'];
+    if (e.fields.totalLinealMetres) parts.push(e.fields.totalLinealMetres.replace(/\s*m$/i, '') + ' m');
+    if (e.fields.fenceHeight) parts.push(`${e.fields.fenceHeight} high`);
+    if (e.fields.fenceUse) parts.push(e.fields.fenceUse.toLowerCase());
+    return parts.join(' · ');
+  }
   if (e.kind === 'heatpump') {
     const parts = [e.fields.style && e.fields.style !== 'Not sure' ? `${e.fields.style} cover` : 'Heat pump cover'];
     if (e.fields.quantity && e.fields.quantity !== '1') parts.push(`× ${e.fields.quantity}`);
@@ -79,7 +86,8 @@ export function protectsFall(e: Enquiry): boolean {
 
 export function mailto(e: Enquiry): string {
   if (!e.email) return '#';
-  const subject = e.kind === 'heatpump' ? `Your heat pump cover enquiry ${e.id}` : `Your balustrade quote ${e.id}`;
+  const subject =
+    e.kind === 'heatpump' ? `Your heat pump cover enquiry ${e.id}` : e.kind === 'fencing' ? `Your fencing quote ${e.id}` : `Your balustrade quote ${e.id}`;
   return `mailto:${e.email}?subject=${encodeURIComponent(subject)}`;
 }
 
@@ -96,6 +104,8 @@ export function sourceName(source: string | null): string {
       return '"Request a quote" button';
     case 'heatpump-form':
       return 'heat pump covers page';
+    case 'fencing-form':
+      return 'fencing page';
     default:
       return source || 'the website';
   }
