@@ -193,7 +193,7 @@ Other Notes: ${data.otherNotes || "N/A"}
           </label>
           <select id="fe-use" name="fenceUse" className={inputClass} value={use} onChange={(e) => setUse(e.target.value)}>
             <option value="">Select</option>
-            {(Object.keys(USE_LABEL) as FenceUse[]).map((u) => (
+            {(["boundary", "pool"] as FenceUse[]).map((u) => (
               <option key={u} value={USE_LABEL[u]}>
                 {USE_LABEL[u]}
               </option>

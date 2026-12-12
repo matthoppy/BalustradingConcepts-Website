@@ -41,7 +41,7 @@ export const FENCE_RANGES: FenceRange[] = [
     boundaryCentresMm: 2300,
     deckCentresMm: 1175,
     pathCentresMm: 1175,
-    notes: ["Rakeable panel up to 35°", "Fixes in-ground, to timber or concrete decks, masonry and retaining walls"],
+    notes: ["Rakeable panel up to 35°", "Fixes in-ground, to concrete, masonry and retaining walls"],
   },
   {
     id: "vecta",
@@ -105,7 +105,7 @@ export const FENCE_RANGES: FenceRange[] = [
     uses: ["boundary", "pool", "balustrade"],
     boundaryCentresMm: 2400,
     pathCentresMm: 2400,
-    notes: ["Balustrade on paths, stairs and retaining walls only (0.35 kN/m), not decks"],
+    notes: [],
   },
   {
     id: "modepanel-arc",
@@ -119,7 +119,7 @@ export const FENCE_RANGES: FenceRange[] = [
     deckCentresMm: 1200,
     pathCentresMm: 2435,
     deckCentresByHeight: { 950: 1950, 1200: 1700, 1500: 1400, 1800: 1200 },
-    notes: ["As a balustrade: in-ground or timber retaining wall fixing", "Deck loading shortens post centres as the panel gets taller"],
+    notes: [],
   },
   {
     id: "picketpanel",
@@ -134,7 +134,7 @@ export const FENCE_RANGES: FenceRange[] = [
     pathCentresMm: 1650,
     deckCentresByHeight: { 950: 2080, 1200: 2080, 1500: 2000, 1800: 1650 },
     pathCentresByHeight: { 950: 2490, 1200: 2490, 1500: 2000, 1800: 1650 },
-    notes: ["Post centres shorten at 1500 and 1800 high and in high wind zones", "As a balustrade: in-ground or retaining wall fixing"],
+    notes: ["Post centres shorten at 1500 and 1800 high and in high wind zones"],
   },
   {
     id: "sleekwall",

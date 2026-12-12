@@ -11,11 +11,10 @@ import {
   USE_LABEL,
   estimateRun,
   maxCentresMm,
-  type BalustradeLoad,
   type FenceUse,
 } from "@/data/fencing";
 
-const USES: FenceUse[] = ["boundary", "pool", "balustrade"];
+const USES: FenceUse[] = ["boundary", "pool"];
 
 const Fencing = () => {
   useEffect(() => {
@@ -24,23 +23,22 @@ const Fencing = () => {
 
   const [filter, setFilter] = useState<FenceUse | "all">("all");
   const [use, setUse] = useState<FenceUse>("boundary");
-  const [load, setLoad] = useState<BalustradeLoad>("deck");
   const [rangeId, setRangeId] = useState(FENCE_RANGES[0].id);
   const [height, setHeight] = useState(FENCE_RANGES[0].heights[0]);
   const [lengthM, setLengthM] = useState("20");
 
   const shown = filter === "all" ? FENCE_RANGES : FENCE_RANGES.filter((r) => r.uses.includes(filter));
-  const forUse = FENCE_RANGES.filter((r) => r.uses.includes(use) && maxCentresMm(r, use, load) != null);
+  const forUse = FENCE_RANGES.filter((r) => r.uses.includes(use) && maxCentresMm(r, use) != null);
   const range = forUse.find((r) => r.id === rangeId) ?? forUse[0];
   const heightOk = range && range.heights.includes(height) ? height : range?.heights[0];
-  const centres = range ? maxCentresMm(range, use, load, heightOk) : null;
+  const centres = range ? maxCentresMm(range, use, undefined, heightOk) : null;
   const est = centres ? estimateRun(Number(lengthM), centres) : null;
   const estimateText = useMemo(
     () =>
       range && est
-        ? `${range.name}, ${heightOk} high, ${lengthM} m as ${USE_LABEL[use].toLowerCase()}${use === "balustrade" ? (load === "deck" ? " on a deck" : " on a path or retaining wall") : ""}: about ${est.bays} bays and ${est.posts} posts at ${est.centresMm} mm centres`
+        ? `${range.name}, ${heightOk} high, ${lengthM} m as ${USE_LABEL[use].toLowerCase()}: about ${est.bays} bays and ${est.posts} posts at ${est.centresMm} mm centres`
         : undefined,
-    [range, est, heightOk, lengthM, use, load],
+    [range, est, heightOk, lengthM, use],
   );
 
   const chip = (active: boolean) =>
@@ -50,12 +48,12 @@ const Fencing = () => {
   return (
     <>
       <Seo
-        title="Aluminium Fencing Auckland | Boundary, Pool & Balustrade Fences | Balustrading Concepts"
-        description="Aluminium and steel boundary fences, pool fences and fences that double as balustrades. Supplied and installed across Auckland, with engineer-approved fixing details."
+        title="Aluminium Fencing Auckland | Boundary & Pool Fences | Balustrading Concepts"
+        description="Aluminium and steel boundary, privacy and pool fences with matching gates. Supplied and installed across Auckland."
         path="/fencing"
         jsonLd={serviceJsonLd(
           "Fencing",
-          "Boundary, privacy, pool and balustrade-rated aluminium and steel fencing, supplied and installed across Auckland.",
+          "Boundary, privacy and pool fencing in aluminium and steel, supplied and installed across Auckland.",
           "/fencing",
         )}
       />
@@ -67,15 +65,14 @@ const Fencing = () => {
           <div className="container mx-auto px-6 text-center max-w-4xl">
             <h1 className="text-4xl md:text-6xl font-black uppercase tracking-wider mb-6">Fencing</h1>
             <p className="text-lg md:text-xl opacity-90 mb-8">
-              Boundary, privacy and pool fences in aluminium and steel, including fences that are engineered to work as a
-              balustrade on decks, paths and retaining walls.
+              Boundary, privacy and pool fences in aluminium and steel, with gates made to match.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button variant="hero" asChild>
                 <a href="#quote">Estimate &amp; Request a Quote</a>
               </Button>
               <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
-                <a href="#balustrade">Fences you can use as a balustrade</a>
+                <a href="#ranges">See the fence styles</a>
               </Button>
             </div>
           </div>
@@ -91,8 +88,7 @@ const Fencing = () => {
                 made to match.
               </p>
               <p className="text-muted-foreground mb-6 leading-relaxed">
-                Because we are balustrade specialists, we can carry one look from the street boundary to the pool and up
-                onto the deck, and tell you where a fence has to be built as a barrier.
+                We can carry one look and one colour from the street boundary to the pool.
               </p>
               <div className="bg-primary/10 border-l-4 border-primary p-6">
                 <h3 className="font-bold text-foreground mb-2 flex items-center gap-2">
@@ -102,7 +98,6 @@ const Fencing = () => {
                   <li>Most fences up to 2.5 m high do not need a building consent, but your district plan may limit height on a boundary or the road front.</li>
                   <li>Under the Fencing Act 1978 a neighbour can be asked to share the cost of an adequate boundary fence. Give them notice before you start.</li>
                   <li>A pool fence must be at least 1.2 m high with self-closing, self-latching gates (NZBC F9).</li>
-                  <li>Where someone could fall 1 m or more, the fence is a barrier and must meet NZBC F4. See below.</li>
                 </ul>
               </div>
             </div>
@@ -113,7 +108,7 @@ const Fencing = () => {
                 {[
                   "Aluminium that will not rot, warp or rust, powder coated to suit",
                   "Steel privacy panels that look the same on both sides",
-                  "Engineer-approved post fixing for in-ground, deck, concrete and retaining walls",
+                  "Posts set in-ground or fixed to concrete and retaining walls",
                   "Matching pedestrian and driveway gates",
                   "Fencing and balustrades from one team, one colour",
                   "Supply only, or supplied and installed across Auckland",
@@ -149,11 +144,8 @@ const Fencing = () => {
                   <p className="text-muted-foreground text-sm mb-3">{r.look}</p>
                   <p className="text-sm text-foreground mb-3">Heights: {r.heights.join(", ")} mm</p>
                   <div className="flex flex-wrap gap-1 mb-3">
-                    {r.uses.map((u) => (
-                      <span
-                        key={u}
-                        className={`text-xs px-2 py-0.5 border ${u === "balustrade" ? "border-primary text-primary font-semibold" : "border-border text-muted-foreground"}`}
-                      >
+                    {r.uses.filter((u) => USES.includes(u)).map((u) => (
+                      <span key={u} className="text-xs px-2 py-0.5 border border-border text-muted-foreground">
                         {USE_LABEL[u]}
                       </span>
                     ))}
@@ -168,52 +160,6 @@ const Fencing = () => {
                 </article>
               ))}
             </div>
-          </div>
-        </section>
-
-        <section className="py-16 bg-background" id="balustrade">
-          <div className="container mx-auto px-6 max-w-5xl">
-            <h2 className="text-3xl font-bold text-foreground mb-4">Fences you can use as a balustrade</h2>
-            <p className="text-muted-foreground mb-6 leading-relaxed">
-              These fences carry an engineer's producer statement (PS1) for NZBC F4 when they are built to the
-              manufacturer's details. A deck on a house needs the heavier 0.75 kN/m rating; paths, stairs and retaining
-              walls that are not next to a deck need 0.35 kN/m. The barrier must finish at least 1.0 m above the deck or
-              ground. Any substitute part voids the PS1, so we build them exactly to the detail.
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm border border-border">
-                <thead className="bg-muted">
-                  <tr>
-                    <th className="text-left p-3">Fence</th>
-                    <th className="text-left p-3">Heights</th>
-                    <th className="text-left p-3">Deck (0.75 kN/m), max post centres</th>
-                    <th className="text-left p-3">Path or retaining wall (0.35 kN/m)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {FENCE_RANGES.filter((r) => r.uses.includes("balustrade")).map((r) => {
-                    const fmt = (byH?: Record<number, number>, flat?: number) =>
-                      byH
-                        ? `${Math.min(...Object.values(byH))} to ${Math.max(...Object.values(byH))} mm by height`
-                        : flat
-                          ? `${flat} mm`
-                          : "Not for decks";
-                    return (
-                      <tr key={r.id} className="border-t border-border">
-                        <td className="p-3 font-medium">{r.name}</td>
-                        <td className="p-3">{r.heights.join(", ")}</td>
-                        <td className="p-3">{fmt(r.deckCentresByHeight, r.deckCentresMm)}</td>
-                        <td className="p-3">{fmt(r.pathCentresByHeight, r.pathCentresMm)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <p className="text-xs text-muted-foreground mt-3">
-              Not rated as balustrades: SleekWall, ColourPanel, ColourSlat and SmartWall. Picket post centres also depend
-              on the wind zone; very high wind zones are engineered per job.
-            </p>
           </div>
         </section>
 
@@ -238,17 +184,6 @@ const Fencing = () => {
                     ))}
                   </select>
                 </div>
-                {use === "balustrade" && (
-                  <div>
-                    <label className="block text-sm font-medium mb-1" htmlFor="est-load">
-                      Where?
-                    </label>
-                    <select id="est-load" className={inputClass} value={load} onChange={(e) => setLoad(e.target.value as BalustradeLoad)}>
-                      <option value="deck">Deck or balcony</option>
-                      <option value="path">Path, stair or retaining wall</option>
-                    </select>
-                  </div>
-                )}
                 <div>
                   <label className="block text-sm font-medium mb-1" htmlFor="est-range">
                     Fence style
