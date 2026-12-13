@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { CalendarCheck, CalendarClock, CalendarX, Info, Snowflake, Sparkles, X } from "lucide-react";
+import { CalendarCheck, CalendarClock, CalendarX, Snowflake, Sparkles, X } from "lucide-react";
 import {
   DISMISS_KEY_PREFIX,
   formatNoticeDate,
@@ -78,10 +78,10 @@ const HolidayNoticeModal = ({ notice = holidayNotice, today }: Props) => {
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/60 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
-          className="fixed left-1/2 top-1/2 z-[60] flex max-h-[92vh] w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden bg-background shadow-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+          className="fixed left-1/2 top-1/2 z-[60] flex max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden bg-background shadow-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
         >
           {/* Header */}
-          <div className="relative overflow-hidden bg-primary px-6 pb-6 pt-7 text-center text-primary-foreground">
+          <div className="relative shrink-0 overflow-hidden bg-primary px-6 pb-5 pt-6 sm:pb-6 sm:pt-7 text-center text-primary-foreground">
             <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-32 w-32 rounded-full border border-white/15" />
             <div aria-hidden className="pointer-events-none absolute -bottom-12 -right-8 h-36 w-36 rounded-full border border-white/15" />
             <DialogPrimitive.Close
@@ -101,7 +101,7 @@ const HolidayNoticeModal = ({ notice = holidayNotice, today }: Props) => {
           </div>
 
           {/* Body */}
-          <div className="overflow-y-auto px-6 py-5 text-sm leading-relaxed text-foreground">
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-foreground">
             <DialogPrimitive.Description>
               Our office and workshop close over the Christmas and New Year break. Here are the dates:
             </DialogPrimitive.Description>
@@ -132,20 +132,12 @@ const HolidayNoticeModal = ({ notice = holidayNotice, today }: Props) => {
               or send an enquiry through the website.
             </p>
 
-            <div className="mt-4 flex gap-3 border-l-4 border-primary bg-primary/5 px-4 py-3">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <p>
-                Need balustrades, pool fencing or a heat pump cover before the break? Get your order in early so we can
-                fit it in.
-              </p>
-            </div>
-
             <p className="mt-5 text-center font-semibold text-primary">Merry Christmas & Happy New Year!</p>
             <p className="mt-1 text-center text-xs italic text-muted-foreground">From the Balustrading Concepts team</p>
           </div>
 
           {/* Footer */}
-          <div className="border-t border-border px-6 py-4">
+          <div className="shrink-0 border-t border-border px-6 py-4">
             <DialogPrimitive.Close className="w-full bg-primary py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
               Got it, thanks
             </DialogPrimitive.Close>
