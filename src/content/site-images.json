@@ -15,6 +15,11 @@
     "alt": "Aluminium heat pump cover",
     "v": 1
   },
+  "fencingHero": {
+    "src": "/images/site/fencing-hero.jpg",
+    "alt": "Black aluminium slat fence on top of a retaining wall",
+    "v": 1
+  },
   "about": [
     {
       "src": "/images/site/about-image.jpg",

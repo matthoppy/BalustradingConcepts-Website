@@ -8,6 +8,7 @@ import FencingQuoteForm from "@/components/FencingQuoteForm";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import StyleSwitcher from "@/components/StyleSwitcher";
 import { FENCE_PHOTOS } from "@/data/fencingPhotos";
+import { imageUrl, siteImages } from "@/content/siteImages";
 import {
   FENCE_RANGES,
   USE_LABEL,
@@ -16,7 +17,12 @@ import {
   type FenceUse,
 } from "@/data/fencing";
 
+const heroImage = imageUrl(siteImages.fencingHero);
+
 const USES: FenceUse[] = ["boundary", "pool"];
+
+/** The panel-and-post estimator beside the quote form. Hidden for now (Matt, 13 Dec 2026): set to true to bring it back. */
+const SHOW_QUICK_ESTIMATE = false;
 
 const SWITCHER_STYLES = FENCE_RANGES.filter((r) => FENCE_PHOTOS[r.id]).map((r) => {
   const photo = FENCE_PHOTOS[r.id];
@@ -75,20 +81,28 @@ const Fencing = () => {
       <Navigation />
       <FixedContactButtons />
 
-      <main className="pt-24">
-        <section className="bg-foreground text-background py-20">
-          <div className="container mx-auto px-6 text-center max-w-4xl">
-            <h1 className="text-4xl md:text-6xl font-black uppercase tracking-wider mb-6">Fencing</h1>
-            <p className="text-lg md:text-xl opacity-90 mb-8">
-              Boundary, privacy and pool fences in aluminium and steel, with gates made to match.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="hero" asChild>
-                <a href="#quote">Estimate &amp; Request a Quote</a>
-              </Button>
-              <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
-                <a href="#ranges">See the fence styles</a>
-              </Button>
+      <main>
+        {/* Hero Section */}
+        <section className="relative h-screen w-full overflow-hidden">
+          <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${heroImage})` }}>
+            <div className="absolute inset-0 bg-overlay/50" />
+          </div>
+          <div className="relative h-full flex items-center justify-center text-center px-6">
+            <div className="max-w-5xl">
+              <h1 className="text-5xl md:text-7xl font-black text-primary-foreground uppercase tracking-wider mb-6 animate-fade-in">
+                Fencing
+              </h1>
+              <p className="text-xl md:text-2xl text-primary-foreground/90 mb-8 max-w-3xl mx-auto font-light">
+                Boundary, privacy and pool fences in aluminium and steel, with gates made to match
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button variant="hero" asChild>
+                  <a href="#quote">{SHOW_QUICK_ESTIMATE ? "Estimate & Request a Quote" : "Request a Quote"}</a>
+                </Button>
+                <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
+                  <a href="#ranges">See the fence styles</a>
+                </Button>
+              </div>
             </div>
           </div>
         </section>
@@ -187,7 +201,8 @@ const Fencing = () => {
         </section>
 
         <section className="py-16 bg-muted/40" id="quote">
-          <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-12 items-start">
+          <div className={`container mx-auto px-6 ${SHOW_QUICK_ESTIMATE ? "grid lg:grid-cols-2 gap-12 items-start" : "max-w-3xl"}`}>
+            {SHOW_QUICK_ESTIMATE && (
             <div className="bg-card border border-border p-8">
               <h2 className="text-2xl font-bold text-card-foreground mb-2">Quick estimate</h2>
               <p className="text-muted-foreground text-sm mb-6">
@@ -254,16 +269,21 @@ const Fencing = () => {
                 )}
               </div>
             </div>
+            )}
 
             <div className="bg-card border border-border p-8">
               <h2 className="text-2xl font-bold text-card-foreground mb-6">Request a fencing quote</h2>
-              <FencingQuoteForm
-                selectedRange={range?.name}
-                selectedUse={use}
-                selectedHeight={heightOk ? String(heightOk) : undefined}
-                selectedLength={lengthM}
-                estimate={estimateText}
-              />
+              {SHOW_QUICK_ESTIMATE ? (
+                <FencingQuoteForm
+                  selectedRange={range?.name}
+                  selectedUse={use}
+                  selectedHeight={heightOk ? String(heightOk) : undefined}
+                  selectedLength={lengthM}
+                  estimate={estimateText}
+                />
+              ) : (
+                <FencingQuoteForm />
+              )}
             </div>
           </div>
         </section>
