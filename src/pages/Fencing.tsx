@@ -217,6 +217,37 @@ const Fencing = () => {
           </div>
         </section>
 
+        <section className="py-16 bg-muted/40" id="gates">
+          <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+            <img
+              src="/images/site/gallery-46.jpg"
+              alt="Black aluminium fence and matching gate in front of a new Millwater home"
+              className="w-full aspect-[4/3] object-cover border border-border"
+              loading="lazy"
+            />
+            <div>
+              <h2 className="text-3xl font-bold text-foreground mb-4">Gates to match</h2>
+              <p className="text-muted-foreground mb-4 leading-relaxed">
+                Every fence we install can have pedestrian or driveway gates made in the same panel and colour, so the
+                gate reads as part of the fence line. Pool gates close and latch by themselves and open away from the
+                pool, as NZBC F9 requires.
+              </p>
+              <p className="text-muted-foreground mb-6 leading-relaxed">
+                We make gates as part of a fence, pool fence or balustrade job. Tell us how many you need and where when
+                you ask for a quote.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button variant="hero" asChild>
+                  <a href="#quote">Request a Quote</a>
+                </Button>
+                <Button variant="outline" size="lg" asChild>
+                  <Link to="/gates">More about gates</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section className="py-12 bg-background" id="pool">
           <div className="container mx-auto px-6 text-center">
             <h2 className="text-3xl font-bold text-foreground mb-4">Pool fencing</h2>
