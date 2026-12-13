@@ -201,9 +201,8 @@ Other Notes: ${data.otherNotes || "N/A"}
             <option value="" disabled>
               Select a style
             </option>
-            <option value="Asko">Asko — great value</option>
-            <option value="Chatham">Chatham — premium, minimal visibility</option>
-            <option value="Futuna">Futuna — no-toehold, maximum security</option>
+            <option value="Louvre">Louvre — horizontal louvre blades</option>
+            <option value="Slat">Slat — vertical slats</option>
             <option value="Not sure">Not sure — please advise</option>
           </select>
         </div>
@@ -218,7 +217,7 @@ Other Notes: ${data.otherNotes || "N/A"}
             className={inputClass}
             value={colour}
             onChange={(e) => setColour(e.target.value)}
-            placeholder="Dulux colour (25 standard options)"
+            placeholder="Dulux colour, e.g. Black or Ironsand"
           />
         </div>
       </div>

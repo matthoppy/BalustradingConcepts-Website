@@ -9,16 +9,13 @@ import HeatPumpCoverConfigurator from "@/components/HeatPumpCoverConfigurator";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import { coverStyles, sizesByStyle, sizeLabel } from "@/data/heatPumpCovers";
 import { imageUrl, siteImages } from "@/content/siteImages";
-import askoImage from "@/assets/asko-cover.jpg";
-import chathamImage from "@/assets/chatham-cover.jpg";
-import futunaImage from "@/assets/futuna-cover.jpg";
 
 const heroImage = imageUrl(siteImages.heatPumpHero);
 
+// Illustrations of our own covers in matt black (public/images/heatpump/).
 const styleImages: Record<string, string> = {
-  Asko: askoImage,
-  Chatham: chathamImage,
-  Futuna: futunaImage,
+  Louvre: "/images/heatpump/louvre.webp",
+  Slat: "/images/heatpump/slat.webp",
 };
 
 const HeatPumpCovers = () => {
@@ -26,7 +23,7 @@ const HeatPumpCovers = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  const [selectedStyle, setSelectedStyle] = useState("Asko");
+  const [selectedStyle, setSelectedStyle] = useState("Louvre");
   const [selectedSizeIndex, setSelectedSizeIndex] = useState(0);
   const [selectedColour, setSelectedColour] = useState("Black");
 
@@ -34,13 +31,13 @@ const HeatPumpCovers = () => {
   const selectedSize = sizes[Math.min(selectedSizeIndex, sizes.length - 1)];
 
   const features = [
-    "Architectural-grade NZ aluminium — strong, durable and non-rusting",
-    "Corrosion-resistant construction built for coastal conditions",
-    "Ventilated louvre design maintains the airflow your unit needs to perform",
-    "Open-backed enclosure keeps your unit accessible for servicing",
-    "25 standard Dulux powdercoat colours (custom colours on request)",
+    "Designed and built by us in Auckland, from architectural-grade aluminium",
+    "Front panel comes off with four screws and the lid lifts off, so servicing is easy",
+    "Louvre or vertical slat styles that keep the air moving around your unit",
+    "Powder coated aluminium with stainless steel fixings, so nothing rusts",
+    "Powder coated in the Dulux colour of your choice",
     "Six standard sizes, plus fully custom builds to your exact measurements",
-    "10-year warranty for residential use",
+    "Open back sits against the wall and leaves pipework clear",
     "Flat-packed for easy on-site assembly, or installed for you across Auckland",
   ];
 
@@ -56,12 +53,12 @@ const HeatPumpCovers = () => {
   return (
     <>
       <Seo
-        title="Aluminium Heat Pump Covers Auckland | ScreenPro Range"
-        description="NZ-made aluminium heat pump covers in 3 styles and 6 sizes, plus fully custom builds. 25 Dulux colours, 10-year warranty. Supplied and installed across Auckland."
+        title="Aluminium Heat Pump Covers Auckland | Made to Measure"
+        description="Aluminium heat pump covers designed and built in Auckland. Louvre or vertical slat, six standard sizes or made to measure, with a lift-off front for easy servicing. Supplied and installed across Auckland."
         path="/heat-pump-covers"
         jsonLd={serviceJsonLd(
           "Aluminium Heat Pump Covers",
-          "ScreenPro aluminium heat pump cover supply, custom fabrication and installation across Auckland.",
+          "Aluminium heat pump cover design, fabrication and installation across Auckland.",
           "/heat-pump-covers"
         )}
       />
@@ -112,22 +109,20 @@ const HeatPumpCovers = () => {
                   it needs to run efficiently, giving your home or building a clean, considered finish.
                 </p>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
-                  As an authorised UNEX fabricator, we supply and install the ScreenPro range — aluminium
-                  covers designed and manufactured in New Zealand from architectural-grade, non-rusting
-                  aluminium and finished in your choice of 25 standard Dulux powdercoat colours (with custom
-                  colours available on request).
+                  We design and build our own covers in our Auckland workshop, from architectural-grade,
+                  non-rusting aluminium, finished in the Dulux powdercoat colour of your choice. Choose
+                  horizontal louvre blades or vertical slats, in a standard size or made to measure.
                 </p>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Each cover is a three-sided enclosure — a front panel, two side panels and a lid — that
-                  sits over your unit with an open back against the wall. Generous internal clearances keep
-                  the unit accessible for servicing and let it breathe freely, so performance isn't
-                  compromised.
+                  sits over your unit with an open back against the wall. The front panel comes off with
+                  four screws and the lid lifts off, so your technician can get to the unit without moving
+                  the cover, and generous internal clearances let it breathe freely.
                 </p>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
-                  Every cover is built to last and backed by a 10-year residential warranty. Covers are
-                  flat-packed for straightforward on-site assembly, and standard sizes and colours are
-                  typically dispatched within 5–7 working days. Need something out of the ordinary? We also
-                  build fully custom covers — see custom builds below.
+                  Every cover is made to order. It can be supplied flat-packed for straightforward on-site
+                  assembly, or installed for you across Auckland. Need something out of the ordinary? We
+                  also build fully custom covers — see custom builds below.
                 </p>
               </div>
 
@@ -162,11 +157,11 @@ const HeatPumpCovers = () => {
                 Our Styles
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Three contemporary designs — tap a style to start building your cover
+                Two designs on the same easy-access frame — tap a style to start building your cover
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
               {coverStyles.map((style) => (
                 <a
                   key={style.name}
@@ -192,6 +187,9 @@ const HeatPumpCovers = () => {
                 </a>
               ))}
             </div>
+            <p className="text-center text-sm text-muted-foreground mt-6">
+              Illustrations of each style in matt black. Any Dulux powdercoat colour is available.
+            </p>
           </div>
         </section>
 
@@ -280,16 +278,15 @@ const HeatPumpCovers = () => {
               <div className="bg-card p-8 border border-border">
                 <h3 className="text-2xl font-bold text-card-foreground mb-4">Finishes & Colours</h3>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
-                  Choose from 25 standard Dulux powdercoat colours to match or complement your home, with
-                  additional custom colours available on request. The powdercoated architectural aluminium is
-                  low-maintenance and engineered to stand up to New Zealand's coastal and variable weather
-                  conditions.
+                  Choose a Dulux powdercoat colour to match or complement your joinery, cladding or roof.
+                  The powdercoated architectural aluminium is low-maintenance and made to stand up to New
+                  Zealand's coastal and variable weather conditions.
                 </p>
                 <h3 className="text-2xl font-bold text-card-foreground mb-4">Delivery & Installation</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Standard-size covers in standard colours are typically dispatched within 5–7 working days.
-                  Covers arrive flat-packed for easy on-site assembly, and our team can handle installation
-                  for you across Auckland.
+                  Every cover is made to order in our workshop, and we confirm the lead time with your
+                  quote. Covers can be supplied flat-packed for easy on-site assembly, or our team can
+                  handle installation for you across Auckland.
                 </p>
               </div>
             </div>
