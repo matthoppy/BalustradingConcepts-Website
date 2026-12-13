@@ -14,8 +14,17 @@ export const QUOTE_SERVICES = [
   "Other",
 ] as const;
 
-/** Optional: the balustrade style, if they know it. */
-export const BALUSTRADE_TYPES: string[] = [...UNEX_SYSTEMS.map(unexLabel), "Not sure yet"];
+const stylesIn = (...groups: string[]) =>
+  UNEX_SYSTEMS.filter((s) => groups.includes(s.group)).map(unexLabel);
+
+/**
+ * Optional second question: the style, only for services that have more than
+ * one, and only the styles of that service.
+ */
+export const STYLES_BY_SERVICE: Partial<Record<string, string[]>> = {
+  "Glass balustrade": stylesIn("framed-glass", "frameless"),
+  "Aluminium balustrade": stylesIn("framed", "postless"),
+};
 
 export const BUILDING_TYPES = ["Residential", "Commercial", "Apartments / multi-unit", "Other"] as const;
 
@@ -29,7 +38,7 @@ export interface QuotePrefill {
 const PAGE_PREFILL: Record<string, QuotePrefill> = {
   "/glass-balustrades": { service: "Glass balustrade" },
   "/aluminium-balustrades": { service: "Aluminium balustrade" },
-  "/mini-post-glass-balustrades": { service: "Mini post glass balustrade", balustradeType: "Mini Post Glass Balustrade" },
+  "/mini-post-glass-balustrades": { service: "Mini post glass balustrade" },
   "/gates": { service: "Gates" },
   "/pool-fencing": { service: "Pool fence" },
   "/fencing": { service: "Fencing" },

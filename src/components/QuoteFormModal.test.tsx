@@ -148,19 +148,18 @@ describe("QuoteFormModal", () => {
     });
   });
 
-  describe("Service and balustrade type", () => {
-    it("fills in the service and type from the page and keeps the type optional", () => {
-      render(
-        <QuoteFormModal
-          open={true}
-          onOpenChange={vi.fn()}
-          prefill={{ service: "Mini post glass balustrade", balustradeType: "Mini Post Glass Balustrade" }}
-        />,
-      );
-      expect(screen.getByLabelText(/^service/i)).toHaveValue("Mini post glass balustrade");
-      expect(screen.getByLabelText(/balustrade type/i)).toHaveValue("Mini Post Glass Balustrade");
+  describe("Service and style", () => {
+    it("fills in the service from the page and only asks the style for glass or aluminium", async () => {
+      render(<QuoteFormModal open={true} onOpenChange={vi.fn()} prefill={{ service: "Glass balustrade" }} />);
+      expect(screen.getByLabelText(/^service/i)).toHaveValue("Glass balustrade");
       expect(screen.getByLabelText(/^service/i)).toBeRequired();
-      expect(screen.getByLabelText(/balustrade type/i)).not.toBeRequired();
+      const style = screen.getByLabelText(/^style/i);
+      expect(style).not.toBeRequired();
+      expect(within(style).getByRole("option", { name: "Siena Framed Glass Balustrade" })).toBeInTheDocument();
+      expect(within(style).queryByRole("option", { name: /Ascot/ })).toBeNull();
+
+      await userEvent.setup().selectOptions(screen.getByLabelText(/^service/i), "Pool fence");
+      expect(screen.queryByLabelText(/^style/i)).toBeNull();
     });
   });
 

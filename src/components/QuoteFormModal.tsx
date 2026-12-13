@@ -74,7 +74,7 @@ Site Suburb: ${data.siteSuburb}
 Postcode: ${data.sitePostcode}
 Balustrade Height: ${data.balustradeHeight || 'N/A'}
 Service: ${data.service}
-Balustrade Type: ${data.balustradeType || 'N/A'}
+Style: ${data.balustradeType || 'N/A'}
 Building Type: ${data.buildingType}
 Location: ${data.location}
 Protecting Fall: ${data.protectingFall}

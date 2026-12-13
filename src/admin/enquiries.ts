@@ -9,7 +9,7 @@ import type { Enquiry } from './api/types';
 export const FIELD_LABELS: Record<string, string> = {
   companyName: 'Company',
   service: 'Service',
-  balustradeType: 'Balustrade type',
+  balustradeType: 'Style',
   buildingType: 'Building type',
   location: 'Location',
   protectingFall: 'Protecting a fall',

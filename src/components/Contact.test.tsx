@@ -97,7 +97,7 @@ describe("Contact (Quote Form)", () => {
   });
 
   describe("Form fields match between Contact and QuoteFormModal", () => {
-    it("has all 16 form fields (10 required + 6 optional)", () => {
+    it("has all 15 form fields (10 required + 5 optional) until a balustrade service is picked", () => {
       render(<Contact />);
 
       const form = document.querySelector("form")!;
@@ -122,8 +122,7 @@ describe("Contact (Quote Form)", () => {
       expect(fieldNames).toContain("requiredDate");
       expect(fieldNames).toContain("otherNotes");
       expect(fieldNames).toContain("service");
-      expect(fieldNames).toContain("balustradeType");
-      expect(fieldNames).toHaveLength(16);
+      expect(fieldNames).toHaveLength(15);
     });
   });
 
