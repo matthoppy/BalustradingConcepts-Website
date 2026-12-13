@@ -111,7 +111,7 @@ describe("QuoteFormModal", () => {
       expect(options).toHaveLength(5); // placeholder + 4 options
       expect(options[1]).toHaveTextContent("Residential");
       expect(options[2]).toHaveTextContent("Commercial");
-      expect(options[3]).toHaveTextContent("Pool Fence");
+      expect(options[3]).toHaveTextContent("Apartments / multi-unit");
       expect(options[4]).toHaveTextContent("Other");
     });
 
@@ -148,6 +148,22 @@ describe("QuoteFormModal", () => {
     });
   });
 
+  describe("Service and balustrade type", () => {
+    it("fills in the service and type from the page and keeps the type optional", () => {
+      render(
+        <QuoteFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          prefill={{ service: "Mini post glass balustrade", balustradeType: "Mini Post Glass Balustrade" }}
+        />,
+      );
+      expect(screen.getByLabelText(/^service/i)).toHaveValue("Mini post glass balustrade");
+      expect(screen.getByLabelText(/balustrade type/i)).toHaveValue("Mini Post Glass Balustrade");
+      expect(screen.getByLabelText(/^service/i)).toBeRequired();
+      expect(screen.getByLabelText(/balustrade type/i)).not.toBeRequired();
+    });
+  });
+
   describe("Form submission", () => {
     it("shows error toast when CAPTCHA is not completed", async () => {
       renderModal();
@@ -160,6 +176,7 @@ describe("QuoteFormModal", () => {
       await user.type(screen.getByLabelText(/site address/i), "123 Test St");
       await user.type(screen.getByLabelText(/site suburb/i), "Auckland");
       await user.type(screen.getByLabelText(/postcode/i), "1010");
+      await user.selectOptions(screen.getByLabelText(/^service/i), "Glass balustrade");
       await user.selectOptions(screen.getByLabelText(/building type/i), "Residential");
       await user.selectOptions(screen.getByLabelText(/location within building/i), "Exterior");
       await user.selectOptions(screen.getByLabelText(/protecting fall/i), "Yes, balustrading IS preventing a fall");
@@ -192,6 +209,7 @@ describe("QuoteFormModal", () => {
       await user.type(screen.getByLabelText(/site suburb/i), "Auckland");
       await user.type(screen.getByLabelText(/postcode/i), "1010");
       await user.type(screen.getByLabelText(/balustrade height/i), "1.2m");
+      await user.selectOptions(screen.getByLabelText(/^service/i), "Glass balustrade");
       await user.selectOptions(screen.getByLabelText(/building type/i), "Residential");
       await user.selectOptions(screen.getByLabelText(/location within building/i), "Exterior");
       await user.selectOptions(screen.getByLabelText(/protecting fall/i), "Yes, balustrading IS preventing a fall");
@@ -244,6 +262,7 @@ describe("QuoteFormModal", () => {
       await user.type(screen.getByLabelText(/site address/i), "456 Main Rd");
       await user.type(screen.getByLabelText(/site suburb/i), "Wellington");
       await user.type(screen.getByLabelText(/postcode/i), "6011");
+      await user.selectOptions(screen.getByLabelText(/^service/i), "Glass balustrade");
       await user.selectOptions(screen.getByLabelText(/building type/i), "Commercial");
       await user.selectOptions(screen.getByLabelText(/location within building/i), "Internal");
       await user.selectOptions(screen.getByLabelText(/protecting fall/i), "No, balustrading is NOT preventing a fall");

@@ -4,6 +4,8 @@ import { Button } from "./ui/button";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useToast } from "./ui/use-toast";
 import { useNavigate } from "react-router-dom";
+import QuoteServiceFields from "./QuoteServiceFields";
+import { BUILDING_TYPES, type QuotePrefill } from "@/content/quoteOptions";
 import {
   Dialog,
   DialogContent,
@@ -16,9 +18,11 @@ const TURNSTILE_SITE_KEY = "0x4AAAAAADOAJJhmHWvuf7PX";
 interface QuoteFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Service and style filled in from the page the form was opened on. */
+  prefill?: QuotePrefill;
 }
 
-const QuoteFormModal = ({ open, onOpenChange }: QuoteFormModalProps) => {
+const QuoteFormModal = ({ open, onOpenChange, prefill = {} }: QuoteFormModalProps) => {
   const [captchaValue, setCaptchaValue] = useState<string | null>(null);
   const recaptchaRef = useRef<TurnstileInstance>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -48,6 +52,8 @@ const QuoteFormModal = ({ open, onOpenChange }: QuoteFormModalProps) => {
       siteSuburb: formData.get('siteSuburb') as string,
       sitePostcode: formData.get('sitePostcode') as string,
       balustradeHeight: formData.get('balustradeHeight') as string,
+      service: formData.get('service') as string,
+      balustradeType: formData.get('balustradeType') as string,
       buildingType: formData.get('buildingType') as string,
       location: formData.get('location') as string,
       protectingFall: formData.get('protectingFall') as string,
@@ -67,6 +73,8 @@ Site Address: ${data.siteAddress}
 Site Suburb: ${data.siteSuburb}
 Postcode: ${data.sitePostcode}
 Balustrade Height: ${data.balustradeHeight || 'N/A'}
+Service: ${data.service}
+Balustrade Type: ${data.balustradeType || 'N/A'}
 Building Type: ${data.buildingType}
 Location: ${data.location}
 Protecting Fall: ${data.protectingFall}
@@ -96,6 +104,8 @@ Other Notes: ${data.otherNotes || 'N/A'}
             siteSuburb: data.siteSuburb,
             sitePostcode: data.sitePostcode,
             balustradeHeight: data.balustradeHeight,
+            service: data.service,
+            balustradeType: data.balustradeType,
             buildingType: data.buildingType,
             location: data.location,
             protectingFall: data.protectingFall,
@@ -155,6 +165,8 @@ Other Notes: ${data.otherNotes || 'N/A'}
         </DialogHeader>
 
         <form ref={formRef} onSubmit={handleSubmit} className="space-y-4 mt-4">
+          <QuoteServiceFields key={`${prefill.service ?? ""}|${prefill.balustradeType ?? ""}`} {...prefill} />
+
           {/* Company Name */}
           <div>
             <label htmlFor="companyName" className="block text-sm font-medium text-foreground mb-1">
@@ -285,10 +297,9 @@ Other Notes: ${data.otherNotes || 'N/A'}
               className="w-full px-4 py-2 bg-background border border-input focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors duration-300"
             >
               <option value="">Select building type</option>
-              <option value="Residential">Residential</option>
-              <option value="Commercial">Commercial</option>
-              <option value="Pool Fence">Pool Fence</option>
-              <option value="Other">Other</option>
+              {BUILDING_TYPES.map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
             </select>
           </div>
 
