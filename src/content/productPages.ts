@@ -3,13 +3,15 @@
  * Facts come from the Unex range data, the Juralco Matador flyer notes and the Fencing page; keep
  * new claims to things we can back up. Related projects are matched on the gallery "style" text.
  */
-import { UNEX_SYSTEMS, unexLabel, type UnexGroup } from "@/data/unexRange";
+import { UNEX_GROUP_LABEL, UNEX_SYSTEMS, unexLabel, type UnexGroup } from "@/data/unexRange";
 
 export interface ProductSystem {
   name: string;
   look: string;
   bestFor: string;
   image?: string;
+  /** Filter group label, e.g. "Framed Glass Balustrade". */
+  group?: string;
 }
 
 export interface ProductPageContent {
@@ -40,6 +42,7 @@ const unex = (groups: UnexGroup[]): ProductSystem[] =>
     look: s.look,
     bestFor: s.bestFor,
     image: s.image,
+    group: UNEX_GROUP_LABEL[s.group],
   }));
 
 const QUOTE_FAQ = {

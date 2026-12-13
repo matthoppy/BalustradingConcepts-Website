@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { quoteLink } from "@/lib/quoteForm";
 import TopRailOptions from "@/components/TopRailOptions";
+import SystemCards from "@/components/SystemCards";
 import { Link } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -103,21 +104,10 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
         </section>
 
         {page.systems && page.systems.length > 0 && (
-          <section className="py-16">
+          <section className="py-16 bg-muted/40">
             <div className="container mx-auto px-6">
-              <h2 className="text-3xl font-bold mb-8">{page.systemsHeading}</h2>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {page.systems.map((s) => (
-                  <article key={s.name} className="border border-border rounded-md overflow-hidden">
-                    {s.image && <img src={s.image} alt={`${s.name} illustration`} loading="lazy" className="w-full aspect-video object-cover" />}
-                    <div className="p-5">
-                      <h3 className="font-bold text-lg mb-2">{s.name}</h3>
-                      <p className="text-muted-foreground mb-2">{s.look}</p>
-                      <p className="text-sm"><span className="font-semibold">Best for:</span> {s.bestFor}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
+              <h2 className="text-3xl font-bold mb-8 text-center">{page.systemsHeading}</h2>
+              <SystemCards systems={page.systems} />
             </div>
           </section>
         )}
