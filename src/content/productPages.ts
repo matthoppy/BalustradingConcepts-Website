@@ -26,6 +26,9 @@ export interface ProductPageContent {
   points: string[];
   systemsHeading?: string;
   systems?: ProductSystem[];
+  /** Top rail profile codes from src/content/topRails.ts. */
+  topRails?: string[];
+  topRailsIntro?: string;
   faqs: { q: string; a: string }[];
   /** Lower-case words; a gallery project whose style or title contains one is shown as an example. */
   projectMatch: string[];
@@ -68,6 +71,8 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
       "Measured, fabricated and installed by our own Auckland team",
     ],
     systemsHeading: "Glass balustrade systems we install",
+    topRails: ["VRR", "VRE", "ART", "VRT", "LRS", "ARN", "Q25", "Q40"],
+    topRailsIntro: "Framed glass takes an aluminium cap that clips over a glazing rail. Frameless glass can go without a rail, or take a round, slim aluminium or stainless cap pushed onto the glass.",
     systems: unex(["framed-glass", "frameless"]),
     faqs: [
       {
@@ -109,6 +114,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
       "Fabricated and installed by our own Auckland team",
     ],
     systemsHeading: "Aluminium balustrade systems we install",
+    topRails: ["VRR", "VRE", "ART", "VRT"],
     systems: unex(["framed", "postless"]),
     faqs: [
       {

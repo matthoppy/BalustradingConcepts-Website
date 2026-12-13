@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import TopRailOptions from "@/components/TopRailOptions";
 import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
@@ -138,6 +139,8 @@ const Balustrades = () => {
 
         {/* Residential Gallery */}
         <Gallery filter="balustrade" />
+
+        <TopRailOptions codes={["VRR", "VRE", "ART", "VRT", "LRS", "ARN", "Q25", "Q40"]} />
 
         {/* Commercial Section */}
         <section id="commercial" className="py-16 bg-background">
