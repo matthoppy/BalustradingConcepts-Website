@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle, Info } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
@@ -46,6 +47,15 @@ const POOL_STYLES = FENCE_RANGES.filter((r) => r.uses.includes("pool") && POOL_P
     image: photo.image,
     alt: `Boundaryline ${r.name} pool fence fixed to a timber deck around a pool`,
   };
+});
+// Glass is our own pool fencing (see /pool-fencing), not a Boundaryline range.
+POOL_STYLES.push({
+  id: "glass",
+  name: "Glass",
+  label: "Frameless Glass",
+  caption: "Clear toughened glass held on black mini posts, with a glass gate",
+  image: "/images/fencing/pool-glass.webp",
+  alt: "Frameless glass pool fence on black mini posts fixed to a timber deck around a pool",
 });
 
 const Fencing = () => {
@@ -218,15 +228,15 @@ const Fencing = () => {
             <h2 className="text-3xl font-bold text-foreground mb-4">Pool fencing</h2>
             <p className="text-muted-foreground mb-8 leading-relaxed max-w-3xl">
               A pool fence has to be at least 1.2 m high, with a gate that closes and latches by itself (NZBC F9). Our
-              aluminium fences do that without closing in the pool, and the posts can be fixed to a timber deck, to
-              concrete or set in the ground. Pick a style to see it around the same pool.
+              aluminium fences and frameless glass do that without closing in the pool, and both can be fixed to a
+              timber deck, to concrete or set in the ground. Pick a style to see it around the same pool.
             </p>
             {POOL_STYLES.length > 0 && (
               <StyleSwitcher
                 styles={POOL_STYLES}
                 pickedId={poolId}
                 onPick={setPoolId}
-                note="Illustrations of each pool fence style in matt black, fixed to the same timber deck. Other colours are available."
+                note="Illustrations of each pool fence style, fixed to the same timber deck. Other colours are available."
               />
             )}
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -237,6 +247,9 @@ const Fencing = () => {
                 <a href="#ranges" onClick={() => setFilter("pool")}>
                   See the pool fence details
                 </a>
+              </Button>
+              <Button variant="outline" size="lg" asChild>
+                <Link to="/pool-fencing">More on glass pool fencing</Link>
               </Button>
             </div>
           </div>
