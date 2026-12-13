@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { quoteLink } from "@/lib/quoteForm";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
@@ -86,7 +87,7 @@ const ProjectDetail = () => {
             <h2 className="text-2xl font-bold mb-2">Want something similar?</h2>
             <p className="text-muted-foreground mb-6">Tell us about your project and we'll get back to you with a quote.</p>
             <Button variant="hero" asChild>
-              <a href="/#contact">Request a quote</a>
+              <a {...quoteLink}>Request a quote</a>
             </Button>
           </div>
           {related.length > 0 && (

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { quoteLink } from "@/lib/quoteForm";
 import TopRailOptions from "@/components/TopRailOptions";
 import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -73,7 +74,7 @@ const Balustrades = () => {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" asChild>
-                  <a href="/#contact">Request A Quote</a>
+                  <a {...quoteLink}>Request A Quote</a>
                 </Button>
                 <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
                   <a href="#residential">View Projects</a>
@@ -128,7 +129,7 @@ const Balustrades = () => {
 
                 <div className="mt-8">
                   <Button asChild className="w-full">
-                    <a href="/#contact">Request a Quote</a>
+                    <a {...quoteLink}>Request a Quote</a>
                   </Button>
                 </div>
               </div>
@@ -186,7 +187,7 @@ const Balustrades = () => {
 
                 <div className="mt-8">
                   <Button asChild className="w-full">
-                    <a href="/#contact">Request a Quote</a>
+                    <a {...quoteLink}>Request a Quote</a>
                   </Button>
                 </div>
               </div>

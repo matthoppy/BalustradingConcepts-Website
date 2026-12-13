@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { quoteLink } from "@/lib/quoteForm";
 import TopRailOptions from "@/components/TopRailOptions";
 import { Link } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
@@ -68,7 +69,7 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" asChild>
-                  <a href="/#contact">Request A Quote</a>
+                  <a {...quoteLink}>Request A Quote</a>
                 </Button>
                 <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
                   <a href="tel:+6498288858">Call 09 828 8858</a>
@@ -164,7 +165,7 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
               <h2 className="text-2xl md:text-3xl font-bold mb-3">Ready to talk about your project?</h2>
               <p className="mb-6 opacity-90">Send us your plans or photos and we'll come back with options and a quote.</p>
               <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
-                <a href="/#contact">Request a quote</a>
+                <a {...quoteLink}>Request a quote</a>
               </Button>
             </div>
             <p className="text-center text-muted-foreground mt-8">

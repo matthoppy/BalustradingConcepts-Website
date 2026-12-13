@@ -4,12 +4,19 @@ import { Button } from "./ui/button";
 import logo from "@/assets/logo.png";
 import { Link } from "react-router-dom";
 import QuoteFormModal from "./QuoteFormModal";
+import { OPEN_QUOTE_EVENT } from "@/lib/quoteForm";
 
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+
+  useEffect(() => {
+    const open = () => setQuoteModalOpen(true);
+    window.addEventListener(OPEN_QUOTE_EVENT, open);
+    return () => window.removeEventListener(OPEN_QUOTE_EVENT, open);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
