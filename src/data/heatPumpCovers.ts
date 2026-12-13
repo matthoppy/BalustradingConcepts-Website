@@ -27,14 +27,14 @@ export const coverStyles: CoverStyle[] = [
     name: "Louvre",
     tagline: "Horizontal louvre blades",
     description:
-      "Sloped aluminium louvre blades screen the unit from view and shed the rain, while the gaps between them keep air moving through. The front panel comes off with four screws, so the unit can be serviced without shifting the cover.",
+      "Sloped aluminium louvre blades screen the unit from view and shed the rain, while the gaps between them keep air moving through. Hidden fixings keep every face clean, and the front panel still comes off so the unit can be serviced without shifting the cover.",
     detail: "Louvre blades: 70 mm Zed blade at about 90 mm centres.",
   },
   {
     name: "Slat",
     tagline: "Vertical slats",
     description:
-      "Slim vertical slats give a lighter, more open look that sits well beside modern cladding and fencing. Built on the same frame as the Louvre, with the same lift-off front panel and lid.",
+      "Slim vertical slats give a lighter, more open look that sits well beside modern cladding and fencing. Built on the same frame as the Louvre, with the same hidden fixings and removable front panel and lid.",
     detail: "Slats: vertical aluminium slats with even gaps for airflow.",
   },
 ];

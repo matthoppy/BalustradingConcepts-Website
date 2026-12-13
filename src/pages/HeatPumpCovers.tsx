@@ -32,7 +32,8 @@ const HeatPumpCovers = () => {
 
   const features = [
     "Designed and built by us in Auckland, from architectural-grade aluminium",
-    "Front panel comes off with four screws and the lid lifts off, so servicing is easy",
+    "Hidden fixings: no screw heads on the front, sides or lid",
+    "Front panel and lid come off for servicing without moving the cover",
     "Louvre or vertical slat styles that keep the air moving around your unit",
     "Powder coated aluminium with stainless steel fixings, so nothing rusts",
     "Powder coated in the Dulux colour of your choice",
@@ -54,7 +55,7 @@ const HeatPumpCovers = () => {
     <>
       <Seo
         title="Aluminium Heat Pump Covers Auckland | Made to Measure"
-        description="Aluminium heat pump covers designed and built in Auckland. Louvre or vertical slat, six standard sizes or made to measure, with a lift-off front for easy servicing. Supplied and installed across Auckland."
+        description="Aluminium heat pump covers designed and built in Auckland. Louvre or vertical slat, six standard sizes or made to measure, with hidden fixings and a removable front for easy servicing. Supplied and installed across Auckland."
         path="/heat-pump-covers"
         jsonLd={serviceJsonLd(
           "Aluminium Heat Pump Covers",
@@ -115,9 +116,10 @@ const HeatPumpCovers = () => {
                 </p>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Each cover is a three-sided enclosure — a front panel, two side panels and a lid — that
-                  sits over your unit with an open back against the wall. The front panel comes off with
-                  four screws and the lid lifts off, so your technician can get to the unit without moving
-                  the cover, and generous internal clearances let it breathe freely.
+                  sits over your unit with an open back against the wall. Every fixing is hidden, so no screw
+                  heads show on the front, sides or lid. The front panel and lid still come off, so your
+                  technician can get to the unit without moving the cover, and generous internal clearances
+                  let it breathe freely.
                 </p>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Every cover is made to order. It can be supplied flat-packed for straightforward on-site
