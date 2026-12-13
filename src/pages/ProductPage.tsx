@@ -48,24 +48,43 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
       <Navigation />
       <FixedContactButtons />
       <main className="bg-background text-foreground">
-        <section className="container mx-auto px-6 pt-32 pb-12 grid lg:grid-cols-2 gap-10 items-center">
-          <div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">{page.h1}</h1>
+        <section className="relative h-screen w-full overflow-hidden">
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url(${page.heroImage})` }}
+            role="img"
+            aria-label={page.heroAlt}
+          >
+            <div className="absolute inset-0 bg-overlay/50" />
+          </div>
+          <div className="relative h-full flex items-center justify-center text-center px-6">
+            <div className="max-w-5xl">
+              <h1 className="text-5xl md:text-7xl font-black text-primary-foreground uppercase tracking-wider mb-6 animate-fade-in">
+                {page.h1}
+              </h1>
+              <p className="text-xl md:text-2xl text-primary-foreground/90 mb-8 max-w-3xl mx-auto font-light">
+                {page.tagline}
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button variant="hero" asChild>
+                  <a href="/#contact">Request A Quote</a>
+                </Button>
+                <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
+                  <a href="tel:+6498288858">Call 09 828 8858</a>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="container mx-auto px-6 py-16">
+          <div className="max-w-3xl">
             {page.intro.map((p) => (
               <p key={p} className="text-lg text-muted-foreground leading-relaxed mb-4">
                 {p}
               </p>
             ))}
-            <div className="flex flex-col sm:flex-row gap-4 mt-6">
-              <Button variant="hero" asChild>
-                <a href="/#contact">Request a quote</a>
-              </Button>
-              <Button variant="outline" size="lg" asChild>
-                <a href="tel:+6498288858">Call 09 828 8858</a>
-              </Button>
-            </div>
           </div>
-          <img src={page.heroImage} alt={page.heroAlt} className="w-full rounded-md object-cover aspect-[4/3]" />
         </section>
 
         <section className="bg-muted/40 py-12">
@@ -154,6 +173,8 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
               ))}
               {" · "}
               <Link to="/pool-fencing" className="text-primary hover:underline">Pool Fences</Link>
+              {" · "}
+              <Link to="/heat-pump-covers" className="text-primary hover:underline">Heat Pump Covers</Link>
               {" · "}
               <Link to="/projects" className="text-primary hover:underline">All projects</Link>
             </p>
