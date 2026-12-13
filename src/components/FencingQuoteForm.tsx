@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useToast } from "./ui/use-toast";
+import { useNavigate } from "react-router-dom";
 import { FENCE_RANGES, USE_LABEL, type FenceUse } from "@/data/fencing";
 
 const TURNSTILE_SITE_KEY = "0x4AAAAAADOAJJhmHWvuf7PX";
@@ -23,6 +24,7 @@ const FencingQuoteForm = ({ selectedRange, selectedUse, selectedHeight, selected
   const turnstileRef = useRef<TurnstileInstance>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   // Keep the form in step with the estimator above it.
   useEffect(() => {
@@ -134,6 +136,7 @@ Other Notes: ${data.otherNotes || "N/A"}
       formRef.current?.reset();
       setCaptchaValue(null);
       turnstileRef.current?.reset();
+      navigate("/thank-you");
     } catch {
       toast({
         title: "Couldn't send your request",

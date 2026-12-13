@@ -12,6 +12,7 @@ import HeatPumpCovers from "./pages/HeatPumpCovers";
 import Fencing from "./pages/Fencing";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfTrade from "./pages/TermsOfTrade";
+import ThankYou from "./pages/ThankYou";
 import HolidayNoticeModal from "./components/HolidayNoticeModal";
 
 // The admin dashboard is its own bundle: customers never download it.
@@ -37,6 +38,7 @@ const App = () => (
           <Route path="/commercial-projects" element={<Navigate to="/balustrades" replace />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-trade" element={<TermsOfTrade />} />
+          <Route path="/thank-you" element={<ThankYou />} />
           <Route
             path="/admin/*"
             element={
