@@ -316,8 +316,7 @@ const HeatPumpCovers = () => {
                 <p className="text-muted-foreground leading-relaxed">
                   Not sure which size or style you need? Just send us your unit measurements in the form and
                   we'll recommend the right cover for your equipment. For more detail, read our{" "}
-                  <Link to="/heat-pump-cover-guide" className="text-primary hover:underline">heat pump cover guide</Link>{" "}
-                  or <a href="/downloads/heat-pump-covers-brochure.pdf" className="text-primary hover:underline">download the brochure (PDF)</a>.
+                  <Link to="/heat-pump-cover-guide" className="text-primary hover:underline">heat pump cover guide</Link>.
                 </p>
               </div>
 
