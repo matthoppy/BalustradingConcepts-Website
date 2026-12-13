@@ -6,7 +6,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
 import Seo, { SITE_URL } from "@/components/Seo";
-import { sizesByStyle } from "@/data/heatPumpCovers";
+import { sizesByStyle, RANGE_NAME } from "@/data/heatPumpCovers";
 
 // Long-form buying guide for heat pump covers (the kind of information
 // people search for before they buy). Keep it to what we actually build and
@@ -77,7 +77,7 @@ const HeatPumpCoverGuide = () => {
           <p className="text-lg text-muted-foreground leading-relaxed mb-4">
             A good heat pump cover hides the outdoor unit, keeps sun, leaves and knocks off it, and lets it
             breathe exactly as it would in the open. A bad one traps hot air and makes the unit work harder.
-            This guide covers what we check before we build a cover for an Auckland home.
+            This guide covers what we check before we build an {RANGE_NAME} cover for an Auckland home.
           </p>
           <img
             src="/images/heatpump/louvre.webp"
@@ -174,7 +174,7 @@ const HeatPumpCoverGuide = () => {
 
           <h2 className="text-2xl font-bold mt-10 mb-4">Louvre or slat?</h2>
           <p className="text-muted-foreground leading-relaxed mb-4">
-            Our <strong className="text-foreground">Louvre</strong> cover uses sloped horizontal blades that hide
+            Our <strong className="text-foreground">{RANGE_NAME} Louvre</strong> cover uses sloped horizontal blades that hide
             the unit well from the front and shed the rain. The <strong className="text-foreground">Slat</strong>{" "}
             cover uses vertical slats for a lighter, more modern look that sits well beside slat fences and
             vertical cladding. Both are built on the same aluminium frame with the same hidden fixings.

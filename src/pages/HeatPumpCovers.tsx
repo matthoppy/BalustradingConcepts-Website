@@ -7,7 +7,7 @@ import FixedContactButtons from "@/components/FixedContactButtons";
 import HeatPumpQuoteForm from "@/components/HeatPumpQuoteForm";
 import HeatPumpCoverConfigurator from "@/components/HeatPumpCoverConfigurator";
 import Seo, { serviceJsonLd } from "@/components/Seo";
-import { coverStyles, sizesByStyle, sizeLabel } from "@/data/heatPumpCovers";
+import { coverStyles, sizesByStyle, sizeLabel, RANGE_NAME, RANGE_TAGLINE, rangeStyleName } from "@/data/heatPumpCovers";
 import { imageUrl, siteImages } from "@/content/siteImages";
 import { heatPumpFaqs } from "@/content/heatPumpFaqs";
 import { Link } from "react-router-dom";
@@ -60,8 +60,8 @@ const HeatPumpCovers = () => {
   return (
     <>
       <Seo
-        title="Heat Pump Covers Auckland | Aluminium Louvre & Slat Covers"
-        description="Aluminium heat pump and air conditioner covers designed and built in Auckland. Louvre or vertical slat, six standard sizes or made to measure, hidden fixings, removable front for servicing. Free quotes, installed across Auckland."
+        title="Heat Pump Covers Auckland | AirScreen Aluminium Louvre & Slat Covers"
+        description="AirScreen aluminium heat pump and air conditioner covers, designed and built in Auckland. Louvre or vertical slat, six standard sizes or made to measure, hidden fixings, removable front for servicing. Free quotes, installed across Auckland."
         path="/heat-pump-covers"
         jsonLd={{
           "@context": "https://schema.org",
@@ -80,10 +80,10 @@ const HeatPumpCovers = () => {
                   "@type": "Offer",
                   itemOffered: {
                     "@type": "Product",
-                    name: `${style.name} aluminium heat pump cover`,
+                    name: `${rangeStyleName(style.name)} aluminium heat pump cover`,
                     description: style.description,
                     image: `${SITE_URL}${styleImages[style.name]}`,
-                    brand: { "@type": "Brand", name: "Balustrading Concepts" },
+                    brand: { "@type": "Brand", name: RANGE_NAME },
                   },
                 })),
               },
@@ -117,8 +117,11 @@ const HeatPumpCovers = () => {
               <h1 className="text-5xl md:text-7xl font-black text-primary-foreground uppercase tracking-wider mb-6 animate-fade-in">
                 Heat Pump Covers
               </h1>
+              <p className="text-2xl md:text-3xl text-primary-foreground font-bold tracking-wide mb-3">
+                {RANGE_NAME} by Balustrading Concepts
+              </p>
               <p className="text-xl md:text-2xl text-primary-foreground/90 mb-8 max-w-3xl mx-auto font-light">
-                Aluminium covers for heat pumps and air conditioners, designed and built in Auckland
+                {RANGE_TAGLINE} Aluminium covers for heat pumps and air conditioners, designed and built in Auckland.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" asChild>
@@ -146,7 +149,7 @@ const HeatPumpCovers = () => {
                   it needs to run efficiently, giving your home or building a clean, considered finish.
                 </p>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
-                  We design and build our own covers in our Auckland workshop, from architectural-grade,
+                  {RANGE_NAME} is our own range: we design and build every cover in our Auckland workshop, from architectural-grade,
                   non-rusting aluminium, finished in the Dulux powdercoat colour of your choice. Choose
                   horizontal louvre blades or vertical slats, in a standard size or made to measure.
                 </p>
@@ -210,14 +213,14 @@ const HeatPumpCovers = () => {
                   <div className="aspect-[4/3] overflow-hidden">
                     <img
                       src={styleImages[style.name]}
-                      alt={`${style.name} style aluminium heat pump cover`}
+                      alt={`${rangeStyleName(style.name)} aluminium heat pump cover`}
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-6">
                     <h3 className="text-2xl font-bold text-card-foreground mb-1 group-hover:text-primary transition-colors">
-                      {style.name}
+                      {rangeStyleName(style.name)}
                     </h3>
                     <p className="text-primary font-medium mb-2">{style.tagline}</p>
                     <p className="text-muted-foreground text-sm leading-relaxed">{style.description}</p>
@@ -339,7 +342,7 @@ const HeatPumpCovers = () => {
             <div className="grid md:grid-cols-2 gap-12 items-start">
               <div>
                 <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-6 uppercase">
-                  Custom Builds
+                  {RANGE_NAME} Custom
                 </h2>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Standard sizes don't fit every situation — and that's where we come in. As fabricators, we
