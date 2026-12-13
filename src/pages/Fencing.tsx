@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
 import FencingQuoteForm from "@/components/FencingQuoteForm";
 import Seo, { serviceJsonLd } from "@/components/Seo";
+import StyleSwitcher from "@/components/StyleSwitcher";
+import { FENCE_PHOTOS } from "@/data/fencingPhotos";
 import {
   FENCE_RANGES,
   USE_LABEL,
@@ -15,6 +17,18 @@ import {
 } from "@/data/fencing";
 
 const USES: FenceUse[] = ["boundary", "pool"];
+
+const SWITCHER_STYLES = FENCE_RANGES.filter((r) => FENCE_PHOTOS[r.id]).map((r) => {
+  const photo = FENCE_PHOTOS[r.id];
+  return {
+    id: r.id,
+    name: photo.short,
+    label: photo.label ?? r.name,
+    caption: r.look,
+    image: photo.image,
+    alt: `Boundaryline ${photo.label ?? r.name} fence on top of a retaining wall`,
+  };
+});
 
 const Fencing = () => {
   useEffect(() => {
@@ -26,6 +40,7 @@ const Fencing = () => {
   const [rangeId, setRangeId] = useState(FENCE_RANGES[0].id);
   const [height, setHeight] = useState(FENCE_RANGES[0].heights[0]);
   const [lengthM, setLengthM] = useState("20");
+  const [photoId, setPhotoId] = useState(SWITCHER_STYLES[0]?.id ?? "");
 
   const shown = filter === "all" ? FENCE_RANGES : FENCE_RANGES.filter((r) => r.uses.includes(filter));
   const forUse = FENCE_RANGES.filter((r) => r.uses.includes(use) && maxCentresMm(r, use) != null);
@@ -126,6 +141,14 @@ const Fencing = () => {
         <section className="py-16 bg-muted/40" id="ranges">
           <div className="container mx-auto px-6">
             <h2 className="text-3xl font-bold text-foreground mb-6">Fence styles</h2>
+            {SWITCHER_STYLES.length > 0 && (
+              <StyleSwitcher
+                styles={SWITCHER_STYLES}
+                pickedId={photoId}
+                onPick={setPhotoId}
+                note="Illustrations of each fence style on the same retaining wall. Other colours are available."
+              />
+            )}
             <div className="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="Filter fence styles">
               <button type="button" className={chip(filter === "all")} onClick={() => setFilter("all")}>
                 All

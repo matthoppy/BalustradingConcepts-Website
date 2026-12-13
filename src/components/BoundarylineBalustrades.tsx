@@ -21,14 +21,14 @@ const BoundarylineBalustrades = () => {
             styles={withPhoto.map((b) => ({
               id: b.range.id,
               name: b.short,
-              label: `${b.label ?? b.range.name} Balustrade`,
+              label: `${b.range.name} Balustrade`,
               caption: b.range.look,
               image: b.image as string,
-              alt: `Boundaryline ${b.label ?? b.range.name} in black as a balustrade on a ${b.scene === "wall" ? "retaining wall" : "raised deck"}`,
+              alt: `Boundaryline ${b.range.name} in black as a balustrade on a raised deck`,
             }))}
             pickedId={pickedId}
             onPick={setPickedId}
-            note="Illustrations of each style in matt black. Delta, Vecta, Polo and Axis are shown on a timber deck. Titan, Arc and PicketPanel are shown on a retaining wall."
+            note="Illustrations of each style in matt black, on the same house as the Unex range."
           />
         )}
         <div className="max-w-5xl mx-auto overflow-x-auto">
