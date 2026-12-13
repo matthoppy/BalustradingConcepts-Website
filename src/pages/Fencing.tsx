@@ -36,6 +36,8 @@ const SWITCHER_STYLES = FENCE_RANGES.filter((r) => FENCE_PHOTOS[r.id]).map((r) =
   };
 });
 
+const POOL_RANGES = FENCE_RANGES.filter((r) => r.uses.includes("pool"));
+
 const Fencing = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -196,6 +198,50 @@ const Fencing = () => {
                   )}
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="py-16 bg-background" id="pool">
+          <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+            <figure>
+              <img
+                src="/images/fencing/pool-fence-deck.webp"
+                alt="Black aluminium pool fence fixed to a timber deck around a pool at an Auckland bungalow"
+                width={1600}
+                height={900}
+                loading="lazy"
+                className="w-full h-auto border border-border"
+              />
+              <figcaption className="text-xs text-muted-foreground mt-2">
+                Illustration of a black aluminium pool fence fixed to a timber deck.
+              </figcaption>
+            </figure>
+            <div>
+              <h2 className="text-3xl font-bold text-foreground mb-6">Pool fencing</h2>
+              <p className="text-muted-foreground mb-4 leading-relaxed">
+                A pool fence has to be at least 1.2 m high, with a gate that closes and latches by itself (NZBC F9).
+                Our aluminium bar fences do that without closing in the pool, and the posts can be fixed to a timber
+                deck, to concrete or set in the ground.
+              </p>
+              <p className="text-foreground font-medium mb-2">Styles that suit a pool</p>
+              <ul className="text-muted-foreground text-sm space-y-1 list-disc pl-5 mb-6">
+                {POOL_RANGES.map((r) => (
+                  <li key={r.id}>
+                    {r.name}: {r.look.charAt(0).toLowerCase() + r.look.slice(1)}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button variant="hero" asChild>
+                  <a href="#quote">Request a Quote</a>
+                </Button>
+                <Button variant="outline" size="lg" asChild>
+                  <a href="#ranges" onClick={() => setFilter("pool")}>
+                    See the pool fence styles
+                  </a>
+                </Button>
+              </div>
             </div>
           </div>
         </section>
