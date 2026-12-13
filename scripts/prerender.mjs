@@ -35,7 +35,9 @@ for (const url of routes()) {
       page = page.replace("</head>", `  <script type="application/ld+json" id="page-jsonld">${json}</script>\n</head>`);
     }
   }
-  const out = url === "/" ? path.join(dist, "index.html") : path.join(dist, url.slice(1), "index.html");
+  // "/balustrades" → balustrades.html: Cloudflare Pages serves that at /balustrades with no redirect,
+  // whereas balustrades/index.html would make it 308 to /balustrades/ (and break the canonical URLs).
+  const out = url === "/" ? path.join(dist, "index.html") : path.join(dist, `${url.slice(1)}.html`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, page);
   count++;
