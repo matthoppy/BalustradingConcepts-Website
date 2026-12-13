@@ -8,7 +8,7 @@ import FixedContactButtons from "@/components/FixedContactButtons";
 import FencingQuoteForm from "@/components/FencingQuoteForm";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import StyleSwitcher from "@/components/StyleSwitcher";
-import { FENCE_PHOTOS, POOL_PHOTOS } from "@/data/fencingPhotos";
+import { FENCE_PHOTOS } from "@/data/fencingPhotos";
 import { imageUrl, siteImages } from "@/content/siteImages";
 import {
   FENCE_RANGES,
@@ -40,27 +40,6 @@ const SWITCHER_STYLES = FENCE_RANGES.filter((r) => FENCE_PHOTOS[r.id]).map((r) =
   };
 });
 
-const POOL_STYLES = FENCE_RANGES.filter((r) => r.uses.includes("pool") && POOL_PHOTOS[r.id]).map((r) => {
-  const photo = POOL_PHOTOS[r.id];
-  return {
-    id: r.id,
-    name: photo.short,
-    label: r.name,
-    caption: r.look,
-    image: photo.image,
-    alt: `Boundaryline ${r.name} pool fence fixed to a timber deck around a pool`,
-  };
-});
-// Glass is our own pool fencing (see /pool-fencing), not a Boundaryline range.
-POOL_STYLES.push({
-  id: "glass",
-  name: "Glass",
-  label: "Frameless Glass",
-  caption: "Clear toughened glass held on black mini posts, with a glass gate",
-  image: "/images/fencing/pool-glass.webp",
-  alt: "Frameless glass pool fence on black mini posts fixed to a timber deck around a pool",
-});
-
 const Fencing = () => {
   useEffect(() => {
     // Links to "#quote" land on the form; otherwise start at the top.
@@ -75,7 +54,6 @@ const Fencing = () => {
   const [height, setHeight] = useState(FENCE_RANGES[0].heights[0]);
   const [lengthM, setLengthM] = useState("20");
   const [photoId, setPhotoId] = useState(SWITCHER_STYLES[0]?.id ?? "");
-  const [poolId, setPoolId] = useState(POOL_STYLES[0]?.id ?? "");
 
   const shown = filter === "all" ? FENCE_RANGES : FENCE_RANGES.filter((r) => r.uses.includes(filter));
   const forUse = FENCE_RANGES.filter((r) => r.uses.includes(use) && maxCentresMm(r, use) != null);
@@ -239,35 +217,16 @@ const Fencing = () => {
           </div>
         </section>
 
-        <section className="py-16 bg-background" id="pool">
-          <div className="container mx-auto px-6">
+        <section className="py-12 bg-background" id="pool">
+          <div className="container mx-auto px-6 text-center">
             <h2 className="text-3xl font-bold text-foreground mb-4">Pool fencing</h2>
-            <p className="text-muted-foreground mb-8 leading-relaxed max-w-3xl">
-              A pool fence has to be at least 1.2 m high, with a gate that closes and latches by itself (NZBC F9). Our
-              aluminium fences and frameless glass do that without closing in the pool, and both can be fixed to a
-              timber deck, to concrete or set in the ground. Pick a style to see it around the same pool.
+            <p className="text-muted-foreground mb-6 leading-relaxed max-w-3xl mx-auto">
+              Glass and aluminium pool fences, with photos of each style around the same pool, are on our pool fencing
+              page.
             </p>
-            {POOL_STYLES.length > 0 && (
-              <StyleSwitcher
-                styles={POOL_STYLES}
-                pickedId={poolId}
-                onPick={setPoolId}
-                note="Illustrations of each pool fence style, fixed to the same timber deck. Other colours are available."
-              />
-            )}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="hero" asChild>
-                <a href="#quote">Request a Quote</a>
-              </Button>
-              <Button variant="outline" size="lg" asChild>
-                <a href="#ranges" onClick={() => setFilter("pool")}>
-                  See the pool fence details
-                </a>
-              </Button>
-              <Button variant="outline" size="lg" asChild>
-                <Link to="/pool-fencing">More on glass pool fencing</Link>
-              </Button>
-            </div>
+            <Button variant="hero" asChild>
+              <Link to="/pool-fencing#styles">See pool fencing</Link>
+            </Button>
           </div>
         </section>
 

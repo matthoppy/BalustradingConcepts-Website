@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { quoteLink } from "@/lib/quoteForm";
 import { ArrowLeft, Waves, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,13 +8,19 @@ import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
 import Gallery from "@/components/Gallery";
 import Seo, { serviceJsonLd } from "@/components/Seo";
+import StyleSwitcher from "@/components/StyleSwitcher";
+import { POOL_STYLES } from "@/data/poolStyles";
 import { imageUrl, siteImages } from "@/content/siteImages";
 
 const heroImage = imageUrl(siteImages.poolHero);
 
 const PoolFencing = () => {
+  const [poolId, setPoolId] = useState("glass");
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // Links to "#styles" land on the style photos; otherwise start at the top.
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) setTimeout(() => target.scrollIntoView(), 50);
+    else window.scrollTo(0, 0);
   }, []);
   const features = [
     "Compliant with NZ pool fencing regulations (NZBC F9)",
@@ -120,6 +127,31 @@ const PoolFencing = () => {
                   </Button>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Pool fence styles, glass first */}
+        <section className="py-16 bg-muted/40" id="styles">
+          <div className="container mx-auto px-6">
+            <h2 className="text-3xl font-bold text-foreground mb-4 text-center">Pool fence styles</h2>
+            <p className="text-muted-foreground mb-8 leading-relaxed max-w-3xl mx-auto text-center">
+              Frameless glass or an aluminium pool fence: pick a style to see it around the same pool. Every style is
+              at least 1.2 m high with a self-closing, self-latching gate.
+            </p>
+            <StyleSwitcher
+              styles={POOL_STYLES}
+              pickedId={poolId}
+              onPick={setPoolId}
+              note="Illustrations of each pool fence style, fixed to the same timber deck. Other colours are available."
+            />
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button variant="hero" asChild>
+                <a {...quoteLink}>Request a Quote</a>
+              </Button>
+              <Button variant="outline" size="lg" asChild>
+                <Link to="/fencing#ranges">See the aluminium fence ranges</Link>
+              </Button>
             </div>
           </div>
         </section>
