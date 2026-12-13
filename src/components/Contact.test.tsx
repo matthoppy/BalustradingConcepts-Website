@@ -18,6 +18,10 @@ vi.mock("./ui/use-toast", () => ({
   useToast: () => ({ toast: mockToast }),
 }));
 
+// Mock router navigation (forms go to /thank-you on success)
+const mockNavigate = vi.fn();
+vi.mock("react-router-dom", () => ({ useNavigate: () => mockNavigate }));
+
 // Mock fetch
 const mockFetch = vi.fn();
 global.fetch = mockFetch;
@@ -167,6 +171,7 @@ describe("Contact (Quote Form)", () => {
       expect(mockToast).toHaveBeenCalledWith(
         expect.objectContaining({ title: "Quote request sent!" })
       );
+      expect(mockNavigate).toHaveBeenCalledWith("/thank-you");
     });
   });
 });

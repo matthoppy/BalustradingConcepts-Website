@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { Button } from "./ui/button";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useToast } from "./ui/use-toast";
+import { useNavigate } from "react-router-dom";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +23,7 @@ const QuoteFormModal = ({ open, onOpenChange }: QuoteFormModalProps) => {
   const recaptchaRef = useRef<TurnstileInstance>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -132,6 +134,7 @@ Other Notes: ${data.otherNotes || 'N/A'}
       setCaptchaValue(null);
       recaptchaRef.current?.reset();
       onOpenChange(false);
+      navigate("/thank-you");
     } catch (error) {
       console.error('Form submission error:', error);
       toast({

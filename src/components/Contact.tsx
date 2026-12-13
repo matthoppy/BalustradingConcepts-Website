@@ -3,6 +3,7 @@ import { Button } from "./ui/button";
 import { useState, useRef } from "react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useToast } from "./ui/use-toast";
+import { useNavigate } from "react-router-dom";
 
 const TURNSTILE_SITE_KEY = "0x4AAAAAADOAJJhmHWvuf7PX";
 
@@ -11,6 +12,7 @@ const Contact = () => {
   const recaptchaRef = useRef<TurnstileInstance>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -120,6 +122,7 @@ Other Notes: ${data.otherNotes || 'N/A'}
       formRef.current?.reset();
       setCaptchaValue(null);
       recaptchaRef.current?.reset();
+      navigate("/thank-you");
     } catch (error) {
       console.error('Form submission error:', error);
       toast({
