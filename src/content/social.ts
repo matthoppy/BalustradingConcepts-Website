@@ -3,8 +3,8 @@
 export type SocialLink = { name: "Instagram" | "Facebook" | "Google"; url: string };
 
 export const socialLinks: SocialLink[] = [
-  { name: "Instagram", url: "https://www.instagram.com/balustradingconcepts/" },
   { name: "Facebook", url: "https://www.facebook.com/profile.php?id=100063033322045" },
+  { name: "Instagram", url: "https://www.instagram.com/balustradingconcepts/" },
   { name: "Google", url: "https://maps.google.com/?cid=2843453306251800440" },
 ];
 
