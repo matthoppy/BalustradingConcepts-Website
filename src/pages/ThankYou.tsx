@@ -33,7 +33,7 @@ const ThankYou = () => {
             Your enquiry is with our team. We'll be in touch soon to talk through your project and arrange a quote.
           </p>
           <p className="text-muted-foreground mb-10">
-            We've also emailed you a copy. Office hours are Monday to Friday, 7:00 AM to 1:30 PM.
+            We've also emailed you a copy. Office hours are Monday to Friday, 7:00 AM to 2:30 PM.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a

@@ -52,7 +52,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 ## Office details (rendered on contact page)
 - Address: 661a Rosebank Road, Auckland, New Zealand.
 - Map: embedded via simple `https://www.google.com/maps?q=...&output=embed` iframe (no API key needed). Hidden on mobile (`hidden md:block`).
-- Hours: Mon–Fri 7:00 AM – 1:30 PM, Weekends Closed.
+- Hours: Mon–Fri 7:00 AM – 2:30 PM, Weekends Closed.
 
 ## Commands
 ```
