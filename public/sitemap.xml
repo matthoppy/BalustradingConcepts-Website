@@ -21,6 +21,11 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://www.balustrading.co.nz/heat-pump-cover-guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.balustrading.co.nz/privacy-policy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>

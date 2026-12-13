@@ -15,6 +15,7 @@ export const STATIC_ROUTES = [
   "/balustrades",
   "/pool-fencing",
   "/heat-pump-covers",
+  "/heat-pump-cover-guide",
   "/fencing",
   "/projects",
   "/privacy-policy",
