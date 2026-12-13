@@ -1,4 +1,7 @@
 import { useEffect } from "react";
+import { quoteLink } from "@/lib/quoteForm";
+import TopRailOptions from "@/components/TopRailOptions";
+import SystemCards from "@/components/SystemCards";
 import { Link } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -67,7 +70,7 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" asChild>
-                  <a href="/#contact">Request A Quote</a>
+                  <a {...quoteLink}>Request A Quote</a>
                 </Button>
                 <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
                   <a href="tel:+6498288858">Call 09 828 8858</a>
@@ -78,47 +81,39 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
         </section>
 
         <section className="container mx-auto px-6 py-16">
-          <div className="max-w-3xl">
-            {page.intro.map((p) => (
-              <p key={p} className="text-lg text-muted-foreground leading-relaxed mb-4">
-                {p}
-              </p>
-            ))}
-          </div>
-        </section>
-
-        <section className="bg-muted/40 py-12">
-          <div className="container mx-auto px-6">
-            <h2 className="text-2xl font-bold mb-6">What you get</h2>
-            <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {page.points.map((p) => (
-                <li key={p} className="flex items-start gap-3">
-                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                  <span className="text-muted-foreground">{p}</span>
-                </li>
+          <div className="grid lg:grid-cols-5 gap-10 items-start">
+            <div className="lg:col-span-3">
+              {page.intro.map((p) => (
+                <p key={p} className="text-lg text-muted-foreground leading-relaxed mb-4">
+                  {p}
+                </p>
               ))}
-            </ul>
+            </div>
+            <div className="lg:col-span-2 bg-card border border-border p-8">
+              <h2 className="text-2xl font-bold text-card-foreground mb-6">What you get</h2>
+              <ul className="space-y-4">
+                {page.points.map((p) => (
+                  <li key={p} className="flex items-start gap-3">
+                    <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span className="text-muted-foreground">{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
         {page.systems && page.systems.length > 0 && (
-          <section className="py-16">
+          <section className="py-16 bg-muted/40">
             <div className="container mx-auto px-6">
-              <h2 className="text-3xl font-bold mb-8">{page.systemsHeading}</h2>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {page.systems.map((s) => (
-                  <article key={s.name} className="border border-border rounded-md overflow-hidden">
-                    {s.image && <img src={s.image} alt={`${s.name} illustration`} loading="lazy" className="w-full aspect-video object-cover" />}
-                    <div className="p-5">
-                      <h3 className="font-bold text-lg mb-2">{s.name}</h3>
-                      <p className="text-muted-foreground mb-2">{s.look}</p>
-                      <p className="text-sm"><span className="font-semibold">Best for:</span> {s.bestFor}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
+              <h2 className="text-3xl font-bold mb-8 text-center">{page.systemsHeading}</h2>
+              <SystemCards systems={page.systems} />
             </div>
           </section>
+        )}
+
+        {page.topRails && page.topRails.length > 0 && (
+          <TopRailOptions codes={page.topRails} intro={page.topRailsIntro} />
         )}
 
         {examples.length > 0 && (
@@ -160,7 +155,7 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
               <h2 className="text-2xl md:text-3xl font-bold mb-3">Ready to talk about your project?</h2>
               <p className="mb-6 opacity-90">Send us your plans or photos and we'll come back with options and a quote.</p>
               <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
-                <a href="/#contact">Request a quote</a>
+                <a {...quoteLink}>Request a quote</a>
               </Button>
             </div>
             <p className="text-center text-muted-foreground mt-8">

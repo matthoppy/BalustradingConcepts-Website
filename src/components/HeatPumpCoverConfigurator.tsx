@@ -4,6 +4,7 @@ import {
   sizesByStyle,
   powdercoatColours,
   type CoverSize,
+  rangeStyleName,
 } from "@/data/heatPumpCovers";
 
 interface HeatPumpCoverConfiguratorProps {
@@ -49,22 +50,15 @@ const CoverVisual = ({
 
   // Slat pattern across the front face, varying by style
   const slats: JSX.Element[] = [];
-  if (styleName === "Futuna") {
-    // Vertical slats, no toehold
+  if (styleName === "Slat") {
+    // Vertical slats
     for (let x = baseX + 8; x < baseX + w - 4; x += 10) {
       slats.push(
         <line key={x} x1={x} y1={topY + 6} x2={x} y2={baseY - 6} stroke={colourHex} strokeOpacity="0.75" strokeWidth="3" />
       );
     }
-  } else if (styleName === "Chatham") {
-    // Wide flat panels with slim gaps
-    for (let y = topY + 8; y < baseY - 10; y += 18) {
-      slats.push(
-        <rect key={y} x={baseX + 6} y={y} width={w - 12} height={13} fill={colourHex} fillOpacity="0.85" />
-      );
-    }
   } else {
-    // Asko: classic horizontal louvres
+    // Louvre: horizontal louvre blades
     for (let y = topY + 10; y < baseY - 6; y += 11) {
       slats.push(
         <line key={y} x1={baseX + 6} y1={y} x2={baseX + w - 6} y2={y} stroke={colourHex} strokeOpacity="0.75" strokeWidth="4" />
@@ -194,7 +188,7 @@ const HeatPumpCoverConfigurator = ({
       {/* Selectors */}
       <div>
         <h3 className="text-xl font-bold text-foreground mb-4">1. Choose your style</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           {coverStyles.map((s) => (
             <button
               key={s.name}
@@ -207,7 +201,7 @@ const HeatPumpCoverConfigurator = ({
               }`}
               aria-pressed={selectedStyle === s.name}
             >
-              <span className="block font-bold text-card-foreground">{s.name}</span>
+              <span className="block font-bold text-card-foreground">{rangeStyleName(s.name)}</span>
               <span className="block text-sm text-primary">{s.tagline}</span>
             </button>
           ))}
@@ -263,16 +257,15 @@ const HeatPumpCoverConfigurator = ({
           Selected: <span className="font-medium text-foreground">{colour.name}</span>
         </p>
         <p className="text-muted-foreground text-xs leading-relaxed">
-          A selection of popular Dulux powdercoat colours — 25 standard colours available, plus custom
-          colours on request. On-screen swatches are indicative only; we confirm your colour from physical
-          samples.
+          A selection of popular Dulux powdercoat colours — other colours are available on request.
+          On-screen swatches are indicative only; we confirm your colour from physical samples.
         </p>
       </div>
 
       {/* Live visual */}
       <div className="bg-card border border-border p-6 sm:p-8">
         <div className="text-center mb-2">
-          <span className="text-lg font-bold text-card-foreground">{style.name}</span>
+          <span className="text-lg font-bold text-card-foreground">{rangeStyleName(style.name)}</span>
           <span className="text-muted-foreground"> — {size.name}</span>
           <span className="text-muted-foreground text-sm"> ({size.code})</span>
         </div>

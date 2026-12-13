@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { quoteLink } from "@/lib/quoteForm";
+import TopRailOptions from "@/components/TopRailOptions";
 import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
@@ -7,11 +9,10 @@ import FixedContactButtons from "@/components/FixedContactButtons";
 import Gallery from "@/components/Gallery";
 import UnexRange from "@/components/UnexRange";
 import BoundarylineBalustrades from "@/components/BoundarylineBalustrades";
-import MiniPostBalustrade from "@/components/MiniPostBalustrade";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import { imageUrl, siteImages } from "@/content/siteImages";
 
-const heroImage = imageUrl(siteImages.hero);
+const heroImage = imageUrl(siteImages.balustradesHero ?? siteImages.hero);
 
 const Balustrades = () => {
   useEffect(() => {
@@ -73,7 +74,7 @@ const Balustrades = () => {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" asChild>
-                  <a href="/#contact">Request A Quote</a>
+                  <a {...quoteLink}>Request A Quote</a>
                 </Button>
                 <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
                   <a href="#residential">View Projects</a>
@@ -128,7 +129,7 @@ const Balustrades = () => {
 
                 <div className="mt-8">
                   <Button asChild className="w-full">
-                    <a href="/#contact">Request a Quote</a>
+                    <a {...quoteLink}>Request a Quote</a>
                   </Button>
                 </div>
               </div>
@@ -138,6 +139,8 @@ const Balustrades = () => {
 
         {/* Residential Gallery */}
         <Gallery filter="balustrade" />
+
+        <TopRailOptions codes={["VRR", "VRE", "ART", "VRT", "LRS", "ARN", "Q25", "Q40"]} />
 
         {/* Commercial Section */}
         <section id="commercial" className="py-16 bg-background">
@@ -184,7 +187,7 @@ const Balustrades = () => {
 
                 <div className="mt-8">
                   <Button asChild className="w-full">
-                    <a href="/#contact">Request a Quote</a>
+                    <a {...quoteLink}>Request a Quote</a>
                   </Button>
                 </div>
               </div>
@@ -195,8 +198,6 @@ const Balustrades = () => {
         <UnexRange />
 
         <BoundarylineBalustrades />
-
-        <MiniPostBalustrade />
 
         {/* Commercial Gallery */}
         <Gallery filter="commercial" />

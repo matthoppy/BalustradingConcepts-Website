@@ -69,7 +69,7 @@ describe("Contact (Quote Form)", () => {
       expect(options).toHaveLength(5);
       expect(options[1]).toHaveTextContent("Residential");
       expect(options[2]).toHaveTextContent("Commercial");
-      expect(options[3]).toHaveTextContent("Pool Fence");
+      expect(options[3]).toHaveTextContent("Apartments / multi-unit");
       expect(options[4]).toHaveTextContent("Other");
     });
 
@@ -97,7 +97,7 @@ describe("Contact (Quote Form)", () => {
   });
 
   describe("Form fields match between Contact and QuoteFormModal", () => {
-    it("has all 14 form fields (9 required + 5 optional)", () => {
+    it("has all 15 form fields (10 required + 5 optional) until a balustrade service is picked", () => {
       render(<Contact />);
 
       const form = document.querySelector("form")!;
@@ -121,7 +121,8 @@ describe("Contact (Quote Form)", () => {
       expect(fieldNames).toContain("totalLinealMetres");
       expect(fieldNames).toContain("requiredDate");
       expect(fieldNames).toContain("otherNotes");
-      expect(fieldNames).toHaveLength(14);
+      expect(fieldNames).toContain("service");
+      expect(fieldNames).toHaveLength(15);
     });
   });
 
@@ -140,6 +141,7 @@ describe("Contact (Quote Form)", () => {
       await user.type(screen.getByLabelText(/site suburb/i), "Auckland");
       await user.type(screen.getByLabelText(/postcode/i), "1010");
       await user.type(screen.getByLabelText(/balustrade height/i), "1.2m");
+      await user.selectOptions(screen.getByLabelText(/^service/i), "Glass balustrade");
       await user.selectOptions(screen.getByLabelText(/building type/i), "Residential");
       await user.selectOptions(screen.getByLabelText(/^location/i), "Exterior");
       await user.selectOptions(screen.getByLabelText(/protecting fall/i), "Yes, balustrading IS preventing a fall");

@@ -293,6 +293,7 @@ const MANIFEST = {
   poolHero: { src: '/images/site/pool.jpg', alt: 'Pool', v: 1 },
   heatPumpHero: { src: '/images/site/hp.jpg', alt: 'HP', v: 1 },
   fencingHero: { src: '/images/site/fence.jpg', alt: 'Fence', v: 1 },
+  balustradesHero: { src: '/images/site/bal.jpg', alt: 'Balustrade', v: 1 },
   about: [{ src: '/images/site/about-1.jpg', alt: 'A1', v: 1 }],
   projects: {
     balustrade: [

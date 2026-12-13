@@ -5,7 +5,7 @@
  * `image` is the style switcher photo: one house, black joinery,
  * each system in black (generated with Nano Banana 3 from Unex reference photos).
  */
-export type UnexGroup = "framed" | "framed-glass" | "semi-frameless" | "frameless" | "postless";
+export type UnexGroup = "framed" | "framed-glass" | "semi-frameless" | "frameless" | "postless" | "mini-post";
 
 export interface UnexSystem {
   id: string;
@@ -15,6 +15,8 @@ export interface UnexSystem {
   look: string;
   bestFor: string;
   image?: string;
+  /** Maker when it isn't Unex (e.g. Juralco for the mini posts). */
+  brand?: string;
   /** Kept in the list but not shown on the site (a system we rarely do). */
   hidden?: boolean;
 }
@@ -26,10 +28,12 @@ export const UNEX_GROUP_LABEL: Record<UnexGroup, string> = {
   "semi-frameless": "Semi-Frameless Glass Balustrade",
   frameless: "Frameless Glass Balustrade",
   postless: "Postless Balustrade",
+  "mini-post": "Mini Post Glass Balustrade",
 };
 
 /** Full label the way Unex titles the style, e.g. "Siena Framed Glass Balustrade". */
 export function unexLabel(s: UnexSystem): string {
+  if (s.group === "mini-post") return UNEX_GROUP_LABEL[s.group];
   return `${s.name} ${UNEX_GROUP_LABEL[s.group]}`;
 }
 
@@ -46,6 +50,7 @@ const ALL_UNEX_SYSTEMS: UnexSystem[] = [
   { id: "arena", name: "Arena Points", group: "frameless", look: "Postless glass face-fixed on 50 mm Arena Points standoffs.", bestFor: "Deck and balcony edges where the fixings are a feature.", image: "/images/unex/arena.webp" },
   { id: "finline", name: "Finline", group: "postless", look: "Postless fins on a side-fixed channel.", bestFor: "Deck edges with no posts.", image: "/images/unex/finline.webp" },
   { id: "topline", name: "Topline", group: "postless", look: "Postless fins on a top-fixed rail.", bestFor: "Balconies and concrete edges.", image: "/images/unex/topline.webp" },
+  { id: "mini-post", name: "Mini Post", brand: "Juralco Edgetec", group: "mini-post", look: "Frameless glass clamped between short 2205 duplex stainless posts, no holes in the glass.", bestFor: "Decks and balconies wanting a frameless pool-fence look.", image: "/images/juralco/mini-post.webp" },
 ];
 
 /** The systems shown on the website. */

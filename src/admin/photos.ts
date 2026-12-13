@@ -145,6 +145,7 @@ export function normaliseManifest(raw: SiteImages): SiteImages {
   out.poolHero = { ...raw.poolHero };
   out.heatPumpHero = { ...raw.heatPumpHero };
   out.fencingHero = { ...raw.fencingHero };
+  out.balustradesHero = { ...(raw.balustradesHero ?? raw.hero) };
   return out;
 }
 

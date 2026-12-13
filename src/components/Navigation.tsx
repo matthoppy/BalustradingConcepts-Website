@@ -1,15 +1,39 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Menu, X, ChevronDown, Fence, Waves, Fan, Grid3x3, PanelTop, DoorOpen } from "lucide-react";
 import { Button } from "./ui/button";
 import logo from "@/assets/logo.png";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import QuoteFormModal from "./QuoteFormModal";
+import { OPEN_QUOTE_EVENT } from "@/lib/quoteForm";
+import { ownFormForPath, prefillForPath, type QuotePrefill } from "@/content/quoteOptions";
 
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [quotePrefill, setQuotePrefill] = useState<QuotePrefill>({});
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const openQuote = (extra: QuotePrefill = {}) => {
+    const ownForm = ownFormForPath(pathname);
+    if (ownForm) {
+      const [path, hash] = ownForm.split("#");
+      if (path === pathname) document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+      else navigate(ownForm);
+      return;
+    }
+    setQuotePrefill({ ...prefillForPath(pathname), ...extra });
+    setQuoteModalOpen(true);
+  };
+  const openQuoteRef = useRef(openQuote);
+  openQuoteRef.current = openQuote;
+
+  useEffect(() => {
+    const open = (e: Event) => openQuoteRef.current((e as CustomEvent<QuotePrefill>).detail ?? {});
+    window.addEventListener(OPEN_QUOTE_EVENT, open);
+    return () => window.removeEventListener(OPEN_QUOTE_EVENT, open);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -106,7 +130,7 @@ const Navigation = () => {
 
             {/* Get Quote Button */}
             <div className="hidden md:flex items-center gap-4">
-              <Button onClick={() => setQuoteModalOpen(true)}>
+              <Button onClick={() => openQuote()}>
                 Request a Quote
               </Button>
             </div>
@@ -160,7 +184,7 @@ const Navigation = () => {
                 className="mt-3"
                 onClick={() => {
                   setIsMobileMenuOpen(false);
-                  setQuoteModalOpen(true);
+                  openQuote();
                 }}
               >
                 Request a Quote
@@ -170,7 +194,7 @@ const Navigation = () => {
         </div>
       </header>
 
-      <QuoteFormModal open={quoteModalOpen} onOpenChange={setQuoteModalOpen} />
+      <QuoteFormModal open={quoteModalOpen} onOpenChange={setQuoteModalOpen} prefill={quotePrefill} />
     </>
   );
 };

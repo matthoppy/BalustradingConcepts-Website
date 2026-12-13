@@ -7,26 +7,32 @@ import FixedContactButtons from "@/components/FixedContactButtons";
 import HeatPumpQuoteForm from "@/components/HeatPumpQuoteForm";
 import HeatPumpCoverConfigurator from "@/components/HeatPumpCoverConfigurator";
 import Seo, { serviceJsonLd } from "@/components/Seo";
-import { coverStyles, sizesByStyle, sizeLabel } from "@/data/heatPumpCovers";
+import { coverStyles, sizesByStyle, sizeLabel, RANGE_NAME, RANGE_TAGLINE, rangeStyleName } from "@/data/heatPumpCovers";
 import { imageUrl, siteImages } from "@/content/siteImages";
-import askoImage from "@/assets/asko-cover.jpg";
-import chathamImage from "@/assets/chatham-cover.jpg";
-import futunaImage from "@/assets/futuna-cover.jpg";
+import { heatPumpFaqs } from "@/content/heatPumpFaqs";
+import { Link } from "react-router-dom";
+import { SITE_URL } from "@/components/Seo";
 
 const heroImage = imageUrl(siteImages.heatPumpHero);
 
+// Illustrations of our own covers in matt black (public/images/heatpump/).
 const styleImages: Record<string, string> = {
-  Asko: askoImage,
-  Chatham: chathamImage,
-  Futuna: futunaImage,
+  Louvre: "/images/heatpump/louvre.webp",
+  Slat: "/images/heatpump/slat.webp",
 };
+
+// Drop the per-object @context so the Service can sit inside an @graph.
+const withoutContext = ({ "@context": _ctx, ...rest }: Record<string, unknown>) => rest;
 
 const HeatPumpCovers = () => {
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // Links to "#quote" land on the form; otherwise start at the top.
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) setTimeout(() => target.scrollIntoView(), 50);
+    else window.scrollTo(0, 0);
   }, []);
 
-  const [selectedStyle, setSelectedStyle] = useState("Asko");
+  const [selectedStyle, setSelectedStyle] = useState("Louvre");
   const [selectedSizeIndex, setSelectedSizeIndex] = useState(0);
   const [selectedColour, setSelectedColour] = useState("Black");
 
@@ -34,13 +40,14 @@ const HeatPumpCovers = () => {
   const selectedSize = sizes[Math.min(selectedSizeIndex, sizes.length - 1)];
 
   const features = [
-    "Architectural-grade NZ aluminium — strong, durable and non-rusting",
-    "Corrosion-resistant construction built for coastal conditions",
-    "Ventilated louvre design maintains the airflow your unit needs to perform",
-    "Open-backed enclosure keeps your unit accessible for servicing",
-    "25 standard Dulux powdercoat colours (custom colours on request)",
+    "Designed and built by us in Auckland, from architectural-grade aluminium",
+    "Hidden fixings: no screw heads on the front, sides or lid",
+    "Front panel and lid come off for servicing without moving the cover",
+    "Louvre or vertical slat styles that keep the air moving around your unit",
+    "Powder coated aluminium with stainless steel fixings, so nothing rusts",
+    "Powder coated in the Dulux colour of your choice",
     "Six standard sizes, plus fully custom builds to your exact measurements",
-    "10-year warranty for residential use",
+    "Open back sits against the wall and leaves pipework clear",
     "Flat-packed for easy on-site assembly, or installed for you across Auckland",
   ];
 
@@ -56,14 +63,44 @@ const HeatPumpCovers = () => {
   return (
     <>
       <Seo
-        title="Aluminium Heat Pump Covers Auckland | ScreenPro Range"
-        description="NZ-made aluminium heat pump covers in 3 styles and 6 sizes, plus fully custom builds. 25 Dulux colours, 10-year warranty. Supplied and installed across Auckland."
+        title="Heat Pump Covers Auckland | AirScreen Aluminium Louvre & Slat Covers"
+        description="AirScreen aluminium heat pump and air conditioner covers, designed and built in Auckland. Louvre or vertical slat, six standard sizes or made to measure, hidden fixings, removable front for servicing. Free quotes, installed across Auckland."
         path="/heat-pump-covers"
-        jsonLd={serviceJsonLd(
-          "Aluminium Heat Pump Covers",
-          "ScreenPro aluminium heat pump cover supply, custom fabrication and installation across Auckland.",
-          "/heat-pump-covers"
-        )}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              ...withoutContext(serviceJsonLd(
+                "Aluminium Heat Pump Covers",
+                "Aluminium heat pump and air conditioner cover design, fabrication and installation across Auckland. Louvre and vertical slat styles, standard sizes or made to measure.",
+                "/heat-pump-covers"
+              )),
+              serviceType: "Heat pump cover",
+              hasOfferCatalog: {
+                "@type": "OfferCatalog",
+                name: "Heat pump covers",
+                itemListElement: coverStyles.map((style) => ({
+                  "@type": "Offer",
+                  itemOffered: {
+                    "@type": "Product",
+                    name: `${rangeStyleName(style.name)} aluminium heat pump cover`,
+                    description: style.description,
+                    image: `${SITE_URL}${styleImages[style.name]}`,
+                    brand: { "@type": "Brand", name: RANGE_NAME },
+                  },
+                })),
+              },
+            },
+            {
+              "@type": "FAQPage",
+              mainEntity: heatPumpFaqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ],
+        }}
       />
       <Navigation />
       <FixedContactButtons />
@@ -83,8 +120,11 @@ const HeatPumpCovers = () => {
               <h1 className="text-5xl md:text-7xl font-black text-primary-foreground uppercase tracking-wider mb-6 animate-fade-in">
                 Heat Pump Covers
               </h1>
+              <p className="text-2xl md:text-3xl text-primary-foreground font-bold tracking-wide mb-3">
+                {RANGE_NAME} by Balustrading Concepts
+              </p>
               <p className="text-xl md:text-2xl text-primary-foreground/90 mb-8 max-w-3xl mx-auto font-light">
-                Premium aluminium covers that conceal and protect your heat pump while enhancing your home
+                {RANGE_TAGLINE} Aluminium covers for heat pumps and air conditioners, designed and built in Auckland.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" asChild>
@@ -104,7 +144,7 @@ const HeatPumpCovers = () => {
             <div className="grid md:grid-cols-2 gap-12 items-start">
               <div>
                 <h2 className="text-3xl font-bold text-foreground mb-6">
-                  Tidy, Stylish Heat Pump Concealment
+                  Aluminium Heat Pump Covers, Made in Auckland
                 </h2>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Outdoor heat pump and air-conditioning units are essential, but they don't have to be an
@@ -112,22 +152,21 @@ const HeatPumpCovers = () => {
                   it needs to run efficiently, giving your home or building a clean, considered finish.
                 </p>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
-                  As an authorised UNEX fabricator, we supply and install the ScreenPro range — aluminium
-                  covers designed and manufactured in New Zealand from architectural-grade, non-rusting
-                  aluminium and finished in your choice of 25 standard Dulux powdercoat colours (with custom
-                  colours available on request).
+                  {RANGE_NAME} is our own range: we design and build every cover in our Auckland workshop, from architectural-grade,
+                  non-rusting aluminium, finished in the Dulux powdercoat colour of your choice. Choose
+                  horizontal louvre blades or vertical slats, in a standard size or made to measure.
                 </p>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Each cover is a three-sided enclosure — a front panel, two side panels and a lid — that
-                  sits over your unit with an open back against the wall. Generous internal clearances keep
-                  the unit accessible for servicing and let it breathe freely, so performance isn't
-                  compromised.
+                  sits over your unit with an open back against the wall. Every fixing is hidden, so no screw
+                  heads show on the front, sides or lid. The front panel and lid still come off, so your
+                  technician can get to the unit without moving the cover, and generous internal clearances
+                  let it breathe freely.
                 </p>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
-                  Every cover is built to last and backed by a 10-year residential warranty. Covers are
-                  flat-packed for straightforward on-site assembly, and standard sizes and colours are
-                  typically dispatched within 5–7 working days. Need something out of the ordinary? We also
-                  build fully custom covers — see custom builds below.
+                  Every cover is made to order. It can be supplied flat-packed for straightforward on-site
+                  assembly, or installed for you across Auckland. Need something out of the ordinary? We
+                  also build fully custom covers — see custom builds below.
                 </p>
               </div>
 
@@ -162,11 +201,11 @@ const HeatPumpCovers = () => {
                 Our Styles
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Three contemporary designs — tap a style to start building your cover
+                Two designs on the same easy-access frame — tap a style to start building your cover
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
               {coverStyles.map((style) => (
                 <a
                   key={style.name}
@@ -177,14 +216,14 @@ const HeatPumpCovers = () => {
                   <div className="aspect-[4/3] overflow-hidden">
                     <img
                       src={styleImages[style.name]}
-                      alt={`${style.name} style aluminium heat pump cover`}
+                      alt={`${rangeStyleName(style.name)} aluminium heat pump cover`}
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-6">
                     <h3 className="text-2xl font-bold text-card-foreground mb-1 group-hover:text-primary transition-colors">
-                      {style.name}
+                      {rangeStyleName(style.name)}
                     </h3>
                     <p className="text-primary font-medium mb-2">{style.tagline}</p>
                     <p className="text-muted-foreground text-sm leading-relaxed">{style.description}</p>
@@ -192,6 +231,9 @@ const HeatPumpCovers = () => {
                 </a>
               ))}
             </div>
+            <p className="text-center text-sm text-muted-foreground mt-6">
+              Illustrations of each style in matt black. Any Dulux powdercoat colour is available.
+            </p>
           </div>
         </section>
 
@@ -273,23 +315,24 @@ const HeatPumpCovers = () => {
                 </ul>
                 <p className="text-muted-foreground leading-relaxed">
                   Not sure which size or style you need? Just send us your unit measurements in the form and
-                  we'll recommend the right cover for your equipment.
+                  we'll recommend the right cover for your equipment. For more detail, read our{" "}
+                  <Link to="/heat-pump-cover-guide" className="text-primary hover:underline">heat pump cover guide</Link>{" "}
+                  or <a href="/downloads/heat-pump-covers-brochure.pdf" className="text-primary hover:underline">download the brochure (PDF)</a>.
                 </p>
               </div>
 
               <div className="bg-card p-8 border border-border">
                 <h3 className="text-2xl font-bold text-card-foreground mb-4">Finishes & Colours</h3>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
-                  Choose from 25 standard Dulux powdercoat colours to match or complement your home, with
-                  additional custom colours available on request. The powdercoated architectural aluminium is
-                  low-maintenance and engineered to stand up to New Zealand's coastal and variable weather
-                  conditions.
+                  Choose a Dulux powdercoat colour to match or complement your joinery, cladding or roof.
+                  The powdercoated architectural aluminium is low-maintenance and made to stand up to New
+                  Zealand's coastal and variable weather conditions.
                 </p>
                 <h3 className="text-2xl font-bold text-card-foreground mb-4">Delivery & Installation</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Standard-size covers in standard colours are typically dispatched within 5–7 working days.
-                  Covers arrive flat-packed for easy on-site assembly, and our team can handle installation
-                  for you across Auckland.
+                  Every cover is made to order in our workshop, and we confirm the lead time with your
+                  quote. Covers can be supplied flat-packed for easy on-site assembly, or our team can
+                  handle installation for you across Auckland.
                 </p>
               </div>
             </div>
@@ -302,7 +345,7 @@ const HeatPumpCovers = () => {
             <div className="grid md:grid-cols-2 gap-12 items-start">
               <div>
                 <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-6 uppercase">
-                  Custom Builds
+                  {RANGE_NAME} Custom
                 </h2>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Standard sizes don't fit every situation — and that's where we come in. As fabricators, we
@@ -345,8 +388,37 @@ const HeatPumpCovers = () => {
           </div>
         </section>
 
+        {/* FAQ Section */}
+        <section id="faq" className="py-16 bg-background">
+          <div className="container mx-auto px-6">
+            <div className="max-w-3xl mx-auto">
+              <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-8 uppercase text-center">
+                Heat Pump Cover Questions
+              </h2>
+              <div className="space-y-6">
+                {heatPumpFaqs.map((f) => (
+                  <div key={f.q}>
+                    <h3 className="text-lg font-semibold text-foreground mb-2">{f.q}</h3>
+                    <p className="text-muted-foreground leading-relaxed">{f.a}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-center text-muted-foreground mt-10">
+                Also see:{" "}
+                <Link to="/aluminium-balustrades" className="text-primary hover:underline">Aluminium Balustrades</Link>
+                {" · "}
+                <Link to="/fencing" className="text-primary hover:underline">Fencing</Link>
+                {" · "}
+                <Link to="/gates" className="text-primary hover:underline">Gates</Link>
+                {" · "}
+                <Link to="/projects" className="text-primary hover:underline">Projects</Link>
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Quote Form Section */}
-        <section id="quote" className="py-16 bg-background">
+        <section id="quote" className="py-16 bg-secondary">
           <div className="container mx-auto px-6">
             <div className="max-w-3xl mx-auto">
               <div className="text-center mb-10">

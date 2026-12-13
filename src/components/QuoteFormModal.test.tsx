@@ -111,7 +111,7 @@ describe("QuoteFormModal", () => {
       expect(options).toHaveLength(5); // placeholder + 4 options
       expect(options[1]).toHaveTextContent("Residential");
       expect(options[2]).toHaveTextContent("Commercial");
-      expect(options[3]).toHaveTextContent("Pool Fence");
+      expect(options[3]).toHaveTextContent("Apartments / multi-unit");
       expect(options[4]).toHaveTextContent("Other");
     });
 
@@ -148,6 +148,32 @@ describe("QuoteFormModal", () => {
     });
   });
 
+  describe("Service and style", () => {
+    it("fills in the service from the page and only asks the style for glass or aluminium", async () => {
+      render(<QuoteFormModal open={true} onOpenChange={vi.fn()} prefill={{ service: "Glass balustrade" }} />);
+      expect(screen.getByLabelText(/^service/i)).toHaveValue("Glass balustrade");
+      expect(screen.getByLabelText(/^service/i)).toBeRequired();
+      const style = screen.getByLabelText(/^style/i);
+      expect(style).not.toBeRequired();
+      expect(within(style).getByRole("option", { name: "Siena Framed Glass Balustrade" })).toBeInTheDocument();
+      expect(within(style).queryByRole("option", { name: /Ascot/ })).toBeNull();
+
+      // A product page's form only offers that page's service.
+      expect(within(screen.getByLabelText(/^service/i)).getAllByRole("option")).toHaveLength(1);
+    });
+
+    it("offers every service from the nav and hides the style for non-balustrade work", async () => {
+      render(<QuoteFormModal open={true} onOpenChange={vi.fn()} />);
+      const service = screen.getByLabelText(/^service/i);
+      expect(within(service).getAllByRole("option").length).toBeGreaterThan(5);
+      expect(screen.queryByLabelText(/^style/i)).toBeNull();
+      await userEvent.setup().selectOptions(service, "Aluminium balustrade");
+      expect(screen.getByLabelText(/^style/i)).toBeInTheDocument();
+      await userEvent.setup().selectOptions(service, "Pool fence");
+      expect(screen.queryByLabelText(/^style/i)).toBeNull();
+    });
+  });
+
   describe("Form submission", () => {
     it("shows error toast when CAPTCHA is not completed", async () => {
       renderModal();
@@ -160,6 +186,7 @@ describe("QuoteFormModal", () => {
       await user.type(screen.getByLabelText(/site address/i), "123 Test St");
       await user.type(screen.getByLabelText(/site suburb/i), "Auckland");
       await user.type(screen.getByLabelText(/postcode/i), "1010");
+      await user.selectOptions(screen.getByLabelText(/^service/i), "Glass balustrade");
       await user.selectOptions(screen.getByLabelText(/building type/i), "Residential");
       await user.selectOptions(screen.getByLabelText(/location within building/i), "Exterior");
       await user.selectOptions(screen.getByLabelText(/protecting fall/i), "Yes, balustrading IS preventing a fall");
@@ -192,6 +219,7 @@ describe("QuoteFormModal", () => {
       await user.type(screen.getByLabelText(/site suburb/i), "Auckland");
       await user.type(screen.getByLabelText(/postcode/i), "1010");
       await user.type(screen.getByLabelText(/balustrade height/i), "1.2m");
+      await user.selectOptions(screen.getByLabelText(/^service/i), "Glass balustrade");
       await user.selectOptions(screen.getByLabelText(/building type/i), "Residential");
       await user.selectOptions(screen.getByLabelText(/location within building/i), "Exterior");
       await user.selectOptions(screen.getByLabelText(/protecting fall/i), "Yes, balustrading IS preventing a fall");
@@ -244,6 +272,7 @@ describe("QuoteFormModal", () => {
       await user.type(screen.getByLabelText(/site address/i), "456 Main Rd");
       await user.type(screen.getByLabelText(/site suburb/i), "Wellington");
       await user.type(screen.getByLabelText(/postcode/i), "6011");
+      await user.selectOptions(screen.getByLabelText(/^service/i), "Glass balustrade");
       await user.selectOptions(screen.getByLabelText(/building type/i), "Commercial");
       await user.selectOptions(screen.getByLabelText(/location within building/i), "Internal");
       await user.selectOptions(screen.getByLabelText(/protecting fall/i), "No, balustrading is NOT preventing a fall");

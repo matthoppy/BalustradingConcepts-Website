@@ -23,9 +23,9 @@ export const PROJECT_TYPE_NAMES: Record<ProjectType, string> = {
   commercial: 'Commercial projects',
   poolfence: 'Pool fencing',
 };
-export const HERO_SLOTS = ['hero', 'poolHero', 'heatPumpHero', 'fencingHero'] as const;
+export const HERO_SLOTS = ['hero', 'balustradesHero', 'poolHero', 'heatPumpHero', 'fencingHero'] as const;
 export type HeroSlot = (typeof HERO_SLOTS)[number];
-const SLOT_NAMES: Record<HeroSlot, string> = { hero: 'the home hero', poolHero: 'the pool fencing hero', heatPumpHero: 'the heat pump hero', fencingHero: 'the fencing hero' };
+const SLOT_NAMES: Record<HeroSlot, string> = { hero: 'the home hero', balustradesHero: 'the balustrades hero', poolHero: 'the pool fencing hero', heatPumpHero: 'the heat pump hero', fencingHero: 'the fencing hero' };
 
 export interface Picture {
   src: string;
@@ -46,6 +46,7 @@ export interface Manifest {
   poolHero: Picture;
   heatPumpHero: Picture;
   fencingHero: Picture;
+  balustradesHero: Picture;
   about: Picture[];
   projects: Record<string, Project[]>;
   [key: string]: unknown;
@@ -76,6 +77,7 @@ export function normaliseManifest(raw: unknown): Manifest {
     poolHero: picture(m.poolHero) || empty,
     heatPumpHero: picture(m.heatPumpHero) || empty,
     fencingHero: picture(m.fencingHero) || empty,
+    balustradesHero: picture(m.balustradesHero) || picture(m.hero) || empty,
     about: Array.isArray(m.about) ? (m.about.map(picture).filter(Boolean) as Picture[]) : [],
     projects: {},
   };

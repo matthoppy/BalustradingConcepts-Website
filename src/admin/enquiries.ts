@@ -8,6 +8,8 @@ import type { Enquiry } from './api/types';
 /** The extra form fields, in the order they read best, with their labels. */
 export const FIELD_LABELS: Record<string, string> = {
   companyName: 'Company',
+  service: 'Service',
+  balustradeType: 'Style',
   buildingType: 'Building type',
   location: 'Location',
   protectingFall: 'Protecting a fall',

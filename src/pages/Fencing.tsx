@@ -25,6 +25,9 @@ const USES: FenceUse[] = ["boundary", "pool"];
 /** The panel-and-post estimator beside the quote form. Hidden for now (Matt, 13 Dec 2026): set to true to bring it back. */
 const SHOW_QUICK_ESTIMATE = false;
 
+/** Card picture: the range's switcher photo (Delta 35 looks like Delta). */
+const cardImage = (id: string) => (FENCE_PHOTOS[id] ?? (id === "delta35" ? FENCE_PHOTOS.delta : undefined))?.image;
+
 const SWITCHER_STYLES = FENCE_RANGES.filter((r) => FENCE_PHOTOS[r.id]).map((r) => {
   const photo = FENCE_PHOTOS[r.id];
   return {
@@ -60,7 +63,10 @@ POOL_STYLES.push({
 
 const Fencing = () => {
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // Links to "#quote" land on the form; otherwise start at the top.
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) setTimeout(() => target.scrollIntoView(), 50);
+    else window.scrollTo(0, 0);
   }, []);
 
   const [filter, setFilter] = useState<FenceUse | "all">("all");
@@ -198,7 +204,16 @@ const Fencing = () => {
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {shown.map((r) => (
-                <article key={r.id} className="bg-card border border-border p-6 flex flex-col">
+                <article key={r.id} className="bg-card border border-border flex flex-col">
+                  {cardImage(r.id) && (
+                    <img
+                      src={cardImage(r.id)}
+                      alt={`Boundaryline ${r.name} in black on a retaining wall`}
+                      loading="lazy"
+                      className="w-full aspect-video object-cover"
+                    />
+                  )}
+                  <div className="p-6 flex flex-col flex-1">
                   <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">{r.material}</p>
                   <h3 className="text-xl font-bold text-card-foreground mb-2">{r.name}</h3>
                   <p className="text-muted-foreground text-sm mb-3">{r.look}</p>
@@ -217,6 +232,7 @@ const Fencing = () => {
                       ))}
                     </ul>
                   )}
+                  </div>
                 </article>
               ))}
             </div>

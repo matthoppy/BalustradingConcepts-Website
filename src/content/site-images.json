@@ -11,8 +11,13 @@
     "v": 1
   },
   "heatPumpHero": {
-    "src": "/images/site/heatpump-cover-hero.jpg",
-    "alt": "Aluminium heat pump cover",
+    "src": "/images/site/heatpump-louvre-hero.jpg",
+    "alt": "Black aluminium Louvre heat pump cover with hidden fixings",
+    "v": 2
+  },
+  "balustradesHero": {
+    "src": "/images/site/gallery-93.jpg",
+    "alt": "Finline aluminium balustrade on a Parnell home looking out over the harbour",
     "v": 1
   },
   "fencingHero": {
