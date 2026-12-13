@@ -19,7 +19,8 @@ const UnexRange = () => {
           <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4 uppercase">The Unex Range</h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             As a Unex authorised fabricator we build and install these aluminium balustrade systems, powder coated in
-            the Unex colour range and engineered to the NZ Building Code.
+            the Unex colour range and engineered to the NZ Building Code. Alongside them we install Juralco Edgetec
+            Matador mini post glass.
           </p>
         </div>
         {picked && (
@@ -30,7 +31,7 @@ const UnexRange = () => {
               label: unexLabel(s),
               caption: s.look,
               image: s.image as string,
-              alt: `Unex ${unexLabel(s)} in black on a raised deck`,
+              alt: `${s.brand ?? "Unex"} ${unexLabel(s)} in black on a raised deck`,
             }))}
             pickedId={picked.id}
             onPick={setPickedId}
@@ -52,11 +53,12 @@ const UnexRange = () => {
             <article key={s.id} className="bg-card border border-border flex flex-col">
               {s.image && (
                 <button type="button" onClick={() => { setPickedId(s.id); document.getElementById("unex-range")?.scrollIntoView({ behavior: "smooth" }); }} aria-label={`Show ${s.name} on the house`}>
-                  <img src={s.image} alt={`Unex ${unexLabel(s)}`} className="w-full aspect-video object-cover" loading="lazy" />
+                  <img src={s.image} alt={`${s.brand ?? "Unex"} ${unexLabel(s)}`} className="w-full aspect-video object-cover" loading="lazy" />
                 </button>
               )}
               <div className="p-6">
                 <h3 className="text-xl font-bold text-card-foreground mb-2">{unexLabel(s)}</h3>
+                {s.brand && <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">{s.brand}</p>}
                 <p className="text-muted-foreground text-sm mb-2">{s.look}</p>
                 <p className="text-sm text-foreground">
                   <span className="font-medium">Best for:</span> {s.bestFor}
