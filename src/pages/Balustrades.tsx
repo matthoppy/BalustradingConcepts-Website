@@ -140,7 +140,7 @@ const Balustrades = () => {
         {/* Residential Gallery */}
         <Gallery filter="balustrade" />
 
-        <TopRailOptions codes={["VRR", "VRE", "ART", "VRT"]} />
+        <TopRailOptions codes={["VRR", "VRE", "ART", "VRT", "LRS", "ARN", "Q25", "Q40"]} />
 
         {/* Commercial Section */}
         <section id="commercial" className="py-16 bg-background">

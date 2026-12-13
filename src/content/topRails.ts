@@ -51,6 +51,42 @@ export const TOP_RAILS: Record<string, TopRail> = {
     stairHandrail: true,
     image: "/images/rails/vrt.webp",
   },
+  LRS: {
+    code: "LRS",
+    name: "Round",
+    size: "44.5 dia",
+    finish: "aluminium",
+    description: "A round handrail that pushes straight onto frameless glass.",
+    stairHandrail: true,
+    image: "/images/rails/lrs.webp",
+  },
+  ARN: {
+    code: "ARN",
+    name: "Slim square",
+    size: "39 x 30",
+    finish: "aluminium",
+    description: "A narrow, heavy-duty cap that pushes onto the top edge of the glass.",
+    stairHandrail: true,
+    image: "/images/rails/arn.webp",
+  },
+  Q25: {
+    code: "Q25",
+    name: "Stainless slim",
+    size: "25 x 21",
+    finish: "stainless",
+    description: "The slimmest cap, in 316 stainless steel, for 12 mm glass.",
+    stairHandrail: false,
+    image: "/images/rails/q25.webp",
+  },
+  Q40: {
+    code: "Q40",
+    name: "Stainless",
+    size: "40 x 30",
+    finish: "stainless",
+    description: "A heavier 316 stainless cap for 12 to 17.5 mm glass.",
+    stairHandrail: false,
+    image: "/images/rails/q40.webp",
+  },
 };
 
 export const topRails = (codes: string[]): TopRail[] =>
