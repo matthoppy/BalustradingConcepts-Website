@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS enquiries (
   id           TEXT PRIMARY KEY,            -- BC-YYYYMMDD-XXXX, also in the email subject
   created_at   TEXT NOT NULL,
   updated_at   TEXT,
-  kind         TEXT NOT NULL DEFAULT 'balustrade',  -- balustrade | heatpump
+  kind         TEXT NOT NULL DEFAULT 'balustrade',  -- balustrade | heatpump | fencing
   source       TEXT,                        -- quote-form | quote-modal | heatpump-form
   name         TEXT,
   email        TEXT,

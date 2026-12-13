@@ -5,6 +5,8 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
 import Gallery from "@/components/Gallery";
+import UnexRange from "@/components/UnexRange";
+import BoundarylineBalustrades from "@/components/BoundarylineBalustrades";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import { imageUrl, siteImages } from "@/content/siteImages";
 
@@ -188,6 +190,10 @@ const Balustrades = () => {
             </div>
           </div>
         </section>
+
+        <UnexRange />
+
+        <BoundarylineBalustrades />
 
         {/* Commercial Gallery */}
         <Gallery filter="commercial" />

@@ -74,7 +74,8 @@ export async function handleSubmit(request: Request, env: Env): Promise<Response
 
   let emailed = false;
   if (env.RESEND_API_KEY) {
-    const subject = q.kind === 'heatpump' ? `Heat pump cover enquiry from ${q.name}` : `New Quote Request from ${q.name}`;
+    const subject =
+      q.kind === 'heatpump' ? `Heat pump cover enquiry from ${q.name}` : q.kind === 'fencing' ? `Fencing enquiry from ${q.name}` : `New Quote Request from ${q.name}`;
     const attachments = q.photo && !q.photo.tooBig ? [{ filename: q.photo.name, content: q.photo.data }] : [];
     emailed = await sendEmail(env, {
       from: fromEmail,
@@ -88,7 +89,12 @@ export async function handleSubmit(request: Request, env: Env): Promise<Response
       await sendEmail(env, {
         from: fromEmail,
         to: [q.email],
-        subject: q.kind === 'heatpump' ? 'We have your heat pump cover enquiry — Balustrading Concepts' : 'We have your quote request — Balustrading Concepts',
+        subject:
+          q.kind === 'heatpump'
+            ? 'We have your heat pump cover enquiry — Balustrading Concepts'
+            : q.kind === 'fencing'
+              ? 'We have your fencing enquiry — Balustrading Concepts'
+              : 'We have your quote request — Balustrading Concepts',
         html: customerHtml(q, businessEmail),
       });
       if (enquiryId) await markEmailed(env, enquiryId);

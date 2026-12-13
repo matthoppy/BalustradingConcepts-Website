@@ -9,6 +9,7 @@ import NotFound from "./pages/NotFound";
 import Balustrades from "./pages/Balustrades";
 import PoolFencing from "./pages/PoolFencing";
 import HeatPumpCovers from "./pages/HeatPumpCovers";
+import Fencing from "./pages/Fencing";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfTrade from "./pages/TermsOfTrade";
 
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/balustrades" element={<Balustrades />} />
           <Route path="/pool-fencing" element={<PoolFencing />} />
           <Route path="/heat-pump-covers" element={<HeatPumpCovers />} />
+          <Route path="/fencing" element={<Fencing />} />
           {/* Old service URLs now redirect to the combined Balustrades page */}
           <Route path="/residential-balustrading" element={<Navigate to="/balustrades" replace />} />
           <Route path="/commercial-projects" element={<Navigate to="/balustrades" replace />} />

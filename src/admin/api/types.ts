@@ -8,8 +8,8 @@ import type { HeroSlot, ProjectTypeId, SiteImages } from '@/content/siteImages';
 export type EnquiryStatus = 'new' | 'contacted' | 'survey' | 'quoted' | 'won' | 'lost' | 'closed';
 export const ENQUIRY_STATUSES: EnquiryStatus[] = ['new', 'contacted', 'survey', 'quoted', 'won', 'lost', 'closed'];
 
-export type EnquiryKind = 'balustrade' | 'heatpump';
-export const ENQUIRY_KINDS: EnquiryKind[] = ['balustrade', 'heatpump'];
+export type EnquiryKind = 'balustrade' | 'heatpump' | 'fencing';
+export const ENQUIRY_KINDS: EnquiryKind[] = ['balustrade', 'heatpump', 'fencing'];
 
 export interface EnquiryPhoto {
   filename: string;

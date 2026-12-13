@@ -11,8 +11,13 @@ import { base64ToBytes, esc, parseJson } from './util';
 export const ENQUIRY_STATUSES = ['new', 'contacted', 'survey', 'quoted', 'won', 'lost', 'closed'] as const;
 export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
 
-export const ENQUIRY_KINDS = ['balustrade', 'heatpump'] as const;
+export const ENQUIRY_KINDS = ['balustrade', 'heatpump', 'fencing'] as const;
 export type EnquiryKind = (typeof ENQUIRY_KINDS)[number];
+
+/** Unknown or missing kinds are balustrade enquiries, as they were before kinds existed. */
+export function asKind(v: unknown): EnquiryKind {
+  return (ENQUIRY_KINDS as readonly unknown[]).includes(v) ? (v as EnquiryKind) : 'balustrade';
+}
 
 /** 5MB, matching what the forms allow before uploading. */
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -39,6 +44,11 @@ export const FIELD_LABELS: Record<string, string> = {
   unitDepth: 'Unit depth (mm)',
   unitHeight: 'Unit height (mm)',
   knownSize: 'Cover size',
+  fenceRange: 'Fence style',
+  fenceUse: 'Fence use',
+  fenceHeight: 'Fence height (mm)',
+  gates: 'Gates',
+  estimate: 'Estimator',
   otherNotes: 'Notes',
 };
 
@@ -134,10 +144,10 @@ export function readEnquiry(body: unknown): EnquiryInput {
       ? { name: text(p.filename, 120) || 'photo', type: text(p.type, 80) || 'application/octet-stream', data: p.content }
       : null;
   if (photo && Math.ceil((photo.data.length * 3) / 4) > MAX_PHOTO_BYTES) photo.tooBig = true;
-  const kind: EnquiryKind = b.kind === 'heatpump' ? 'heatpump' : 'balustrade';
+  const kind = asKind(b.kind);
   return {
     kind,
-    source: text(b.source, 40) || (kind === 'heatpump' ? 'heatpump-form' : 'quote-form'),
+    source: text(b.source, 40) || (kind === 'heatpump' ? 'heatpump-form' : kind === 'fencing' ? 'fencing-form' : 'quote-form'),
     name: text(b.name, 200),
     email: text(b.email, 200),
     phone: text(b.phone, 60),
@@ -157,7 +167,7 @@ function enquiryRow(r: Record<string, unknown>): Enquiry {
     id: String(r.id),
     createdAt: String(r.created_at),
     updatedAt: (r.updated_at as string) || null,
-    kind: r.kind === 'heatpump' ? 'heatpump' : 'balustrade',
+    kind: asKind(r.kind),
     source: (r.source as string) || null,
     name: (r.name as string) || null,
     email: (r.email as string) || null,
@@ -307,7 +317,7 @@ export async function patchEnquiry(db: D1Database, id: string, body: { status?: 
 
 // ── Emails ───────────────────────────────────────────────────────────────────
 
-const KIND_TITLE: Record<EnquiryKind, string> = { balustrade: 'quote request', heatpump: 'heat pump cover enquiry' };
+const KIND_TITLE: Record<EnquiryKind, string> = { balustrade: 'quote request', heatpump: 'heat pump cover enquiry', fencing: 'fencing enquiry' };
 
 export function businessHtml(q: EnquiryInput, id: string | null, dashboardUrl: string | null): string {
   const rows: [string, string][] = [
@@ -339,14 +349,14 @@ export function businessHtml(q: EnquiryInput, id: string | null, dashboardUrl: s
 
 export function customerHtml(q: EnquiryInput, businessEmail: string): string {
   const first = q.name.split(' ')[0] || q.name;
-  const what = q.kind === 'heatpump' ? 'heat pump cover enquiry' : 'quote request';
+  const what = KIND_TITLE[q.kind];
   return `
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#333;">
       <div style="background:#1d4ed8;color:white;padding:28px;text-align:center;">
         <h1 style="margin:0;font-size:22px;">Thanks, ${esc(first)} — we have your ${esc(what)}</h1>
       </div>
       <div style="padding:28px;">
-        <p>We'll be in touch within one business day to talk it through${q.kind === 'balustrade' ? ' and arrange a site measure if needed' : ''}.</p>
+        <p>We'll be in touch within one business day to talk it through${q.kind !== 'heatpump' ? ' and arrange a site measure if needed' : ''}.</p>
         ${q.siteAddress ? `<p style="color:#555;">Site: ${esc([q.siteAddress, q.suburb, q.postcode].filter(Boolean).join(', '))}</p>` : ''}
         <p>Need us sooner? Call <a href="tel:+6498288858" style="color:#1d4ed8;">09 828 8858</a> or email <a href="mailto:${esc(businessEmail)}" style="color:#1d4ed8;">${esc(businessEmail)}</a>.</p>
         <p style="margin-top:28px;">Balustrading Concepts NZ<br><span style="color:#777;">661a Rosebank Road, Avondale, Auckland</span></p>

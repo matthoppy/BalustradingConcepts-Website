@@ -104,7 +104,7 @@ function EnquiryRow({ enquiry, open, onToggle, onChange }: { enquiry: Enquiry; o
           <div className="flex flex-wrap items-center gap-2">
             <span className="truncate text-sm font-medium">{enquiry.name || 'Unnamed'}</span>
             <StatusBadge status={enquiry.status} />
-            {enquiry.kind === 'heatpump' && <KindBadge kind={enquiry.kind} />}
+            {enquiry.kind !== 'balustrade' && <KindBadge kind={enquiry.kind} />}
           </div>
           <div className="truncate text-xs text-muted-foreground">
             {enquiry.company ? `${enquiry.company} · ` : ''}

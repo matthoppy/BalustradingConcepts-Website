@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Menu, X, ChevronDown, Fence, Waves, Fan } from "lucide-react";
+import { Menu, X, ChevronDown, Fence, Waves, Fan, Grid3x3 } from "lucide-react";
 import { Button } from "./ui/button";
 import logo from "@/assets/logo.png";
 import { Link } from "react-router-dom";
@@ -29,6 +29,7 @@ const Navigation = () => {
   const serviceItems = [
     { label: "Balustrades", href: "/balustrades", icon: Fence },
     { label: "Pool Fences", href: "/pool-fencing", icon: Waves },
+    { label: "Fencing", href: "/fencing", icon: Grid3x3 },
     { label: "Heat Pump Covers", href: "/heat-pump-covers", icon: Fan },
   ];
 

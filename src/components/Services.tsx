@@ -1,4 +1,4 @@
-import { Fence, Fan, Wrench, Shield, Ruler, Waves } from "lucide-react";
+import { Fence, Fan, Wrench, Shield, Ruler, Waves, Grid3x3 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Services = () => {
@@ -14,6 +14,12 @@ const Services = () => {
       title: "Pool Fences",
       description: "Safety-compliant glass pool fencing for residential and commercial properties.",
       link: "/pool-fencing",
+    },
+    {
+      icon: Grid3x3,
+      title: "Fencing",
+      description: "Aluminium and steel boundary, privacy and pool fences, including fences rated as balustrades.",
+      link: "/fencing",
     },
     {
       icon: Fan,

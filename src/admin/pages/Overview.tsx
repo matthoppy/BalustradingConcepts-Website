@@ -48,7 +48,7 @@ export function Overview() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Waiting for a reply" value={waiting.length} hint={overdue.length ? `${overdue.length} older than a day` : 'New enquiries, not yet contacted'} />
         <Stat label="In hand" value={inHand} hint="Contacted, site survey or quoted" />
-        <Stat label="Won this list" value={list.counts.won || 0} hint={`${list.kinds.heatpump || 0} heat pump cover enquiries in all`} />
+        <Stat label="Won this list" value={list.counts.won || 0} hint={`${list.kinds.heatpump || 0} heat pump cover and ${list.kinds.fencing || 0} fencing enquiries in all`} />
         {cf?.totals ? (
           <Stat label="Visitors, last 7 days" value={formatNumber(cf.totals.visitors)} hint={`${formatNumber(cf.totals.pageViews)} page views`} />
         ) : google?.reviews ? (
