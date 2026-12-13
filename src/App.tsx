@@ -12,6 +12,7 @@ import HeatPumpCovers from "./pages/HeatPumpCovers";
 import Fencing from "./pages/Fencing";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfTrade from "./pages/TermsOfTrade";
+import HolidayNoticeModal from "./components/HolidayNoticeModal";
 
 // The admin dashboard is its own bundle: customers never download it.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
@@ -24,6 +25,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <HolidayNoticeModal />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/balustrades" element={<Balustrades />} />
