@@ -16,6 +16,8 @@ import TermsOfTrade from "./pages/TermsOfTrade";
 import ThankYou from "./pages/ThankYou";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
+import ProductPage from "./pages/ProductPage";
+import { PRODUCT_PAGES } from "./content/productPages";
 import HolidayNoticeModal from "./components/HolidayNoticeModal";
 
 // The admin dashboard is its own bundle: customers never download it.
@@ -50,6 +52,9 @@ export const AppRoutes = () => (
           <Route path="/terms-of-trade" element={<TermsOfTrade />} />
           <Route path="/thank-you" element={<ThankYou />} />
           <Route path="/projects" element={<Projects />} />
+          {PRODUCT_PAGES.map((p) => (
+            <Route key={p.path} path={p.path} element={<ProductPage page={p} />} />
+          ))}
           <Route path="/projects/:slug" element={<ProjectDetail />} />
           <Route
             path="/admin/*"
