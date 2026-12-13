@@ -67,7 +67,7 @@ function buildEnquiries(): EnquiryDetail[] {
       suburb: 'Remuera',
       postcode: '1050',
       fields: {
-        style: 'Chatham',
+        style: 'Louvre',
         colour: 'Dulux Lignite',
         requirement: 'Standard size cover',
         quantity: '2',

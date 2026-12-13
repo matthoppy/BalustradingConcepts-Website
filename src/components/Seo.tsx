@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-const SITE_URL = "https://www.balustrading.co.nz";
+export const SITE_URL = "https://www.balustrading.co.nz";
 const SITE_NAME = "Balustrading Concepts NZ";
 
 interface SeoProps {
