@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { UNEX_GROUP_LABEL, UNEX_SYSTEMS, type UnexGroup } from "@/data/unexRange";
+import StyleSwitcher from "@/components/StyleSwitcher";
+import { chipClass } from "@/lib/chipClass";
+import { UNEX_GROUP_LABEL, UNEX_SYSTEMS, unexLabel, type UnexGroup } from "@/data/unexRange";
 
-const GROUPS = Object.keys(UNEX_GROUP_LABEL) as UnexGroup[];
+const GROUPS = (Object.keys(UNEX_GROUP_LABEL) as UnexGroup[]).filter((g) => UNEX_SYSTEMS.some((s) => s.group === g));
 
 const UnexRange = () => {
   const [group, setGroup] = useState<UnexGroup | "all">("all");
@@ -9,8 +11,6 @@ const UnexRange = () => {
   const [pickedId, setPickedId] = useState(withPhoto.find((s) => s.id === "ascot")?.id ?? withPhoto[0]?.id);
   const picked = withPhoto.find((s) => s.id === pickedId);
   const shown = group === "all" ? UNEX_SYSTEMS : UNEX_SYSTEMS.filter((s) => s.group === group);
-  const chip = (active: boolean) =>
-    `px-4 py-2 text-sm font-medium border transition-colors ${active ? "bg-primary text-primary-foreground border-primary" : "bg-background text-foreground border-border hover:border-primary"}`;
 
   return (
     <section id="unex-range" className="py-16 bg-muted/40">
@@ -23,47 +23,26 @@ const UnexRange = () => {
           </p>
         </div>
         {picked && (
-          <div className="mb-14" aria-label="See each style on the same house">
-            <div className="flex flex-wrap justify-center gap-2 mb-4" role="tablist">
-              {withPhoto.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={s.id === picked.id}
-                  className={chip(s.id === picked.id)}
-                  onClick={() => setPickedId(s.id)}
-                >
-                  {s.name.split(" & ")[0]}
-                </button>
-              ))}
-            </div>
-            <div className="relative max-w-5xl mx-auto border border-border bg-card overflow-hidden">
-              {withPhoto.map((s) => (
-                <img
-                  key={s.id}
-                  src={s.image}
-                  alt={`${s.name} balustrade in black on a raised deck`}
-                  className={`w-full aspect-video object-cover transition-opacity duration-300 ${s.id === picked.id ? "opacity-100" : "opacity-0 absolute inset-0"}`}
-                  loading={s.id === picked.id ? "eager" : "lazy"}
-                />
-              ))}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/75 to-transparent text-white p-4 sm:p-6">
-                <p className="text-xl font-bold">{picked.name}</p>
-                <p className="text-sm opacity-90">{picked.look}</p>
-              </div>
-            </div>
-            <p className="text-center text-xs text-muted-foreground mt-2">
-              Illustrations of each system in matt black. Every Unex powder coat colour is available.
-            </p>
-          </div>
+          <StyleSwitcher
+            styles={withPhoto.map((s) => ({
+              id: s.id,
+              name: s.name,
+              label: unexLabel(s),
+              caption: s.look,
+              image: s.image as string,
+              alt: `Unex ${unexLabel(s)} in black on a raised deck`,
+            }))}
+            pickedId={picked.id}
+            onPick={setPickedId}
+            note="Illustrations of each system in matt black. Every Unex powder coat colour is available."
+          />
         )}
         <div className="flex flex-wrap justify-center gap-2 mb-8">
-          <button type="button" className={chip(group === "all")} onClick={() => setGroup("all")}>
+          <button type="button" className={chipClass(group === "all")} onClick={() => setGroup("all")}>
             All
           </button>
           {GROUPS.map((g) => (
-            <button key={g} type="button" className={chip(group === g)} onClick={() => setGroup(g)}>
+            <button key={g} type="button" className={chipClass(group === g)} onClick={() => setGroup(g)}>
               {UNEX_GROUP_LABEL[g]}
             </button>
           ))}
@@ -73,12 +52,11 @@ const UnexRange = () => {
             <article key={s.id} className="bg-card border border-border flex flex-col">
               {s.image && (
                 <button type="button" onClick={() => { setPickedId(s.id); document.getElementById("unex-range")?.scrollIntoView({ behavior: "smooth" }); }} aria-label={`Show ${s.name} on the house`}>
-                  <img src={s.image} alt={`${s.name} balustrade`} className="w-full aspect-video object-cover" loading="lazy" />
+                  <img src={s.image} alt={`Unex ${unexLabel(s)}`} className="w-full aspect-video object-cover" loading="lazy" />
                 </button>
               )}
               <div className="p-6">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">{UNEX_GROUP_LABEL[s.group]}</p>
-                <h3 className="text-xl font-bold text-card-foreground mb-2">{s.name}</h3>
+                <h3 className="text-xl font-bold text-card-foreground mb-2">{unexLabel(s)}</h3>
                 <p className="text-muted-foreground text-sm mb-2">{s.look}</p>
                 <p className="text-sm text-foreground">
                   <span className="font-medium">Best for:</span> {s.bestFor}
