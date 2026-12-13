@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Menu, X, ChevronDown, Fence, Waves, Fan, Grid3x3, PanelTop, DoorOpen } from "lucide-react";
+import { Menu, X, ChevronDown, Fence, Waves, Fan, Grid3x3, PanelTop } from "lucide-react";
 import { Button } from "./ui/button";
 import logo from "@/assets/logo.png";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -57,7 +57,6 @@ const Navigation = () => {
     { label: "Mini Post Glass", href: "/mini-post-glass-balustrades", icon: PanelTop },
     { label: "Pool Fences", href: "/pool-fencing", icon: Waves },
     { label: "Fencing", href: "/fencing", icon: Grid3x3 },
-    { label: "Gates", href: "/gates", icon: DoorOpen },
     { label: "Heat Pump Covers", href: "/heat-pump-covers", icon: Fan },
   ];
 
