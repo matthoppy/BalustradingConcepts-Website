@@ -55,7 +55,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     description:
       "Framed and frameless glass balustrades for Auckland decks, balconies and stairs. Unex Siena, Spectra, Avon, Panorama and Arena Points systems, designed, fabricated and installed by our team.",
     h1: "Glass Balustrades",
-    tagline: "Framed, semi-frameless and frameless glass balustrades, made and installed across Auckland",
+    tagline: "Framed, frameless and mini post glass balustrades, made and installed across Auckland",
     intro: [
       "Glass keeps a deck, balcony or stair safe without blocking the view. We design, fabricate and install glass balustrades across Auckland as an authorised Unex fabricator, for homes, apartments and commercial buildings.",
       "Choose framed glass for a solid top rail to lean on, or frameless glass on a channel or standoffs when the view is the point. Every balustrade is designed to the NZ Building Code for where it is going.",
@@ -63,7 +63,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     heroImage: "/images/site/gallery-42.jpg",
     heroAlt: "Spectra framed glass balustrade on a beachfront deck at Taupo Bay",
     points: [
-      "Framed, semi-frameless and frameless glass systems",
+      "Framed, frameless and mini post glass systems",
       "Decks, balconies, stairs, landings and commercial edges",
       "Clear, tinted or Etchlite frosted glass for privacy",
       "Aluminium powder coated to match your joinery",
@@ -73,7 +73,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     systemsHeading: "Glass balustrade systems we install",
     topRails: ["VRR", "VRE", "ART", "VRT", "LRS", "ARN", "Q25", "Q40"],
     topRailsIntro: "Framed glass takes an aluminium cap that clips over a glazing rail. Frameless glass can go without a rail, or take a round, slim aluminium or stainless cap pushed onto the glass.",
-    systems: unex(["framed-glass", "frameless"]),
+    systems: unex(["framed-glass", "frameless", "mini-post"]),
     faqs: [
       {
         q: "What is the difference between framed and frameless glass balustrades?",

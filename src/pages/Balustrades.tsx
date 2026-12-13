@@ -11,7 +11,7 @@ import BoundarylineBalustrades from "@/components/BoundarylineBalustrades";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import { imageUrl, siteImages } from "@/content/siteImages";
 
-const heroImage = imageUrl(siteImages.hero);
+const heroImage = imageUrl(siteImages.balustradesHero ?? siteImages.hero);
 
 const Balustrades = () => {
   useEffect(() => {

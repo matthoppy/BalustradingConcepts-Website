@@ -50,9 +50,10 @@ export const PROJECT_TYPES: { id: ProjectTypeId; name: string; short: string }[]
 ];
 
 /** The fixed page pictures a single picture fills. */
-export type HeroSlot = 'hero' | 'poolHero' | 'heatPumpHero' | 'fencingHero';
+export type HeroSlot = 'hero' | 'balustradesHero' | 'poolHero' | 'heatPumpHero' | 'fencingHero';
 export const HERO_SLOTS: { id: HeroSlot; name: string; where: string }[] = [
-  { id: 'hero', name: 'Home hero', where: 'Behind the headline on the home page and the Balustrades page' },
+  { id: 'hero', name: 'Home hero', where: 'Behind the headline on the home page' },
+  { id: 'balustradesHero', name: 'Balustrades hero', where: 'At the top of the Balustrades page' },
   { id: 'poolHero', name: 'Pool fencing hero', where: 'At the top of the Pool Fencing page' },
   { id: 'heatPumpHero', name: 'Heat pump hero', where: 'At the top of the Heat Pump Covers page' },
   { id: 'fencingHero', name: 'Fencing hero', where: 'At the top of the Fencing page' },
@@ -64,6 +65,7 @@ export interface SiteImages {
   poolHero: SiteImage;
   heatPumpHero: SiteImage;
   fencingHero: SiteImage;
+  balustradesHero: SiteImage;
   about: SiteImage[];
   projects: Partial<Record<ProjectTypeId, SiteProject[]>>;
 }

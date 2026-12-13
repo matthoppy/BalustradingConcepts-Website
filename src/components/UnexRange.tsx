@@ -14,8 +14,8 @@ const UnexRange = () => {
           <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4 uppercase">The Unex Range</h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             As a Unex authorised fabricator we build and install these aluminium balustrade systems, powder coated in
-            the Unex colour range and engineered to the NZ Building Code. Alongside them we install Juralco Edgetec
-            Matador mini post glass.
+            the Unex colour range and engineered to the NZ Building Code. Alongside them we install mini post glass
+            balustrades.
           </p>
         </div>
         {picked && (
