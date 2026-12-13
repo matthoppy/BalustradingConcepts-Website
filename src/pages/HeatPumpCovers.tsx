@@ -9,6 +9,9 @@ import HeatPumpCoverConfigurator from "@/components/HeatPumpCoverConfigurator";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import { coverStyles, sizesByStyle, sizeLabel } from "@/data/heatPumpCovers";
 import { imageUrl, siteImages } from "@/content/siteImages";
+import { heatPumpFaqs } from "@/content/heatPumpFaqs";
+import { Link } from "react-router-dom";
+import { SITE_URL } from "@/components/Seo";
 
 const heroImage = imageUrl(siteImages.heatPumpHero);
 
@@ -17,6 +20,9 @@ const styleImages: Record<string, string> = {
   Louvre: "/images/heatpump/louvre.webp",
   Slat: "/images/heatpump/slat.webp",
 };
+
+// Drop the per-object @context so the Service can sit inside an @graph.
+const withoutContext = ({ "@context": _ctx, ...rest }: Record<string, unknown>) => rest;
 
 const HeatPumpCovers = () => {
   useEffect(() => {
@@ -54,14 +60,44 @@ const HeatPumpCovers = () => {
   return (
     <>
       <Seo
-        title="Aluminium Heat Pump Covers Auckland | Made to Measure"
-        description="Aluminium heat pump covers designed and built in Auckland. Louvre or vertical slat, six standard sizes or made to measure, with hidden fixings and a removable front for easy servicing. Supplied and installed across Auckland."
+        title="Heat Pump Covers Auckland | Aluminium Louvre & Slat Covers"
+        description="Aluminium heat pump and air conditioner covers designed and built in Auckland. Louvre or vertical slat, six standard sizes or made to measure, hidden fixings, removable front for servicing. Free quotes, installed across Auckland."
         path="/heat-pump-covers"
-        jsonLd={serviceJsonLd(
-          "Aluminium Heat Pump Covers",
-          "Aluminium heat pump cover design, fabrication and installation across Auckland.",
-          "/heat-pump-covers"
-        )}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              ...withoutContext(serviceJsonLd(
+                "Aluminium Heat Pump Covers",
+                "Aluminium heat pump and air conditioner cover design, fabrication and installation across Auckland. Louvre and vertical slat styles, standard sizes or made to measure.",
+                "/heat-pump-covers"
+              )),
+              serviceType: "Heat pump cover",
+              hasOfferCatalog: {
+                "@type": "OfferCatalog",
+                name: "Heat pump covers",
+                itemListElement: coverStyles.map((style) => ({
+                  "@type": "Offer",
+                  itemOffered: {
+                    "@type": "Product",
+                    name: `${style.name} aluminium heat pump cover`,
+                    description: style.description,
+                    image: `${SITE_URL}${styleImages[style.name]}`,
+                    brand: { "@type": "Brand", name: "Balustrading Concepts" },
+                  },
+                })),
+              },
+            },
+            {
+              "@type": "FAQPage",
+              mainEntity: heatPumpFaqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ],
+        }}
       />
       <Navigation />
       <FixedContactButtons />
@@ -82,7 +118,7 @@ const HeatPumpCovers = () => {
                 Heat Pump Covers
               </h1>
               <p className="text-xl md:text-2xl text-primary-foreground/90 mb-8 max-w-3xl mx-auto font-light">
-                Premium aluminium covers that conceal and protect your heat pump while enhancing your home
+                Aluminium covers for heat pumps and air conditioners, designed and built in Auckland
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" asChild>
@@ -102,7 +138,7 @@ const HeatPumpCovers = () => {
             <div className="grid md:grid-cols-2 gap-12 items-start">
               <div>
                 <h2 className="text-3xl font-bold text-foreground mb-6">
-                  Tidy, Stylish Heat Pump Concealment
+                  Aluminium Heat Pump Covers, Made in Auckland
                 </h2>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Outdoor heat pump and air-conditioning units are essential, but they don't have to be an
@@ -344,8 +380,37 @@ const HeatPumpCovers = () => {
           </div>
         </section>
 
+        {/* FAQ Section */}
+        <section id="faq" className="py-16 bg-background">
+          <div className="container mx-auto px-6">
+            <div className="max-w-3xl mx-auto">
+              <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-8 uppercase text-center">
+                Heat Pump Cover Questions
+              </h2>
+              <div className="space-y-6">
+                {heatPumpFaqs.map((f) => (
+                  <div key={f.q}>
+                    <h3 className="text-lg font-semibold text-foreground mb-2">{f.q}</h3>
+                    <p className="text-muted-foreground leading-relaxed">{f.a}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-center text-muted-foreground mt-10">
+                Also see:{" "}
+                <Link to="/aluminium-balustrades" className="text-primary hover:underline">Aluminium Balustrades</Link>
+                {" · "}
+                <Link to="/fencing" className="text-primary hover:underline">Fencing</Link>
+                {" · "}
+                <Link to="/gates" className="text-primary hover:underline">Gates</Link>
+                {" · "}
+                <Link to="/projects" className="text-primary hover:underline">Projects</Link>
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Quote Form Section */}
-        <section id="quote" className="py-16 bg-background">
+        <section id="quote" className="py-16 bg-secondary">
           <div className="container mx-auto px-6">
             <div className="max-w-3xl mx-auto">
               <div className="text-center mb-10">
