@@ -17,6 +17,8 @@ export interface ProductSystem {
 export interface ProductPageContent {
   path: string;
   navLabel: string;
+  /** Left out of menus and "other pages" links, but still live and in the sitemap. */
+  hidden?: boolean;
   title: string;
   description: string;
   h1: string;
@@ -176,6 +178,8 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
   },
   {
     path: "/gates",
+    // Matt (13 Dec): gates are part of fencing jobs; keep the page searchable but out of the menus.
+    hidden: true,
     navLabel: "Gates",
     title: "Aluminium & Glass Gates Auckland | Pedestrian, Driveway & Pool Gates | Balustrading Concepts",
     description:
@@ -183,7 +187,8 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     h1: "Gates",
     tagline: "Pedestrian, driveway and pool gates in aluminium and glass, made to match your fence",
     intro: [
-      "A gate should match the fence it sits in. We make and install pedestrian, driveway and pool gates to match our aluminium and steel fencing, aluminium balustrades and frameless glass, so the whole line looks like one job.",
+      "A gate should match the fence it sits in. We make and install pedestrian, driveway and pool gates as part of our fencing, pool fencing and balustrade jobs, matched to the aluminium, steel or glass around them, so the whole line looks like one job.",
+      "We don't take on one-off gates on their own: ask us about a gate when you get a fence or balustrade quote.",
       "Pool gates close and latch by themselves and are at least 1.2 m high, as the Building Code (NZBC F9) requires.",
     ],
     heroImage: "/images/site/gallery-46.jpg",

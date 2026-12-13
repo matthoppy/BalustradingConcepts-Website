@@ -408,8 +408,6 @@ const HeatPumpCovers = () => {
                 {" · "}
                 <Link to="/fencing" className="text-primary hover:underline">Fencing</Link>
                 {" · "}
-                <Link to="/gates" className="text-primary hover:underline">Gates</Link>
-                {" · "}
                 <Link to="/projects" className="text-primary hover:underline">Projects</Link>
               </p>
             </div>

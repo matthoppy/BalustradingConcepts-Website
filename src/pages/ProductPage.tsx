@@ -25,7 +25,7 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
       return page.projectMatch.some((w) => text.includes(w));
     })
     .slice(0, 8);
-  const others = PRODUCT_PAGES.filter((p) => p.path !== page.path);
+  const others = PRODUCT_PAGES.filter((p) => p.path !== page.path && !p.hidden);
 
   return (
     <>
