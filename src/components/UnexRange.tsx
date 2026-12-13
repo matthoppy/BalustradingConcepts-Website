@@ -16,7 +16,7 @@ const UnexRange = () => {
     <section id="unex-range" className="py-16 bg-muted/40">
       <div className="container mx-auto px-6">
         <div className="text-center mb-10">
-          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4 uppercase">Our Unex Range</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4 uppercase">The Unex Range</h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             As a Unex authorised fabricator we build and install these aluminium balustrade systems, powder coated in
             the Unex colour range and engineered to the NZ Building Code.
