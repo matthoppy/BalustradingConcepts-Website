@@ -1,0 +1,168 @@
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { CheckCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Navigation from "@/components/Navigation";
+import Footer from "@/components/Footer";
+import FixedContactButtons from "@/components/FixedContactButtons";
+import Seo, { serviceJsonLd } from "@/components/Seo";
+import { PRODUCT_PAGES, type ProductPageContent } from "@/content/productPages";
+import { projectAlt, projectPages } from "@/content/siteImages";
+
+const projects = projectPages();
+
+const ProductPage = ({ page }: { page: ProductPageContent }) => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page.path]);
+
+  const examples = projects
+    .filter((p) => {
+      const text = `${p.project.style} ${p.project.title}`.toLowerCase();
+      return page.projectMatch.some((w) => text.includes(w));
+    })
+    .slice(0, 8);
+  const others = PRODUCT_PAGES.filter((p) => p.path !== page.path);
+
+  return (
+    <>
+      <Seo
+        title={page.title}
+        description={page.description}
+        path={page.path}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@graph": [
+            serviceJsonLd(page.h1, page.description, page.path),
+            {
+              "@type": "FAQPage",
+              mainEntity: page.faqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ],
+        }}
+      />
+      <Navigation />
+      <FixedContactButtons />
+      <main className="bg-background text-foreground">
+        <section className="container mx-auto px-6 pt-32 pb-12 grid lg:grid-cols-2 gap-10 items-center">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-6">{page.h1}</h1>
+            {page.intro.map((p) => (
+              <p key={p} className="text-lg text-muted-foreground leading-relaxed mb-4">
+                {p}
+              </p>
+            ))}
+            <div className="flex flex-col sm:flex-row gap-4 mt-6">
+              <Button variant="hero" asChild>
+                <a href="/#contact">Request a quote</a>
+              </Button>
+              <Button variant="outline" size="lg" asChild>
+                <a href="tel:+6498288858">Call 09 828 8858</a>
+              </Button>
+            </div>
+          </div>
+          <img src={page.heroImage} alt={page.heroAlt} className="w-full rounded-md object-cover aspect-[4/3]" />
+        </section>
+
+        <section className="bg-muted/40 py-12">
+          <div className="container mx-auto px-6">
+            <h2 className="text-2xl font-bold mb-6">What you get</h2>
+            <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {page.points.map((p) => (
+                <li key={p} className="flex items-start gap-3">
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                  <span className="text-muted-foreground">{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {page.systems && page.systems.length > 0 && (
+          <section className="py-16">
+            <div className="container mx-auto px-6">
+              <h2 className="text-3xl font-bold mb-8">{page.systemsHeading}</h2>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {page.systems.map((s) => (
+                  <article key={s.name} className="border border-border rounded-md overflow-hidden">
+                    {s.image && <img src={s.image} alt={`${s.name} illustration`} loading="lazy" className="w-full aspect-video object-cover" />}
+                    <div className="p-5">
+                      <h3 className="font-bold text-lg mb-2">{s.name}</h3>
+                      <p className="text-muted-foreground mb-2">{s.look}</p>
+                      <p className="text-sm"><span className="font-semibold">Best for:</span> {s.bestFor}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {examples.length > 0 && (
+          <section className="py-16 bg-muted/40">
+            <div className="container mx-auto px-6">
+              <h2 className="text-3xl font-bold mb-8">Recent projects</h2>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                {examples.map((p) => (
+                  <Link key={p.slug} to={`/projects/${p.slug}`} className="group block">
+                    <div className="aspect-[4/3] overflow-hidden rounded-md mb-2">
+                      <img src={p.project.photos[0]} alt={projectAlt(p.project)} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                    <p className="font-semibold group-hover:text-primary">{p.project.title}</p>
+                    {p.project.style && <p className="text-sm text-muted-foreground">{p.project.style}</p>}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="py-16">
+          <div className="container mx-auto px-6 max-w-3xl">
+            <h2 className="text-3xl font-bold mb-8">Common questions</h2>
+            <div className="space-y-6">
+              {page.faqs.map((f) => (
+                <div key={f.q}>
+                  <h3 className="font-bold text-lg mb-2">{f.q}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{f.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="pb-20">
+          <div className="container mx-auto px-6">
+            <div className="rounded-lg bg-primary text-primary-foreground p-8 md:p-12 text-center">
+              <h2 className="text-2xl md:text-3xl font-bold mb-3">Ready to talk about your project?</h2>
+              <p className="mb-6 opacity-90">Send us your plans or photos and we'll come back with options and a quote.</p>
+              <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
+                <a href="/#contact">Request a quote</a>
+              </Button>
+            </div>
+            <p className="text-center text-muted-foreground mt-8">
+              Also see:{" "}
+              {others.map((o, i) => (
+                <span key={o.path}>
+                  <Link to={o.path} className="text-primary hover:underline">{o.navLabel}</Link>
+                  {i < others.length - 1 ? " · " : ""}
+                </span>
+              ))}
+              {" · "}
+              <Link to="/pool-fencing" className="text-primary hover:underline">Pool Fences</Link>
+              {" · "}
+              <Link to="/projects" className="text-primary hover:underline">All projects</Link>
+            </p>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+};
+
+export default ProductPage;

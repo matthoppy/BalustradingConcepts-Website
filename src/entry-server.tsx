@@ -8,6 +8,7 @@ import { StaticRouter } from "react-router-dom/server";
 import { AppShell, AppRoutes } from "./App";
 import { SeoCollectorContext, type SeoHead } from "./components/Seo";
 import { projectPages } from "./content/siteImages";
+import { PRODUCT_PAGES } from "./content/productPages";
 
 export const STATIC_ROUTES = [
   "/",
@@ -21,7 +22,7 @@ export const STATIC_ROUTES = [
   "/thank-you",
 ];
 
-export const routes = () => [...STATIC_ROUTES, ...projectPages().map((p) => `/projects/${p.slug}`)];
+export const routes = () => [...STATIC_ROUTES, ...PRODUCT_PAGES.map((p) => p.path), ...projectPages().map((p) => `/projects/${p.slug}`)];
 
 export function render(url: string): { html: string; head: SeoHead | null } {
   let head: SeoHead | null = null;
