@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { allProjects, projectAlt, siteImages, type PlacedProject, type ProjectTypeId } from "@/content/siteImages";
+import { Link } from "react-router-dom";
+import { projectAlt, projectPages, type ProjectPage, type ProjectTypeId } from "@/content/siteImages";
 import {
   Dialog,
   DialogContent,
@@ -21,9 +22,9 @@ import {
  * dashboard (/admin → Projects) edits and commits; the photos live under
  * public/images/site/.
  */
-const projects: PlacedProject[] = allProjects(siteImages);
+const projects: ProjectPage[] = projectPages();
 
-const keyOf = (p: PlacedProject) => `${p.type}-${p.index}`;
+const keyOf = (p: ProjectPage) => `${p.type}-${p.index}`;
 
 const Gallery = ({ filter }: { filter?: ProjectTypeId | string }) => {
   const isMobile = useIsMobile();
@@ -32,7 +33,7 @@ const Gallery = ({ filter }: { filter?: ProjectTypeId | string }) => {
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
   const [visibleCount, setVisibleCount] = useState(12);
-  const [randomizedProjects, setRandomizedProjects] = useState<PlacedProject[]>([]);
+  const [randomizedProjects, setRandomizedProjects] = useState<ProjectPage[]>([]);
 
   // Set initial visible count based on screen size
   useEffect(() => {
@@ -125,6 +126,12 @@ const Gallery = ({ filter }: { filter?: ProjectTypeId | string }) => {
           </div>
         )}
 
+        <div className="flex justify-center mt-6">
+          <Link to="/projects" className="text-primary font-semibold hover:underline">
+            See all projects →
+          </Link>
+        </div>
+
         {/* Project Dialog */}
         <Dialog open={selected !== null} onOpenChange={() => setSelectedKey(null)}>
           <DialogContent className="max-w-4xl">
@@ -136,6 +143,11 @@ const Gallery = ({ filter }: { filter?: ProjectTypeId | string }) => {
                 <p className="text-muted-foreground">
                   Style: {selected.project.style}
                 </p>
+              )}
+              {selected && (
+                <Link to={`/projects/${selected.slug}`} className="text-sm font-semibold text-primary hover:underline">
+                  View full project page →
+                </Link>
               )}
             </DialogHeader>
 

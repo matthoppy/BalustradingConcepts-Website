@@ -1,3 +1,4 @@
+import type React from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,6 +14,8 @@ import Fencing from "./pages/Fencing";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfTrade from "./pages/TermsOfTrade";
 import ThankYou from "./pages/ThankYou";
+import Projects from "./pages/Projects";
+import ProjectDetail from "./pages/ProjectDetail";
 import HolidayNoticeModal from "./components/HolidayNoticeModal";
 
 // The admin dashboard is its own bundle: customers never download it.
@@ -20,12 +23,19 @@ const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 const queryClient = new QueryClient();
 
-const App = () => (
+/** Every page, shared by the browser app and the build-time prerender (src/entry-server.tsx). */
+export const AppShell = ({ children }: { children: React.ReactNode }) => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter basename={import.meta.env.BASE_URL}>
+      {children}
+    </TooltipProvider>
+  </QueryClientProvider>
+);
+
+export const AppRoutes = () => (
+  <>
         <HolidayNoticeModal />
         <Routes>
           <Route path="/" element={<Index />} />
@@ -39,6 +49,8 @@ const App = () => (
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-trade" element={<TermsOfTrade />} />
           <Route path="/thank-you" element={<ThankYou />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/projects/:slug" element={<ProjectDetail />} />
           <Route
             path="/admin/*"
             element={
@@ -50,9 +62,15 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+  </>
+);
+
+const App = () => (
+  <AppShell>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <AppRoutes />
+    </BrowserRouter>
+  </AppShell>
 );
 
 export default App;

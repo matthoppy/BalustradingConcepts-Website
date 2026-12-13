@@ -34,6 +34,10 @@ export interface SiteProject {
   photos: string[];
   /** Words for search engines and screen readers; derived from the title and style when absent. */
   alt?: string;
+  /** Suburb or town, shown on the project's own page. Optional. */
+  location?: string;
+  /** A short write-up for the project's own page: the brief, the product, anything notable. Optional. */
+  summary?: string;
 }
 
 export type ProjectTypeId = 'balustrade' | 'commercial' | 'poolfence';
@@ -96,4 +100,33 @@ export function allProjects(images: SiteImages = siteImages): PlacedProject[] {
     });
   }
   return out;
+}
+
+const slugify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'project';
+
+export interface ProjectPage extends PlacedProject {
+  /** URL path segment under /projects/. Stable for a given title, unique across the gallery. */
+  slug: string;
+}
+
+/**
+ * Every project with its own page at /projects/<slug>. The slug comes from the title;
+ * a repeated title gets its type, then a number, added so each page has its own address.
+ */
+export function projectPages(images: SiteImages = siteImages): ProjectPage[] {
+  const used = new Set<string>();
+  return allProjects(images).map((p) => {
+    const base = slugify(p.project.title);
+    let slug = base;
+    if (used.has(slug)) slug = `${base}-${p.type}`;
+    let n = 2;
+    while (used.has(slug)) slug = `${base}-${p.type}-${n++}`;
+    used.add(slug);
+    return { ...p, slug };
+  });
 }

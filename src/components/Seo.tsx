@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const SITE_URL = "https://www.balustrading.co.nz";
@@ -24,9 +24,22 @@ const upsertMeta = (attr: "name" | "property", key: string, content: string) => 
   el.setAttribute("content", content);
 };
 
+export interface SeoHead {
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  noindex?: boolean;
+  jsonLd?: object;
+}
+
+/** Set only by the build-time prerender: collects the page's head tags while it renders to HTML. */
+export const SeoCollectorContext = createContext<((head: SeoHead) => void) | null>(null);
+
 const Seo = ({ title, description, path, noindex, jsonLd }: SeoProps) => {
   const location = useLocation();
   const canonicalUrl = `${SITE_URL}${path ?? location.pathname}`;
+  const collect = useContext(SeoCollectorContext);
+  if (collect) collect({ title, description, canonicalUrl, noindex, jsonLd });
 
   useEffect(() => {
     document.title = title;
