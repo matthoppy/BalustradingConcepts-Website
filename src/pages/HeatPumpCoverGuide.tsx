@@ -223,9 +223,6 @@ const HeatPumpCoverGuide = () => {
               <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
                 <Link to="/heat-pump-covers#quote">Request a quote</Link>
               </Button>
-              <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
-                <a href="/downloads/heat-pump-covers-brochure.pdf">Download the brochure (PDF)</a>
-              </Button>
             </div>
           </div>
         </article>
