@@ -18,6 +18,8 @@ export interface ProductPageContent {
   title: string;
   description: string;
   h1: string;
+  /** One line under the hero heading. */
+  tagline: string;
   intro: string[];
   heroImage: string;
   heroAlt: string;
@@ -50,6 +52,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     description:
       "Framed and frameless glass balustrades for Auckland decks, balconies and stairs. Unex Siena, Spectra, Avon, Panorama and Arena Points systems, designed, fabricated and installed by our team.",
     h1: "Glass Balustrades",
+    tagline: "Framed, semi-frameless and frameless glass balustrades, made and installed across Auckland",
     intro: [
       "Glass keeps a deck, balcony or stair safe without blocking the view. We design, fabricate and install glass balustrades across Auckland as an authorised Unex fabricator, for homes, apartments and commercial buildings.",
       "Choose framed glass for a solid top rail to lean on, or frameless glass on a channel or standoffs when the view is the point. Every balustrade is designed to the NZ Building Code for where it is going.",
@@ -90,6 +93,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     description:
       "Powder coated aluminium balustrades for Auckland decks, stairs and balconies: Unex Ascot, Windsor, Safa-Slat, Keston, Finline and Topline, designed, fabricated and installed by our team.",
     h1: "Aluminium Balustrades",
+    tagline: "Baluster, slat and fin balustrades in powder coated aluminium, made and installed across Auckland",
     intro: [
       "Aluminium balustrades are strong, low maintenance and will not rot or rust. We fabricate and install the Unex aluminium range across Auckland, from classic balusters on a villa deck to postless fins on a modern balcony.",
       "Everything is powder coated to the colour you choose and designed to the NZ Building Code for the height and use of your deck, stair or balcony.",
@@ -130,6 +134,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     description:
       "Frameless glass balustrades on Juralco Edgetec Matador mini posts: no holes in the glass, 2205 duplex stainless posts, 12 to 15 mm toughened or SentryGlas laminated glass. Installed across Auckland.",
     h1: "Mini Post Glass Balustrades",
+    tagline: "Frameless-look glass on slim stainless mini posts, installed across Auckland",
     intro: [
       "A mini post balustrade carries the look of a frameless glass pool fence onto a deck or balcony. Each glass panel is clamped between two short stainless posts, so there are no holes or cut-outs in the glass and almost nothing in front of the view.",
       "We use the Juralco Edgetec Matador Series II system and install it across Auckland on timber decks, concrete slabs and balcony edges.",
@@ -167,6 +172,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     description:
       "Pedestrian, driveway and pool gates made to match your fence or balustrade: aluminium, steel and glass, with self-closing, self-latching pool gates to NZBC F9. Supplied and installed across Auckland.",
     h1: "Gates",
+    tagline: "Pedestrian, driveway and pool gates in aluminium and glass, made to match your fence",
     intro: [
       "A gate should match the fence it sits in. We make and install pedestrian, driveway and pool gates to match our aluminium and steel fencing, aluminium balustrades and frameless glass, so the whole line looks like one job.",
       "Pool gates close and latch by themselves and are at least 1.2 m high, as the Building Code (NZBC F9) requires.",
