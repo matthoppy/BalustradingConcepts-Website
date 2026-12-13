@@ -46,6 +46,17 @@ const PAGE_PREFILL: Record<string, QuotePrefill> = {
   "/heat-pump-cover-guide": { service: "Heat pump cover" },
 };
 
+/** Pages with their own quote form: "Request a quote" goes there instead of the pop-up. */
+const OWN_FORM: Record<string, string> = {
+  "/heat-pump-covers": "/heat-pump-covers#quote",
+  "/heat-pump-cover-guide": "/heat-pump-covers#quote",
+  "/fencing": "/fencing#quote",
+};
+
+export function ownFormForPath(pathname: string): string | undefined {
+  return OWN_FORM[pathname.replace(/\/+$/, "") || "/"];
+}
+
 export function prefillForPath(pathname: string): QuotePrefill {
   return PAGE_PREFILL[pathname.replace(/\/+$/, "") || "/"] ?? {};
 }

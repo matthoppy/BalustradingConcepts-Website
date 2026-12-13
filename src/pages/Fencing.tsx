@@ -60,7 +60,10 @@ POOL_STYLES.push({
 
 const Fencing = () => {
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // Links to "#quote" land on the form; otherwise start at the top.
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) setTimeout(() => target.scrollIntoView(), 50);
+    else window.scrollTo(0, 0);
   }, []);
 
   const [filter, setFilter] = useState<FenceUse | "all">("all");

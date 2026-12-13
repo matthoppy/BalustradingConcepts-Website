@@ -2,10 +2,10 @@ import { useState, useEffect, useRef } from "react";
 import { Menu, X, ChevronDown, Fence, Waves, Fan, Grid3x3, PanelTop, DoorOpen } from "lucide-react";
 import { Button } from "./ui/button";
 import logo from "@/assets/logo.png";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import QuoteFormModal from "./QuoteFormModal";
 import { OPEN_QUOTE_EVENT } from "@/lib/quoteForm";
-import { prefillForPath, type QuotePrefill } from "@/content/quoteOptions";
+import { ownFormForPath, prefillForPath, type QuotePrefill } from "@/content/quoteOptions";
 
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -14,7 +14,15 @@ const Navigation = () => {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quotePrefill, setQuotePrefill] = useState<QuotePrefill>({});
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const openQuote = (extra: QuotePrefill = {}) => {
+    const ownForm = ownFormForPath(pathname);
+    if (ownForm) {
+      const [path, hash] = ownForm.split("#");
+      if (path === pathname) document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+      else navigate(ownForm);
+      return;
+    }
     setQuotePrefill({ ...prefillForPath(pathname), ...extra });
     setQuoteModalOpen(true);
   };

@@ -10,6 +10,8 @@ const selectClass =
  */
 const QuoteServiceFields = ({ service: initialService, balustradeType }: QuotePrefill) => {
   const [service, setService] = useState(initialService ?? "");
+  // Opened from a product page: that page's service only.
+  const choices = initialService ? [initialService] : QUOTE_SERVICES;
   const styles = STYLES_BY_SERVICE[service];
 
   return (
@@ -26,8 +28,8 @@ const QuoteServiceFields = ({ service: initialService, balustradeType }: QuotePr
           onChange={(e) => setService(e.target.value)}
           className={selectClass}
         >
-          <option value="">What do you need?</option>
-          {QUOTE_SERVICES.map((s) => (
+          {!initialService && <option value="">What do you need?</option>}
+          {choices.map((s) => (
             <option key={s} value={s}>{s}</option>
           ))}
         </select>

@@ -158,7 +158,18 @@ describe("QuoteFormModal", () => {
       expect(within(style).getByRole("option", { name: "Siena Framed Glass Balustrade" })).toBeInTheDocument();
       expect(within(style).queryByRole("option", { name: /Ascot/ })).toBeNull();
 
-      await userEvent.setup().selectOptions(screen.getByLabelText(/^service/i), "Pool fence");
+      // A product page's form only offers that page's service.
+      expect(within(screen.getByLabelText(/^service/i)).getAllByRole("option")).toHaveLength(1);
+    });
+
+    it("offers every service from the nav and hides the style for non-balustrade work", async () => {
+      render(<QuoteFormModal open={true} onOpenChange={vi.fn()} />);
+      const service = screen.getByLabelText(/^service/i);
+      expect(within(service).getAllByRole("option").length).toBeGreaterThan(5);
+      expect(screen.queryByLabelText(/^style/i)).toBeNull();
+      await userEvent.setup().selectOptions(service, "Aluminium balustrade");
+      expect(screen.getByLabelText(/^style/i)).toBeInTheDocument();
+      await userEvent.setup().selectOptions(service, "Pool fence");
       expect(screen.queryByLabelText(/^style/i)).toBeNull();
     });
   });
