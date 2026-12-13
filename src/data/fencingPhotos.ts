@@ -18,3 +18,15 @@ export const FENCE_PHOTOS: Record<string, { short: string; label?: string; image
   colourslat: { short: "ColourSlat", image: "/images/fencing/colourslat.webp" },
   smartwall: { short: "SmartWall", image: "/images/fencing/smartwall.webp" },
 };
+
+/**
+ * Pool fence switcher photos: one pool scene (grey bungalow, fence fixed on a
+ * timber deck) with each pool-rated style swapped in. Keyed by FENCE_RANGES id.
+ */
+export const POOL_PHOTOS: Record<string, { short: string; image: string }> = {
+  delta: { short: "Delta", image: "/images/fencing/pool-delta.webp" },
+  vecta: { short: "Vecta", image: "/images/fencing/pool-vecta.webp" },
+  polo: { short: "Polo", image: "/images/fencing/pool-polo.webp" },
+  axis: { short: "Axis", image: "/images/fencing/pool-axis.webp" },
+  "modepanel-arc": { short: "Arc", image: "/images/fencing/pool-modepanel-arc.webp" },
+};

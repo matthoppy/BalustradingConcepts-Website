@@ -3,7 +3,7 @@
  *
  * Two kinds of picture live here. The page pictures have fixed slots: the
  * hero behind the home page headline (also used on the Balustrades page), the
- * Pool Fencing and Heat Pump Covers heroes, and the three beside the About
+ * Pool Fencing, Heat Pump Covers and Fencing heroes, and the three beside the About
  * text. The gallery is a set of projects, each a finished installation with
  * one or more photos, filed under a type of work; the first photo is the
  * cover the grid shows, and the viewer walks through the rest.
@@ -46,11 +46,12 @@ export const PROJECT_TYPES: { id: ProjectTypeId; name: string; short: string }[]
 ];
 
 /** The fixed page pictures a single picture fills. */
-export type HeroSlot = 'hero' | 'poolHero' | 'heatPumpHero';
+export type HeroSlot = 'hero' | 'poolHero' | 'heatPumpHero' | 'fencingHero';
 export const HERO_SLOTS: { id: HeroSlot; name: string; where: string }[] = [
   { id: 'hero', name: 'Home hero', where: 'Behind the headline on the home page and the Balustrades page' },
   { id: 'poolHero', name: 'Pool fencing hero', where: 'At the top of the Pool Fencing page' },
   { id: 'heatPumpHero', name: 'Heat pump hero', where: 'At the top of the Heat Pump Covers page' },
+  { id: 'fencingHero', name: 'Fencing hero', where: 'At the top of the Fencing page' },
 ];
 
 export interface SiteImages {
@@ -58,6 +59,7 @@ export interface SiteImages {
   hero: SiteImage;
   poolHero: SiteImage;
   heatPumpHero: SiteImage;
+  fencingHero: SiteImage;
   about: SiteImage[];
   projects: Partial<Record<ProjectTypeId, SiteProject[]>>;
 }

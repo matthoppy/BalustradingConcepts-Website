@@ -7,6 +7,7 @@ import FixedContactButtons from "@/components/FixedContactButtons";
 import Gallery from "@/components/Gallery";
 import UnexRange from "@/components/UnexRange";
 import BoundarylineBalustrades from "@/components/BoundarylineBalustrades";
+import MiniPostBalustrade from "@/components/MiniPostBalustrade";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import { imageUrl, siteImages } from "@/content/siteImages";
 
@@ -194,6 +195,8 @@ const Balustrades = () => {
         <UnexRange />
 
         <BoundarylineBalustrades />
+
+        <MiniPostBalustrade />
 
         {/* Commercial Gallery */}
         <Gallery filter="commercial" />
