@@ -125,7 +125,11 @@ const HolidayNoticeModal = ({ notice = holidayNotice, today }: Props) => {
             </dl>
 
             <p className="mt-4">
-              You can still send us an enquiry through the website while we're away. We'll get back to you once we're back.
+              We'll still answer enquiries by email over the break. Email{" "}
+              <a href="mailto:admin@balustrading.co.nz" className="font-semibold text-primary underline-offset-2 hover:underline">
+                admin@balustrading.co.nz
+              </a>{" "}
+              or send an enquiry through the website.
             </p>
 
             <div className="mt-4 flex gap-3 border-l-4 border-primary bg-primary/5 px-4 py-3">

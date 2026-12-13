@@ -21,9 +21,8 @@ export const holidayNotice: HolidayNotice = {
   title: "Christmas & New Year",
   subtitle: "Holiday hours 2026–2027",
   showFrom: "2026-12-01",
-  // PLACEHOLDER dates: confirm with the office before going live.
-  lastWorkingDay: "2026-12-18",
-  closedFrom: "2026-12-19",
+  lastWorkingDay: "2026-12-22",
+  closedFrom: "2026-12-23",
   closedTo: "2027-01-10",
   reopens: "2027-01-11",
 };
