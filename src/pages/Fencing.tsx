@@ -7,7 +7,7 @@ import FixedContactButtons from "@/components/FixedContactButtons";
 import FencingQuoteForm from "@/components/FencingQuoteForm";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import StyleSwitcher from "@/components/StyleSwitcher";
-import { FENCE_PHOTOS } from "@/data/fencingPhotos";
+import { FENCE_PHOTOS, POOL_PHOTOS } from "@/data/fencingPhotos";
 import { imageUrl, siteImages } from "@/content/siteImages";
 import {
   FENCE_RANGES,
@@ -36,7 +36,17 @@ const SWITCHER_STYLES = FENCE_RANGES.filter((r) => FENCE_PHOTOS[r.id]).map((r) =
   };
 });
 
-const POOL_RANGES = FENCE_RANGES.filter((r) => r.uses.includes("pool"));
+const POOL_STYLES = FENCE_RANGES.filter((r) => r.uses.includes("pool") && POOL_PHOTOS[r.id]).map((r) => {
+  const photo = POOL_PHOTOS[r.id];
+  return {
+    id: r.id,
+    name: photo.short,
+    label: r.name,
+    caption: r.look,
+    image: photo.image,
+    alt: `Boundaryline ${r.name} pool fence fixed to a timber deck around a pool`,
+  };
+});
 
 const Fencing = () => {
   useEffect(() => {
@@ -49,6 +59,7 @@ const Fencing = () => {
   const [height, setHeight] = useState(FENCE_RANGES[0].heights[0]);
   const [lengthM, setLengthM] = useState("20");
   const [photoId, setPhotoId] = useState(SWITCHER_STYLES[0]?.id ?? "");
+  const [poolId, setPoolId] = useState(POOL_STYLES[0]?.id ?? "");
 
   const shown = filter === "all" ? FENCE_RANGES : FENCE_RANGES.filter((r) => r.uses.includes(filter));
   const forUse = FENCE_RANGES.filter((r) => r.uses.includes(use) && maxCentresMm(r, use) != null);
@@ -203,45 +214,30 @@ const Fencing = () => {
         </section>
 
         <section className="py-16 bg-background" id="pool">
-          <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
-            <figure>
-              <img
-                src="/images/fencing/pool-fence-deck.webp"
-                alt="Black aluminium pool fence fixed to a timber deck around a pool at an Auckland bungalow"
-                width={1600}
-                height={900}
-                loading="lazy"
-                className="w-full h-auto border border-border"
+          <div className="container mx-auto px-6">
+            <h2 className="text-3xl font-bold text-foreground mb-4">Pool fencing</h2>
+            <p className="text-muted-foreground mb-8 leading-relaxed max-w-3xl">
+              A pool fence has to be at least 1.2 m high, with a gate that closes and latches by itself (NZBC F9). Our
+              aluminium fences do that without closing in the pool, and the posts can be fixed to a timber deck, to
+              concrete or set in the ground. Pick a style to see it around the same pool.
+            </p>
+            {POOL_STYLES.length > 0 && (
+              <StyleSwitcher
+                styles={POOL_STYLES}
+                pickedId={poolId}
+                onPick={setPoolId}
+                note="Illustrations of each pool fence style in matt black, fixed to the same timber deck. Other colours are available."
               />
-              <figcaption className="text-xs text-muted-foreground mt-2">
-                Illustration of a black aluminium pool fence fixed to a timber deck.
-              </figcaption>
-            </figure>
-            <div>
-              <h2 className="text-3xl font-bold text-foreground mb-6">Pool fencing</h2>
-              <p className="text-muted-foreground mb-4 leading-relaxed">
-                A pool fence has to be at least 1.2 m high, with a gate that closes and latches by itself (NZBC F9).
-                Our aluminium bar fences do that without closing in the pool, and the posts can be fixed to a timber
-                deck, to concrete or set in the ground.
-              </p>
-              <p className="text-foreground font-medium mb-2">Styles that suit a pool</p>
-              <ul className="text-muted-foreground text-sm space-y-1 list-disc pl-5 mb-6">
-                {POOL_RANGES.map((r) => (
-                  <li key={r.id}>
-                    {r.name}: {r.look.charAt(0).toLowerCase() + r.look.slice(1)}
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button variant="hero" asChild>
-                  <a href="#quote">Request a Quote</a>
-                </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <a href="#ranges" onClick={() => setFilter("pool")}>
-                    See the pool fence styles
-                  </a>
-                </Button>
-              </div>
+            )}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button variant="hero" asChild>
+                <a href="#quote">Request a Quote</a>
+              </Button>
+              <Button variant="outline" size="lg" asChild>
+                <a href="#ranges" onClick={() => setFilter("pool")}>
+                  See the pool fence details
+                </a>
+              </Button>
             </div>
           </div>
         </section>
