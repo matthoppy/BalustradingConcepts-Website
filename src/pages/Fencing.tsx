@@ -117,7 +117,7 @@ const Fencing = () => {
         <section className="py-16 bg-background">
           <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-start">
             <div>
-              <h2 className="text-3xl font-bold text-foreground mb-6">One consistent look across your property</h2>
+              <h2 className="text-3xl font-bold text-foreground mb-6">One fence line, front to back</h2>
               <p className="text-muted-foreground mb-4 leading-relaxed">
                 From boundary and privacy fencing to pool enclosures, Balustrading Concepts supplies quality aluminium
                 fencing solutions built to look great and stand the test of time.
@@ -257,6 +257,23 @@ const Fencing = () => {
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="py-16 bg-background" id="colours">
+          <div className="container mx-auto px-6 max-w-3xl text-center">
+            <h2 className="text-3xl font-bold text-foreground mb-4">Colours to complement your home</h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              Choose from a range of durable powder-coated finishes to suit your home's exterior.
+            </p>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              Whether you're after classic black, a contemporary architectural finish or a colour that matches your
+              existing joinery, we'll help you find the right finish.
+            </p>
+            <p className="text-muted-foreground leading-relaxed">
+              With matching fencing, gates and balustrades available, you can create a consistent look throughout your
+              property.
+            </p>
           </div>
         </section>
 
