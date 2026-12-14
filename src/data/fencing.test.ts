@@ -17,7 +17,7 @@ describe("fencing ranges", () => {
 
   it("does not offer privacy screens as a balustrade or pool fence", () => {
     expect(maxCentresMm(byId("sleekwall"), "balustrade")).toBeNull();
-    expect(maxCentresMm(byId("colourpanel"), "pool")).toBeNull();
+    expect(maxCentresMm(byId("sleekwall"), "pool")).toBeNull();
   });
 
   it("counts bays and posts for a run", () => {

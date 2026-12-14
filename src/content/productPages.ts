@@ -72,7 +72,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
       "Decks, balconies, stairs, landings and commercial edges",
       "Clear, tinted or Etchlite frosted glass for privacy",
       "Aluminium powder coated to match your joinery",
-      "Designed to the NZ Building Code and fixed to suit timber, concrete or steel",
+      "Designed to the NZ Building Code and fixed to suit timber or concrete",
       "Measured, fabricated and installed by our own Auckland team",
     ],
     systemsHeading: "Glass balustrade systems we install",
@@ -183,11 +183,11 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     navLabel: "Gates",
     title: "Aluminium & Glass Gates Auckland | Pedestrian, Driveway & Pool Gates | Balustrading Concepts",
     description:
-      "Pedestrian, driveway and pool gates made to match your fence or balustrade: aluminium, steel and glass, with self-closing, self-latching pool gates to NZBC F9. Supplied and installed across Auckland.",
+      "Pedestrian, driveway and pool gates made to match your fence or balustrade in aluminium or glass, with self-closing, self-latching pool gates to NZBC F9. Supplied and installed across Auckland.",
     h1: "Gates",
     tagline: "Pedestrian, driveway and pool gates in aluminium and glass, made to match your fence",
     intro: [
-      "A gate should match the fence it sits in. We make and install pedestrian, driveway and pool gates as part of our fencing, pool fencing and balustrade jobs, matched to the aluminium, steel or glass around them, so the whole line looks like one job.",
+      "A gate should match the fence it sits in. We make and install pedestrian, driveway and pool gates as part of our fencing, pool fencing and balustrade jobs, matched to the aluminium or glass around them, so the whole line looks like one job.",
       "We don't take on one-off gates on their own: ask us about a gate when you get a fence or balustrade quote.",
       "Pool gates close and latch by themselves and are at least 1.2 m high, as the Building Code (NZBC F9) requires.",
     ],
@@ -196,7 +196,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     points: [
       "Pedestrian and driveway gates",
       "Self-closing, self-latching pool gates to NZBC F9",
-      "Aluminium and steel gates to match Boundaryline fence panels",
+      "Aluminium gates to match Boundaryline fence panels",
       "Glass gates for frameless and mini post pool fences",
       "Powder coated to match your fence and balustrade",
       "Supplied and installed across Auckland",

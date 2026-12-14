@@ -18,7 +18,7 @@ const Services = () => {
     {
       icon: Grid3x3,
       title: "Fencing",
-      description: "Aluminium and steel boundary, privacy and pool fences, including fences rated as balustrades.",
+      description: "Aluminium boundary, privacy and pool fences, including fences rated as balustrades.",
       link: "/fencing",
     },
     {

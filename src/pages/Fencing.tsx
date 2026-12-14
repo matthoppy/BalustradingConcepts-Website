@@ -77,11 +77,11 @@ const Fencing = () => {
     <>
       <Seo
         title="Aluminium Fencing Auckland | Boundary & Pool Fences | Balustrading Concepts"
-        description="Aluminium and steel boundary, privacy and pool fences with matching gates. Supplied and installed across Auckland."
+        description="Aluminium boundary, privacy and pool fences with matching gates. Supplied and installed across Auckland."
         path="/fencing"
         jsonLd={serviceJsonLd(
           "Fencing",
-          "Boundary, privacy and pool fencing in aluminium and steel, supplied and installed across Auckland.",
+          "Boundary, privacy and pool fencing in aluminium, supplied and installed across Auckland.",
           "/fencing",
         )}
       />
@@ -100,7 +100,7 @@ const Fencing = () => {
                 Fencing
               </h1>
               <p className="text-xl md:text-2xl text-primary-foreground/90 mb-8 max-w-3xl mx-auto font-light">
-                Boundary, privacy and pool fences in aluminium and steel, with gates made to match
+                Boundary, privacy and pool fences in aluminium, with gates made to match
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" asChild>
@@ -120,7 +120,7 @@ const Fencing = () => {
               <h2 className="text-3xl font-bold text-foreground mb-6">One fence line, front to back</h2>
               <p className="text-muted-foreground mb-4 leading-relaxed">
                 We supply and install the Boundaryline fencing systems: DuraPanel, ModePanel and PicketPanel aluminium,
-                SleekWall slat and solid screens, and ColourPanel, ColourSlat and SmartWall steel fences. Gates are
+                and SleekWall slat and solid screens. Gates are
                 made to match.
               </p>
               <p className="text-muted-foreground mb-6 leading-relaxed">
@@ -143,7 +143,6 @@ const Fencing = () => {
               <ul className="space-y-4">
                 {[
                   "Aluminium that will not rot, warp or rust, powder coated to suit",
-                  "Steel privacy panels that look the same on both sides",
                   "Posts set in-ground or fixed to concrete and retaining walls",
                   "Matching pedestrian and driveway gates",
                   "Fencing and balustrades from one team, one colour",
