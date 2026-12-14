@@ -26,7 +26,7 @@ const projects: ProjectPage[] = projectPages();
 
 const keyOf = (p: ProjectPage) => `${p.type}-${p.index}`;
 
-const Gallery = ({ filter }: { filter?: ProjectTypeId | string }) => {
+const Gallery = ({ filter }: { filter?: ProjectTypeId | string | string[] }) => {
   const isMobile = useIsMobile();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
@@ -59,7 +59,7 @@ const Gallery = ({ filter }: { filter?: ProjectTypeId | string }) => {
 
   // Filter projects if filter prop is provided
   const filteredProjects = filter
-    ? randomizedProjects.filter((p) => p.type === filter)
+    ? randomizedProjects.filter((p) => (Array.isArray(filter) ? filter.includes(p.type) : p.type === filter))
     : randomizedProjects;
 
   // Slice to show only visible projects
