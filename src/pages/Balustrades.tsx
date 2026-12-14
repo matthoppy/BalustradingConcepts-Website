@@ -137,9 +137,6 @@ const Balustrades = () => {
           </div>
         </section>
 
-        {/* Residential Gallery */}
-        <Gallery filter="balustrade" />
-
         {/* Commercial Section */}
         <section id="commercial" className="py-16 bg-background">
           <div className="container mx-auto px-6">
@@ -199,8 +196,8 @@ const Balustrades = () => {
 
         <BoundarylineBalustrades />
 
-        {/* Commercial Gallery */}
-        <Gallery filter="commercial" />
+        {/* One gallery: residential and commercial jobs */}
+        <Gallery filter={["balustrade", "commercial"]} />
       </main>
 
       <Footer />
