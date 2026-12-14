@@ -6,6 +6,16 @@ import { useNavigate } from "react-router-dom";
 import { FENCE_RANGES, USE_LABEL, type FenceUse } from "@/data/fencing";
 
 const TURNSTILE_SITE_KEY = "0x4AAAAAADOAJJhmHWvuf7PX";
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+/** Reads a file as base64 (no data: prefix), the shape /api/submit-contact-form expects. */
+const readBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
 
 interface FencingQuoteFormProps {
   selectedRange?: string;
@@ -86,7 +96,17 @@ Postcode: ${data.sitePostcode || "N/A"}
 Other Notes: ${data.otherNotes || "N/A"}
     `.trim();
 
+    const file = fd.get("photo");
+    const photoFile = file instanceof File && file.size > 0 ? file : null;
+    if (photoFile && photoFile.size > MAX_PHOTO_BYTES) {
+      toast({ title: "Photo too large", description: "Please choose a photo under 5 MB.", variant: "destructive" });
+      return;
+    }
+
     try {
+      const photo = photoFile
+        ? { filename: photoFile.name, type: photoFile.type || "image/jpeg", content: await readBase64(photoFile) }
+        : undefined;
       const response = await fetch("/api/submit-contact-form", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -98,6 +118,7 @@ Other Notes: ${data.otherNotes || "N/A"}
           captchaToken: captchaValue,
           kind: "fencing",
           source: "fencing-form",
+          photo,
           fields: {
             fenceRange: data.fenceRange,
             fenceUse: data.fenceUse,
@@ -269,6 +290,16 @@ Other Notes: ${data.otherNotes || "N/A"}
           className={`${inputClass} resize-none`}
           placeholder="Slope, retaining walls, sharing the fence with a neighbour, timeframe..."
         ></textarea>
+      </div>
+
+      <div>
+        <label htmlFor="fe-photo" className={label}>
+          Photo (optional)
+        </label>
+        <input type="file" id="fe-photo" name="photo" accept="image/*" className={inputClass} />
+        <p className="text-xs text-muted-foreground mt-1">
+          A photo of your existing fence line, retaining wall or the area to be fenced helps us quote. Max 5 MB.
+        </p>
       </div>
 
       <div className="flex justify-center">

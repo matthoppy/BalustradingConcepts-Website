@@ -9,7 +9,7 @@ import FencingQuoteForm from "@/components/FencingQuoteForm";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import StyleSwitcher from "@/components/StyleSwitcher";
 import { FENCE_PHOTOS } from "@/data/fencingPhotos";
-import { imageUrl, siteImages } from "@/content/siteImages";
+import { imageUrl, projectPages, siteImages } from "@/content/siteImages";
 import {
   FENCE_RANGES,
   USE_LABEL,
@@ -39,6 +39,46 @@ const SWITCHER_STYLES = FENCE_RANGES.filter((r) => FENCE_PHOTOS[r.id]).map((r) =
     alt: `Boundaryline ${photo.label ?? r.name} fence on top of a retaining wall`,
   };
 });
+
+/** Real finished jobs from the gallery, matched by title, with what each one shows. */
+const EXAMPLES: { title: string; caption: string }[] = [
+  { title: "Millwater Project", caption: "Boundary fence and matching gate on a block retaining wall" },
+  { title: "Commercial Fencing", caption: "Aluminium boundary fencing on a commercial site" },
+  { title: "Millwater Pool Fence", caption: "Pool fencing" },
+  { title: "Grey Lynn Project", caption: "Pool fencing with matching balustrade" },
+  { title: "Balustrade and Privacy Screen", caption: "Slat privacy screening" },
+];
+const EXAMPLE_PROJECTS = EXAMPLES.flatMap((e) => {
+  const page = projectPages().find((p) => p.project.title === e.title);
+  return page ? [{ ...e, page }] : [];
+});
+
+const FENCING_FAQS = [
+  {
+    q: "How much does aluminium fencing cost?",
+    a: "The cost depends on the fence style, height, total length, site conditions and installation requirements. Get in touch for a tailored quote.",
+  },
+  {
+    q: "Can aluminium fencing be installed on retaining walls?",
+    a: "Yes. Our fencing systems can be configured for installation on suitable concrete, masonry and retaining wall structures.",
+  },
+  {
+    q: "Can fencing be installed on sloping ground?",
+    a: "Yes. Selected fencing systems can be raked to follow the slope of your property.",
+  },
+  {
+    q: "Do you supply matching gates?",
+    a: "Yes. We can supply pedestrian and driveway gates to match your chosen fencing style and colour.",
+  },
+  {
+    q: "Do you offer supply-only fencing?",
+    a: "Yes. We offer both supply-only and supply-and-install options across Auckland.",
+  },
+  {
+    q: "What colours are available?",
+    a: "Our fencing systems are available in a range of powder-coated finishes. Contact us to discuss the available colours.",
+  },
+];
 
 const Fencing = () => {
   useEffect(() => {
@@ -79,11 +119,24 @@ const Fencing = () => {
         title="Aluminium Fencing Auckland | Boundary & Pool Fences | Balustrading Concepts"
         description="Aluminium fencing in Auckland: aluminium boundary fencing, privacy and slat fencing, pool fencing and matching driveway gates. Supply only or installed."
         path="/fencing"
-        jsonLd={serviceJsonLd(
-          "Fencing",
-          "Boundary, privacy and pool fencing in aluminium, supplied and installed across Auckland.",
-          "/fencing",
-        )}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@graph": [
+            serviceJsonLd(
+              "Fencing",
+              "Boundary, privacy and pool fencing in aluminium, supplied and installed across Auckland.",
+              "/fencing",
+            ),
+            {
+              "@type": "FAQPage",
+              mainEntity: FENCING_FAQS.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ],
+        }}
       />
       <Navigation />
       <FixedContactButtons />
@@ -117,7 +170,7 @@ const Fencing = () => {
         <section className="py-16 bg-background">
           <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-start">
             <div>
-              <h2 className="text-3xl font-bold text-foreground mb-6">One consistent look across your property</h2>
+              <h2 className="text-3xl font-bold text-foreground mb-6">One fence line, front to back</h2>
               <p className="text-muted-foreground mb-4 leading-relaxed">
                 From boundary and privacy fencing to pool enclosures, Balustrading Concepts supplies quality aluminium
                 fencing solutions built to look great and stand the test of time.
@@ -133,12 +186,32 @@ const Fencing = () => {
               <p className="text-foreground font-semibold mb-6">Supply only or professionally installed across Auckland.</p>
               <div className="bg-primary/10 border-l-4 border-primary p-6">
                 <h3 className="font-bold text-foreground mb-2 flex items-center gap-2">
-                  <Info className="w-4 h-4" /> Fencing regulations and requirements
+                  <Info className="w-4 h-4" /> Planning your fence
                 </h3>
                 <ul className="text-muted-foreground text-sm space-y-2 list-disc pl-5">
-                  <li>Most fences up to 2.5 m high do not need a building consent, but your district plan may limit height on a boundary or the road front.</li>
-                  <li>Under the Fencing Act 1978 a neighbour can be asked to share the cost of an adequate boundary fence. Give them notice before you start.</li>
-                  <li>A pool fence must be at least 1.2 m high with self-closing, self-latching gates (NZBC F9).</li>
+                  <li>
+                    Most fences up to 2.5 m high don't need a building consent, but your district plan may limit the
+                    height.{" "}
+                    <a
+                      href="https://building.govt.nz/projects-and-consents/planning-a-successful-build/scope-and-design/check-if-you-need-consents/building-work-that-doesnt-need-a-building-consent/technical-requirements-for-exempt-building-work/9-fencing-and-restrictions/9-1-fences-hoardings"
+                      className="text-primary hover:underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Building Performance guidance
+                    </a>
+                  </li>
+                  <li>
+                    A pool fence is different: it needs a building consent.{" "}
+                    <a
+                      href="https://www.building.govt.nz/building-code-compliance/f-safety-of-users/pool-safety/residential-pool-provisions-of-the-building-act-2004-guidance-for-territorial-authorities/building-work-involving-residential-pools"
+                      className="text-primary hover:underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Pool safety guidance
+                    </a>
+                  </li>
                 </ul>
               </div>
             </div>
@@ -260,7 +333,51 @@ const Fencing = () => {
           </div>
         </section>
 
-        <section className="py-16 bg-muted/40" id="gates">
+        <section className="py-16 bg-background" id="colours">
+          <div className="container mx-auto px-6 max-w-3xl text-center">
+            <h2 className="text-3xl font-bold text-foreground mb-4">Colours to complement your home</h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              Choose from a range of durable powder-coated finishes to suit your home's exterior.
+            </p>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              Whether you're after classic black, a contemporary architectural finish or a colour that matches your
+              existing joinery, we'll help you find the right finish.
+            </p>
+            <p className="text-muted-foreground leading-relaxed">
+              With matching fencing, gates and balustrades available, you can create a consistent look throughout your
+              property.
+            </p>
+          </div>
+        </section>
+
+        {EXAMPLE_PROJECTS.length > 0 && (
+          <section className="py-16 bg-muted/40" id="projects">
+            <div className="container mx-auto px-6">
+              <h2 className="text-3xl font-bold text-foreground mb-4">Recent projects</h2>
+              <p className="text-muted-foreground mb-8 leading-relaxed max-w-3xl">
+                Fencing, pool fencing, privacy screens and gates we have installed around Auckland.
+              </p>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {EXAMPLE_PROJECTS.map(({ title, caption, page }) => (
+                  <Link key={title} to={`/projects/${page.slug}`} className="group bg-card border border-border block">
+                    <img
+                      src={page.project.photos[0]}
+                      alt={`${caption}, ${title}`}
+                      loading="lazy"
+                      className="w-full aspect-[4/3] object-cover"
+                    />
+                    <div className="p-4">
+                      <h3 className="font-bold text-card-foreground group-hover:text-primary">{title}</h3>
+                      <p className="text-sm text-muted-foreground">{caption}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="py-16 bg-background" id="gates">
           <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
             <img
               src="/images/site/gallery-46.jpg"
@@ -295,7 +412,7 @@ const Fencing = () => {
           </div>
         </section>
 
-        <section className="py-12 bg-background" id="pool">
+        <section className="py-12 bg-muted/40" id="pool">
           <div className="container mx-auto px-6 text-center">
             <h2 className="text-3xl font-bold text-foreground mb-4">Aluminium pool fencing</h2>
             <p className="text-muted-foreground mb-6 leading-relaxed max-w-3xl mx-auto">
@@ -306,6 +423,20 @@ const Fencing = () => {
             <Button variant="hero" asChild>
               <Link to="/pool-fencing#styles">See pool fencing</Link>
             </Button>
+          </div>
+        </section>
+
+        <section className="py-16 bg-background" id="faq">
+          <div className="container mx-auto px-6 max-w-3xl">
+            <h2 className="text-3xl font-bold text-foreground mb-8 text-center">Frequently asked questions</h2>
+            <div className="space-y-6">
+              {FENCING_FAQS.map((f) => (
+                <div key={f.q} className="border-b border-border pb-6">
+                  <h3 className="font-bold text-foreground mb-2">{f.q}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{f.a}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
