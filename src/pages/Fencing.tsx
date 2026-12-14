@@ -77,7 +77,7 @@ const Fencing = () => {
     <>
       <Seo
         title="Aluminium Fencing Auckland | Boundary & Pool Fences | Balustrading Concepts"
-        description="Aluminium boundary, privacy and pool fences with matching gates. Supplied and installed across Auckland."
+        description="Aluminium fencing in Auckland: aluminium boundary fencing, privacy and slat fencing, pool fencing and matching driveway gates. Supply only or installed."
         path="/fencing"
         jsonLd={serviceJsonLd(
           "Fencing",
@@ -97,10 +97,10 @@ const Fencing = () => {
           <div className="relative h-full flex items-center justify-center text-center px-6">
             <div className="max-w-5xl">
               <h1 className="text-5xl md:text-7xl font-black text-primary-foreground uppercase tracking-wider mb-6 animate-fade-in">
-                Fencing
+                Aluminium Fencing Auckland
               </h1>
               <p className="text-xl md:text-2xl text-primary-foreground/90 mb-8 max-w-3xl mx-auto font-light">
-                Boundary, privacy and pool fences in aluminium, with gates made to match
+                Modern aluminium fencing, designed to complement your home.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" asChild>
@@ -117,18 +117,23 @@ const Fencing = () => {
         <section className="py-16 bg-background">
           <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-start">
             <div>
-              <h2 className="text-3xl font-bold text-foreground mb-6">One fence line, front to back</h2>
+              <h2 className="text-3xl font-bold text-foreground mb-6">One consistent look across your property</h2>
               <p className="text-muted-foreground mb-4 leading-relaxed">
-                We supply and install the Boundaryline fencing systems: DuraPanel, ModePanel and PicketPanel aluminium,
-                and SleekWall slat and solid screens. Gates are
-                made to match.
+                From boundary and privacy fencing to pool enclosures, Balustrading Concepts supplies quality aluminium
+                fencing solutions built to look great and stand the test of time.
               </p>
-              <p className="text-muted-foreground mb-6 leading-relaxed">
-                We can carry one look and one colour from the street boundary to the pool.
+              <p className="text-muted-foreground mb-4 leading-relaxed">
+                Choose from a range of contemporary styles, profiles and powder-coated finishes, with matching gates
+                available for a seamless finish throughout your property.
               </p>
+              <p className="text-muted-foreground mb-4 leading-relaxed">
+                Whether you're fencing a new build, upgrading an existing boundary or securing your pool area, we can
+                help you find the right solution.
+              </p>
+              <p className="text-foreground font-semibold mb-6">Supply only or professionally installed across Auckland.</p>
               <div className="bg-primary/10 border-l-4 border-primary p-6">
                 <h3 className="font-bold text-foreground mb-2 flex items-center gap-2">
-                  <Info className="w-4 h-4" /> Good to know
+                  <Info className="w-4 h-4" /> Fencing regulations and requirements
                 </h3>
                 <ul className="text-muted-foreground text-sm space-y-2 list-disc pl-5">
                   <li>Most fences up to 2.5 m high do not need a building consent, but your district plan may limit height on a boundary or the road front.</li>
@@ -139,28 +144,67 @@ const Fencing = () => {
             </div>
 
             <div className="bg-card p-8 border border-border">
-              <h3 className="text-2xl font-bold text-card-foreground mb-6">Why fence with us</h3>
-              <ul className="space-y-4">
+              <h3 className="text-2xl font-bold text-card-foreground mb-1">Why choose Balustrading Concepts</h3>
+              <p className="text-primary font-semibold mb-4">Fencing that combines style and durability</p>
+              <p className="text-muted-foreground mb-4 leading-relaxed">
+                The right fence does more than define a boundary. It adds privacy, security and a finished look to your
+                property.
+              </p>
+              <p className="text-muted-foreground mb-6 leading-relaxed">
+                At Balustrading Concepts, we offer aluminium fencing systems designed to suit a variety of homes,
+                landscapes and applications.
+              </p>
+              <ul className="space-y-4 mb-6">
                 {[
-                  "Aluminium that will not rot, warp or rust, powder coated to suit",
-                  "Posts set in-ground or fixed to concrete and retaining walls",
-                  "Matching pedestrian and driveway gates",
-                  "Fencing and balustrades from one team, one colour",
-                  "Supply only, or supplied and installed across Auckland",
-                ].map((f) => (
-                  <li key={f} className="flex items-start gap-3">
+                  ["Built to last", "Quality aluminium construction that won't rot, warp or rust."],
+                  ["Low maintenance", "Durable powder-coated finishes designed for New Zealand conditions."],
+                  ["Styles to suit", "From traditional vertical bars to contemporary slat and privacy designs."],
+                  ["Matching gates", "Pedestrian and driveway gates designed to complement your fence."],
+                  ["Flexible installation", "Suitable for in-ground, concrete and retaining wall installations."],
+                  ["One consistent finish", "Coordinate your fencing, gates and balustrades using matching styles and colours."],
+                ].map(([title, text]) => (
+                  <li key={title} className="flex items-start gap-3">
                     <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">{f}</span>
+                    <span className="text-muted-foreground">
+                      <strong className="text-foreground">{title}:</strong> {text}
+                    </span>
                   </li>
                 ))}
               </ul>
+              <p className="text-foreground font-semibold">
+                Available supply only or with professional installation throughout Auckland.
+              </p>
             </div>
           </div>
         </section>
 
         <section className="py-16 bg-muted/40" id="ranges">
           <div className="container mx-auto px-6">
-            <h2 className="text-3xl font-bold text-foreground mb-6">Fence styles</h2>
+            <h2 className="text-3xl font-bold text-foreground mb-4">Explore our aluminium fencing range</h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed max-w-3xl">
+              We offer a selection of Boundaryline aluminium fencing systems, each designed with its own style and
+              features.
+            </p>
+            <p className="text-muted-foreground mb-8 leading-relaxed max-w-3xl">
+              Whether you prefer a classic vertical bar design, a modern architectural look or additional privacy,
+              there's a solution to suit your property.
+            </p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              {[
+                ["DuraPanel", "Strong, versatile aluminium bar fencing with a range of profiles and designs to suit different applications."],
+                ["ModePanel", "Contemporary aluminium fin fencing with clean lines and a modern architectural appearance."],
+                ["PicketPanel", "A modern take on traditional picket fencing, available in five distinctive styles."],
+                ["SleekWall", "A stylish privacy solution featuring horizontal or vertical aluminium slats, or solid screening panels."],
+              ].map(([name, text]) => (
+                <div key={name} className="bg-card border border-border p-6">
+                  <h3 className="text-xl font-bold text-card-foreground mb-2">{name}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{text}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-foreground font-semibold mb-10">
+              All systems are available in a selection of powder-coated colours, with matching gates to complete the look.
+            </p>
             {SWITCHER_STYLES.length > 0 && (
               <StyleSwitcher
                 styles={SWITCHER_STYLES}
@@ -225,15 +269,19 @@ const Fencing = () => {
               loading="lazy"
             />
             <div>
-              <h2 className="text-3xl font-bold text-foreground mb-4">Gates to match</h2>
+              <h2 className="text-3xl font-bold text-foreground mb-4">Complete the look with matching gates</h2>
+              <p className="text-foreground font-semibold mb-4">A great fence deserves a matching gate.</p>
               <p className="text-muted-foreground mb-4 leading-relaxed">
-                Every fence we install can have pedestrian or driveway gates made in the same panel and colour, so the
-                gate reads as part of the fence line. Pool gates close and latch by themselves and open away from the
-                pool, as NZBC F9 requires.
+                We can supply pedestrian and driveway gates designed to complement your chosen fencing style, creating a
+                consistent appearance across your property.
+              </p>
+              <p className="text-muted-foreground mb-4 leading-relaxed">
+                From simple pedestrian access to wider driveway entrances, our matching gate solutions combine
+                practicality, security and style.
               </p>
               <p className="text-muted-foreground mb-6 leading-relaxed">
-                We make gates as part of a fence, pool fence or balustrade job. Tell us how many you need and where when
-                you ask for a quote.
+                Pool gates can also be incorporated into your fencing design, with compliant self-closing and
+                self-latching hardware.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button variant="hero" asChild>
@@ -249,10 +297,11 @@ const Fencing = () => {
 
         <section className="py-12 bg-background" id="pool">
           <div className="container mx-auto px-6 text-center">
-            <h2 className="text-3xl font-bold text-foreground mb-4">Pool fencing</h2>
+            <h2 className="text-3xl font-bold text-foreground mb-4">Aluminium pool fencing</h2>
             <p className="text-muted-foreground mb-6 leading-relaxed max-w-3xl mx-auto">
-              Glass and aluminium pool fences, with photos of each style around the same pool, are on our pool fencing
-              page.
+              Our aluminium pool fencing uses the same DuraPanel and ModePanel ranges as our boundary fencing, so your
+              pool fence, boundary fence and gates can share one style and colour. Frameless glass pool fencing is also
+              available. See every pool fence style around the same pool on our pool fencing page.
             </p>
             <Button variant="hero" asChild>
               <Link to="/pool-fencing#styles">See pool fencing</Link>
@@ -331,6 +380,19 @@ const Fencing = () => {
             </div>
             )}
 
+            {!SHOW_QUICK_ESTIMATE && (
+              <div className="text-center mb-10">
+                <h2 className="text-3xl font-bold text-foreground mb-4">Ready to get started?</h2>
+                <p className="text-muted-foreground mb-4 leading-relaxed">
+                  Whether you have a complete project planned or are just exploring your options, we'd be happy to help.
+                </p>
+                <p className="text-muted-foreground mb-4 leading-relaxed">
+                  Get in touch with the Balustrading Concepts team to discuss your fencing requirements. We can help you
+                  choose the right style, colour and configuration for your property.
+                </p>
+                <p className="text-foreground font-semibold">Request a quote today.</p>
+              </div>
+            )}
             <div className="bg-card border border-border p-8">
               <h2 className="text-2xl font-bold text-card-foreground mb-6">Request a fencing quote</h2>
               {SHOW_QUICK_ESTIMATE ? (
