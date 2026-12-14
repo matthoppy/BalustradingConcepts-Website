@@ -21,7 +21,7 @@ const EXTRA: Record<string, Omit<BoundarylineBalustrade, "range">> = {
   vecta: { short: "Vecta", fixing: "Timber decks (top or side fixed), concrete, masonry, retaining walls, in-ground", image: "/images/boundaryline/vecta.webp" },
   polo: { short: "Polo", fixing: "Timber decks (top or side fixed), concrete, masonry, retaining walls, in-ground", image: "/images/boundaryline/polo.webp" },
   axis: { short: "Axis", fixing: "Timber decks (top or side fixed), concrete, masonry, retaining walls, in-ground", image: "/images/boundaryline/axis.webp" },
-  titan: { short: "Titan", fixing: "Retaining walls and in-ground, on steel posts" },
+  titan: { short: "Titan", fixing: "Retaining walls and in-ground, on heavy-duty posts" },
   delta35: { short: "Delta 35", fixing: "Paths and retaining walls. Not for decks" },
   "modepanel-arc": { short: "Arc", fixing: "Retaining walls and in-ground" },
   picketpanel: { short: "PicketPanel", fixing: "Retaining walls and in-ground" },

@@ -13,7 +13,7 @@ export interface FenceRange {
   id: string;
   name: string;
   family: string;
-  material: "Aluminium" | "Steel" | "Steel + timber";
+  material: "Aluminium";
   look: string;
   heights: number[];
   uses: FenceUse[];
@@ -87,7 +87,7 @@ export const FENCE_RANGES: FenceRange[] = [
     name: "DuraPanel Titan",
     family: "DuraPanel",
     material: "Aluminium",
-    look: "Heavy-duty fall restraint fence on steel posts",
+    look: "Heavy-duty fall restraint fence",
     heights: [1200],
     uses: ["boundary", "balustrade"],
     boundaryCentresMm: 2400,
@@ -146,39 +146,6 @@ export const FENCE_RANGES: FenceRange[] = [
     uses: ["boundary"],
     boundaryCentresMm: 1865,
     notes: ["100 × 16 slats at 18 mm spacing", "Hidden fixings"],
-  },
-  {
-    id: "colourpanel",
-    name: "ColourPanel",
-    family: "ColourPanel",
-    material: "Steel",
-    look: "Solid pre-finished steel privacy fence, same both sides",
-    heights: [1500, 1800],
-    uses: ["boundary"],
-    boundaryCentresMm: 2380,
-    notes: ["Solid or slat-top", "Good side faces both neighbours"],
-  },
-  {
-    id: "colourslat",
-    name: "ColourSlat",
-    family: "ColourSlat",
-    material: "Steel",
-    look: "Pre-finished steel slat screen",
-    heights: [1200, 1500, 1800],
-    uses: ["boundary"],
-    boundaryCentresMm: 2380,
-    notes: ["Lets light through while keeping privacy"],
-  },
-  {
-    id: "smartwall",
-    name: "SmartWall",
-    family: "SmartWall",
-    material: "Steel + timber",
-    look: "Steel frame with laminated timber palings, acoustic",
-    heights: [1800],
-    uses: ["boundary"],
-    boundaryCentresMm: 2380,
-    notes: ["Cuts road noise", "Palings can be stained or painted"],
   },
 ];
 

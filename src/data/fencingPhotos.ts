@@ -14,9 +14,6 @@ export const FENCE_PHOTOS: Record<string, { short: string; label?: string; image
   "modepanel-arc": { short: "Arc", image: "/images/fencing/modepanel-arc.webp" },
   picketpanel: { short: "PicketPanel", label: "PicketPanel Atlas", image: "/images/fencing/picketpanel.webp" },
   sleekwall: { short: "SleekWall", image: "/images/fencing/sleekwall.webp" },
-  colourpanel: { short: "ColourPanel", image: "/images/fencing/colourpanel.webp" },
-  colourslat: { short: "ColourSlat", image: "/images/fencing/colourslat.webp" },
-  smartwall: { short: "SmartWall", image: "/images/fencing/smartwall.webp" },
 };
 
 /**
