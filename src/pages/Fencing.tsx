@@ -8,6 +8,7 @@ import FixedContactButtons from "@/components/FixedContactButtons";
 import FencingQuoteForm from "@/components/FencingQuoteForm";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import StyleSwitcher from "@/components/StyleSwitcher";
+import FenceColourSwatches from "@/components/FenceColourSwatches";
 import { FENCE_PHOTOS } from "@/data/fencingPhotos";
 import { imageUrl, projectPages, siteImages } from "@/content/siteImages";
 import {
@@ -347,6 +348,9 @@ const Fencing = () => {
               With matching fencing, gates and balustrades available, you can create a consistent look throughout your
               property.
             </p>
+          </div>
+          <div className="container mx-auto px-6 max-w-5xl mt-10">
+            <FenceColourSwatches />
           </div>
         </section>
 
