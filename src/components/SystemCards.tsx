@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { chipClass } from "@/lib/chipClass";
 import type { ProductSystem } from "@/content/productPages";
 
 /** Cards for each system, with filter buttons when there is more than one group. */
-const SystemCards = ({ systems }: { systems: ProductSystem[] }) => {
+const SystemCards = ({ systems, initialGroup = null }: { systems: ProductSystem[]; initialGroup?: string | null }) => {
   const groups = [...new Set(systems.map((s) => s.group).filter((g): g is string => !!g))];
-  const [group, setGroup] = useState<string | null>(null);
+  const startGroup = initialGroup && groups.includes(initialGroup) ? initialGroup : null;
+  const [group, setGroup] = useState<string | null>(startGroup);
+  // Following a menu link to another filter on the same page.
+  useEffect(() => setGroup(startGroup), [startGroup]);
   const shown = group ? systems.filter((s) => s.group === group) : systems;
 
   return (

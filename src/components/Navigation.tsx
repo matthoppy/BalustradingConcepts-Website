@@ -122,14 +122,14 @@ const Navigation = () => {
                         ))}
                       </div>
                       {serviceItems
-                        .filter((service) => service.types)
+                        .filter((service) => service.menuLinks)
                         .map((service) => (
                           <div
                             key={service.href}
                             className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 text-sm"
                           >
                             <span className="font-medium text-foreground mr-1">{service.label}:</span>
-                            {service.types?.map((t) => (
+                            {service.menuLinks?.map((t) => (
                               <Link
                                 key={t.href}
                                 to={t.href}
@@ -203,9 +203,9 @@ const Navigation = () => {
                         />
                         {service.label}
                       </Link>
-                      {service.types && (
+                      {service.menuLinks && (
                         <div className="ml-[4.75rem] mb-1">
-                          {service.types.map((t) => (
+                          {service.menuLinks.map((t) => (
                             <Link
                               key={t.href}
                               to={t.href}

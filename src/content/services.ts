@@ -19,9 +19,16 @@ export interface ServicePage {
   alt: string;
 }
 
+export interface MenuLink {
+  label: string;
+  href: string;
+}
+
 export interface Service extends ServicePage {
   /** Detailed pages that sit under this one. */
   types?: ServicePage[];
+  /** Short links under this service in the menu and on its home page card. */
+  menuLinks?: MenuLink[];
 }
 
 /** The 400 × 300 copy of a service picture, for the Services menu. */
@@ -59,6 +66,14 @@ export const SERVICES: Service[] = [
     image: "/images/services/balustrades.webp",
     alt: "Black framed glass balustrade on a balcony and stair of an Auckland home",
     types: BALUSTRADE_TYPES,
+    // Matt (20 Dec): name the kinds of balustrade, not the pages. Framed and frameless open the
+    // Glass Balustrades page with its system filter set (?type= is a Unex group id).
+    menuLinks: [
+      { label: "Framed Glass", href: "/glass-balustrades?type=framed-glass#systems" },
+      { label: "Frameless Glass", href: "/glass-balustrades?type=frameless#systems" },
+      { label: "Mini Post Glass", href: "/mini-post-glass-balustrades" },
+      { label: "Aluminium", href: "/aluminium-balustrades" },
+    ],
   },
   {
     label: "Pool Fences",
