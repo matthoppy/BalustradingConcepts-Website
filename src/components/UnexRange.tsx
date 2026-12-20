@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import StyleSwitcher from "@/components/StyleSwitcher";
 import { UNEX_SYSTEMS, unexLabel } from "@/data/unexRange";
 
@@ -14,8 +15,11 @@ const UnexRange = () => {
           <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4 uppercase">The Unex Range</h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             As a Unex authorised fabricator we build and install these aluminium balustrade systems, powder coated in
-            the Unex colour range and engineered to the NZ Building Code. Alongside them we install mini post glass
-            balustrades.
+            the Unex colour range and engineered to the NZ Building Code. Alongside them we install{" "}
+            <Link to="/mini-post-glass-balustrades" className="text-primary hover:underline">
+              mini post glass balustrades
+            </Link>
+            .
           </p>
         </div>
         {picked && (

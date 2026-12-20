@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { chipClass } from "@/lib/chipClass";
 import type { ProductSystem } from "@/content/productPages";
 
@@ -34,6 +35,11 @@ const SystemCards = ({ systems }: { systems: ProductSystem[] }) => {
               <p className="text-sm text-foreground">
                 <span className="font-medium">Best for:</span> {s.bestFor}
               </p>
+              {s.link && (
+                <Link to={s.link.href} className="inline-block mt-3 text-sm font-medium text-primary hover:underline">
+                  {s.link.label} →
+                </Link>
+              )}
             </div>
           </article>
         ))}

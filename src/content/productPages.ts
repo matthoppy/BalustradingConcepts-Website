@@ -12,6 +12,8 @@ export interface ProductSystem {
   image?: string;
   /** Filter group label, e.g. "Framed Glass Balustrade". */
   group?: string;
+  /** A page with more on this system. */
+  link?: { href: string; label: string };
 }
 
 export interface ProductPageContent {
@@ -45,6 +47,7 @@ const unex = (groups: UnexGroup[]): ProductSystem[] =>
     bestFor: s.bestFor,
     image: s.image,
     group: UNEX_GROUP_LABEL[s.group],
+    link: s.group === "mini-post" ? { href: "/mini-post-glass-balustrades", label: "More on mini post glass" } : undefined,
   }));
 
 const QUOTE_FAQ = {
@@ -140,6 +143,9 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
   },
   {
     path: "/mini-post-glass-balustrades",
+    // Matt (20 Dec): mini posts fall under glass balustrades and pool fencing, so the page is out of
+    // the menus but stays live and in the sitemap; Balustrades, Glass Balustrades and Pool Fencing link to it.
+    hidden: true,
     navLabel: "Mini Post Glass Balustrades",
     title: "Mini Post Glass Balustrades Auckland | Frameless Glass on Stainless Posts | Balustrading Concepts",
     description:
