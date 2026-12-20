@@ -137,7 +137,12 @@ const PoolFencing = () => {
             <h2 className="text-3xl font-bold text-foreground mb-4 text-center">Pool fence styles</h2>
             <p className="text-muted-foreground mb-8 leading-relaxed max-w-3xl mx-auto text-center">
               Frameless glass or an aluminium pool fence: pick a style to see it around the same pool. Every style is
-              at least 1.2 m high with a self-closing, self-latching gate.
+              at least 1.2 m high with a self-closing, self-latching gate. Glass pool fences can go on the same mini
+              posts as our{" "}
+              <Link to="/mini-post-glass-balustrades" className="text-primary hover:underline">
+                mini post glass balustrades
+              </Link>
+              , so a deck and pool can match.
             </p>
             <StyleSwitcher
               styles={POOL_STYLES}

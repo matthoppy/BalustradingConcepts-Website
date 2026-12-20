@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from "react";
-import { Menu, X, ChevronDown, Fence, Waves, Fan, Grid3x3, PanelTop } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "./ui/button";
 import logo from "@/assets/logo.png";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import QuoteFormModal from "./QuoteFormModal";
 import { OPEN_QUOTE_EVENT } from "@/lib/quoteForm";
 import { ownFormForPath, prefillForPath, type QuotePrefill } from "@/content/quoteOptions";
+import { SERVICES } from "@/content/services";
 
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -50,15 +51,7 @@ const Navigation = () => {
     { label: "Contact", href: "/#contact" },
   ];
 
-  const serviceItems = [
-    { label: "Balustrades", href: "/balustrades", icon: Fence },
-    { label: "Glass Balustrades", href: "/glass-balustrades", icon: PanelTop },
-    { label: "Aluminium Balustrades", href: "/aluminium-balustrades", icon: Fence },
-    { label: "Mini Post Glass", href: "/mini-post-glass-balustrades", icon: PanelTop },
-    { label: "Pool Fences", href: "/pool-fencing", icon: Waves },
-    { label: "Fencing", href: "/fencing", icon: Grid3x3 },
-    { label: "Heat Pump Covers", href: "/heat-pump-covers", icon: Fan },
-  ];
+  const serviceItems = SERVICES;
 
   return (
     <>
@@ -104,14 +97,14 @@ const Navigation = () => {
                     onMouseLeave={() => setIsServicesOpen(false)}
                   >
                     <div className="bg-background border border-border shadow-xl rounded-md">
-                      <div className="flex gap-4 p-6">
+                      <div className="grid grid-cols-[repeat(3,180px)] gap-2 p-4">
                         {serviceItems.map((service) => {
                           const Icon = service.icon;
                           return (
                             <Link
                               key={service.label}
                               to={service.href}
-                              className="flex flex-col items-center gap-3 px-6 py-4 text-center hover:bg-secondary rounded-md transition-colors duration-200 group min-w-[180px]"
+                              className="flex flex-col items-center gap-3 px-6 py-4 text-center hover:bg-secondary rounded-md transition-colors duration-200 group"
                             >
                               <Icon className="w-10 h-10 text-primary group-hover:scale-110 transition-transform" />
                               <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
