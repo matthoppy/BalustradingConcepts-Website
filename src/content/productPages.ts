@@ -143,9 +143,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
   },
   {
     path: "/mini-post-glass-balustrades",
-    // Matt (20 Dec): mini posts fall under glass balustrades and pool fencing, so the page is out of
-    // the menus but stays live and in the sitemap; Balustrades, Glass Balustrades and Pool Fencing link to it.
-    hidden: true,
+    // Matt (20 Dec): mini posts sit under Balustrades in the menu (see src/content/services.ts).
     navLabel: "Mini Post Glass Balustrades",
     title: "Mini Post Glass Balustrades Auckland | Frameless Glass on Stainless Posts | Balustrading Concepts",
     description:

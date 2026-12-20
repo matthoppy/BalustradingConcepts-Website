@@ -13,14 +13,13 @@ const Services = () => (
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {SERVICES.map((s) => (
-          <Link
+          <div
             key={s.href}
-            to={s.href}
             className="group flex flex-col h-full bg-card border border-border overflow-hidden transition-shadow duration-300 hover:shadow-xl"
           >
-            <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+            <Link to={s.href} className="relative block aspect-[4/3] overflow-hidden bg-muted">
               <img
                 src={s.image}
                 alt={s.alt}
@@ -32,14 +31,33 @@ const Services = () => (
               />
               <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
               <h3 className="absolute left-5 bottom-4 right-5 text-2xl font-bold text-white drop-shadow">{s.label}</h3>
-            </div>
+            </Link>
             <div className="p-6 flex flex-col flex-grow">
               <p className="text-muted-foreground leading-relaxed flex-grow">{s.description}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-primary font-medium group-hover:underline">
+              {s.types && (
+                <ul className="mt-4 flex flex-wrap gap-2 text-sm">
+                  {s.types.map((t) => (
+                    <li key={t.href}>
+                      <Link
+                        to={t.href}
+                        className="inline-block rounded-full border border-border px-3 py-1 text-foreground hover:border-primary hover:text-primary transition-colors"
+                        aria-label={t.label}
+                      >
+                        {t.label.replace(/ Balustrades$/, "")}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link
+                to={s.href}
+                className="mt-4 inline-flex items-center gap-1 text-primary font-medium hover:underline"
+                aria-label={`Learn more about ${s.label.toLowerCase()}`}
+              >
                 Learn more <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </span>
+              </Link>
             </div>
-          </Link>
+          </div>
         ))}
       </div>
     </div>

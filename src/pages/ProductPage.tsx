@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
-import Seo, { serviceJsonLd } from "@/components/Seo";
+import Seo, { SITE_URL, serviceJsonLd } from "@/components/Seo";
+import { BALUSTRADE_TYPES } from "@/content/services";
 import { PRODUCT_PAGES, type ProductPageContent } from "@/content/productPages";
 import { projectAlt, projectPages } from "@/content/siteImages";
 
@@ -26,6 +27,8 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
     })
     .slice(0, 8);
   const others = PRODUCT_PAGES.filter((p) => p.path !== page.path && !p.hidden);
+  // Glass, Aluminium and Mini Post sit under the Balustrades overview page.
+  const isBalustradeType = BALUSTRADE_TYPES.some((t) => t.href === page.path);
 
   return (
     <>
@@ -37,6 +40,18 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
           "@context": "https://schema.org",
           "@graph": [
             serviceJsonLd(page.h1, page.description, page.path),
+            ...(isBalustradeType
+              ? [
+                  {
+                    "@type": "BreadcrumbList",
+                    itemListElement: [
+                      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+                      { "@type": "ListItem", position: 2, name: "Balustrades", item: `${SITE_URL}/balustrades` },
+                      { "@type": "ListItem", position: 3, name: page.h1, item: `${SITE_URL}${page.path}` },
+                    ],
+                  },
+                ]
+              : []),
             {
               "@type": "FAQPage",
               mainEntity: page.faqs.map((f) => ({
@@ -160,6 +175,12 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
             </div>
             <p className="text-center text-muted-foreground mt-8">
               Also see:{" "}
+              {isBalustradeType && (
+                <>
+                  <Link to="/balustrades" className="text-primary hover:underline">All balustrades</Link>
+                  {" · "}
+                </>
+              )}
               {others.map((o, i) => (
                 <span key={o.path}>
                   <Link to={o.path} className="text-primary hover:underline">{o.navLabel}</Link>
