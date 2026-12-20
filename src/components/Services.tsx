@@ -34,16 +34,15 @@ const Services = () => (
             </Link>
             <div className="p-6 flex flex-col flex-grow">
               <p className="text-muted-foreground leading-relaxed flex-grow">{s.description}</p>
-              {s.types && (
+              {s.menuLinks && (
                 <ul className="mt-4 flex flex-wrap gap-2 text-sm">
-                  {s.types.map((t) => (
+                  {s.menuLinks.map((t) => (
                     <li key={t.href}>
                       <Link
                         to={t.href}
                         className="inline-block rounded-full border border-border px-3 py-1 text-foreground hover:border-primary hover:text-primary transition-colors"
-                        aria-label={t.label}
                       >
-                        {t.label.replace(/ Balustrades$/, "")}
+                        {t.label}
                       </Link>
                     </li>
                   ))}

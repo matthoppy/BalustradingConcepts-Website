@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { quoteLink } from "@/lib/quoteForm";
 import TopRailOptions from "@/components/TopRailOptions";
 import SystemCards from "@/components/SystemCards";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
@@ -10,15 +10,23 @@ import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
 import Seo, { SITE_URL, serviceJsonLd } from "@/components/Seo";
 import { BALUSTRADE_TYPES } from "@/content/services";
+import { UNEX_GROUP_LABEL, type UnexGroup } from "@/data/unexRange";
 import { PRODUCT_PAGES, type ProductPageContent } from "@/content/productPages";
 import { projectAlt, projectPages } from "@/content/siteImages";
 
 const projects = projectPages();
 
 const ProductPage = ({ page }: { page: ProductPageContent }) => {
+  const { search, hash } = useLocation();
+  // ?type=<Unex group id> opens the systems filtered to that group (menu links such as Framed Glass).
+  const typeParam = new URLSearchParams(search).get("type");
+  const initialGroup = typeParam && typeParam in UNEX_GROUP_LABEL ? UNEX_GROUP_LABEL[typeParam as UnexGroup] : null;
+
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [page.path]);
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth" }), 50);
+    else window.scrollTo(0, 0);
+  }, [page.path, search, hash]);
 
   const examples = projects
     .filter((p) => {
@@ -119,10 +127,10 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
         </section>
 
         {page.systems && page.systems.length > 0 && (
-          <section className="py-16 bg-muted/40">
+          <section id="systems" className="py-16 bg-muted/40 scroll-mt-24">
             <div className="container mx-auto px-6">
               <h2 className="text-3xl font-bold mb-8 text-center">{page.systemsHeading}</h2>
-              <SystemCards systems={page.systems} />
+              <SystemCards systems={page.systems} initialGroup={initialGroup} />
             </div>
           </section>
         )}
