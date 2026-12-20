@@ -6,7 +6,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import QuoteFormModal from "./QuoteFormModal";
 import { OPEN_QUOTE_EVENT } from "@/lib/quoteForm";
 import { ownFormForPath, prefillForPath, type QuotePrefill } from "@/content/quoteOptions";
-import { SERVICES } from "@/content/services";
+import { SERVICES, serviceThumb } from "@/content/services";
 
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -97,22 +97,28 @@ const Navigation = () => {
                     onMouseLeave={() => setIsServicesOpen(false)}
                   >
                     <div className="bg-background border border-border shadow-xl rounded-md">
-                      <div className="grid grid-cols-[repeat(3,180px)] gap-2 p-4">
-                        {serviceItems.map((service) => {
-                          const Icon = service.icon;
-                          return (
-                            <Link
-                              key={service.label}
-                              to={service.href}
-                              className="flex flex-col items-center gap-3 px-6 py-4 text-center hover:bg-secondary rounded-md transition-colors duration-200 group"
-                            >
-                              <Icon className="w-10 h-10 text-primary group-hover:scale-110 transition-transform" />
-                              <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-                                {service.label}
-                              </span>
-                            </Link>
-                          );
-                        })}
+                      <div className="grid grid-cols-[repeat(3,200px)] gap-3 p-4">
+                        {serviceItems.map((service) => (
+                          <Link
+                            key={service.label}
+                            to={service.href}
+                            onClick={() => setIsServicesOpen(false)}
+                            className="group relative block aspect-[4/3] overflow-hidden rounded-md bg-muted"
+                          >
+                            <img
+                              src={serviceThumb(service)}
+                              alt=""
+                              width={400}
+                              height={300}
+                              decoding="async"
+                              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent transition-colors group-hover:from-primary/85" />
+                            <span className="absolute left-3 right-3 bottom-2.5 text-sm font-semibold text-white leading-tight drop-shadow">
+                              {service.label}
+                            </span>
+                          </Link>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -158,14 +164,22 @@ const Navigation = () => {
               {/* Services Submenu */}
               <div className="py-3">
                 <div className="font-medium text-foreground mb-2">Services</div>
-                <div className="pl-4 space-y-2">
+                <div className="pl-4 space-y-1">
                   {serviceItems.map((service) => (
                     <Link
                       key={service.label}
                       to={service.href}
-                      className="block py-2 text-muted-foreground hover:text-primary transition-colors duration-300"
+                      className="flex items-center gap-3 py-1.5 text-muted-foreground hover:text-primary transition-colors duration-300"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
+                      <img
+                        src={serviceThumb(service)}
+                        alt=""
+                        width={64}
+                        height={48}
+                        loading="lazy"
+                        className="w-16 h-12 rounded object-cover flex-shrink-0"
+                      />
                       {service.label}
                     </Link>
                   ))}
