@@ -97,29 +97,50 @@ const Navigation = () => {
                     onMouseLeave={() => setIsServicesOpen(false)}
                   >
                     <div className="bg-background border border-border shadow-xl rounded-md">
-                      <div className="grid grid-cols-[repeat(3,200px)] gap-3 p-4">
+                      <div className="grid grid-cols-[repeat(4,190px)] gap-3 p-4">
                         {serviceItems.map((service) => (
-                          <Link
-                            key={service.label}
-                            to={service.href}
-                            onClick={() => setIsServicesOpen(false)}
-                            className="group relative block aspect-[4/3] overflow-hidden rounded-md bg-muted"
-                          >
-                            <img
-                              src={serviceThumb(service)}
-                              alt=""
-                              width={400}
-                              height={300}
-                              decoding="async"
-                              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent transition-colors group-hover:from-primary/85" />
-                            <span className="absolute left-3 right-3 bottom-2.5 text-sm font-semibold text-white leading-tight drop-shadow">
-                              {service.label}
-                            </span>
-                          </Link>
+                          <div key={service.label}>
+                            <Link
+                              to={service.href}
+                              onClick={() => setIsServicesOpen(false)}
+                              className="group relative block aspect-[4/3] overflow-hidden rounded-md bg-muted"
+                            >
+                              <img
+                                src={serviceThumb(service)}
+                                alt=""
+                                width={400}
+                                height={300}
+                                decoding="async"
+                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent transition-colors group-hover:from-primary/85" />
+                              <span className="absolute left-3 right-3 bottom-2.5 text-sm font-semibold text-white leading-tight drop-shadow">
+                                {service.label}
+                              </span>
+                            </Link>
+                          </div>
                         ))}
                       </div>
+                      {serviceItems
+                        .filter((service) => service.types)
+                        .map((service) => (
+                          <div
+                            key={service.href}
+                            className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 text-sm"
+                          >
+                            <span className="font-medium text-foreground mr-1">{service.label}:</span>
+                            {service.types?.map((t) => (
+                              <Link
+                                key={t.href}
+                                to={t.href}
+                                onClick={() => setIsServicesOpen(false)}
+                                className="rounded-full border border-border px-3 py-1 text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                              >
+                                {t.label}
+                              </Link>
+                            ))}
+                          </div>
+                        ))}
                     </div>
                   </div>
                 )}
@@ -166,22 +187,37 @@ const Navigation = () => {
                 <div className="font-medium text-foreground mb-2">Services</div>
                 <div className="pl-4 space-y-1">
                   {serviceItems.map((service) => (
-                    <Link
-                      key={service.label}
-                      to={service.href}
-                      className="flex items-center gap-3 py-1.5 text-muted-foreground hover:text-primary transition-colors duration-300"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      <img
-                        src={serviceThumb(service)}
-                        alt=""
-                        width={64}
-                        height={48}
-                        loading="lazy"
-                        className="w-16 h-12 rounded object-cover flex-shrink-0"
-                      />
-                      {service.label}
-                    </Link>
+                    <div key={service.label}>
+                      <Link
+                        to={service.href}
+                        className="flex items-center gap-3 py-1.5 text-muted-foreground hover:text-primary transition-colors duration-300"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        <img
+                          src={serviceThumb(service)}
+                          alt=""
+                          width={64}
+                          height={48}
+                          loading="lazy"
+                          className="w-16 h-12 rounded object-cover flex-shrink-0"
+                        />
+                        {service.label}
+                      </Link>
+                      {service.types && (
+                        <div className="ml-[4.75rem] mb-1">
+                          {service.types.map((t) => (
+                            <Link
+                              key={t.href}
+                              to={t.href}
+                              className="block py-1.5 text-sm text-muted-foreground hover:text-primary transition-colors duration-300"
+                              onClick={() => setIsMobileMenuOpen(false)}
+                            >
+                              {t.label}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>

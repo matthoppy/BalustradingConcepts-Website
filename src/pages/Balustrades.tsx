@@ -11,6 +11,8 @@ import UnexRange from "@/components/UnexRange";
 import BoundarylineBalustrades from "@/components/BoundarylineBalustrades";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import { imageUrl, siteImages } from "@/content/siteImages";
+import { BALUSTRADE_TYPES } from "@/content/services";
+import { Link } from "react-router-dom";
 
 const heroImage = imageUrl(siteImages.balustradesHero ?? siteImages.hero);
 
@@ -40,12 +42,12 @@ const Balustrades = () => {
   return (
     <>
       <Seo
-        title="Glass & Aluminium Balustrades Auckland | Residential & Commercial"
-        description="Custom glass and aluminium balustrades for Auckland homes, decks, stairs and commercial buildings. Frameless systems, NZ Building Code compliant. Free quotes."
+        title="Balustrades Auckland | Compare Glass, Aluminium & Mini Post | Balustrading Concepts"
+        description="Balustrades for Auckland decks, stairs and balconies, homes and commercial buildings. Compare glass, aluminium and mini post glass balustrades, then get a free quote."
         path="/balustrades"
         jsonLd={serviceJsonLd(
-          "Glass & Aluminium Balustrading",
-          "Custom glass and aluminium balustrade design and installation for residential and commercial projects in Auckland.",
+          "Balustrades",
+          "Balustrade design, fabrication and installation in Auckland: glass, aluminium and mini post glass, for residential and commercial projects.",
           "/balustrades"
         )}
       />
@@ -77,9 +79,50 @@ const Balustrades = () => {
                   <a {...quoteLink}>Request A Quote</a>
                 </Button>
                 <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
-                  <a href="#residential">View Projects</a>
+                  <a href="#types">Compare Balustrade Types</a>
                 </Button>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Hub: the three balustrade types, each with its own detailed page */}
+        <section id="types" className="py-16 bg-muted/40">
+          <div className="container mx-auto px-6">
+            <div className="text-center mb-10">
+              <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4 uppercase">Choose Your Balustrade</h2>
+              <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+                Every balustrade we build is one of three types. Glass keeps the view, aluminium is strong and
+                good value, and mini post glass gives a frameless look without holes in the glass. Not sure which
+                suits your deck? Send us a photo and we'll tell you.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              {BALUSTRADE_TYPES.map((t) => (
+                <Link
+                  key={t.href}
+                  to={t.href}
+                  className="group flex flex-col bg-card border border-border overflow-hidden transition-shadow hover:shadow-xl"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-muted">
+                    <img
+                      src={t.image}
+                      alt={t.alt}
+                      width={900}
+                      height={675}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-6 flex flex-col flex-grow">
+                    <h3 className="text-2xl font-bold text-card-foreground mb-2 group-hover:text-primary transition-colors">
+                      {t.label}
+                    </h3>
+                    <p className="text-muted-foreground leading-relaxed flex-grow">{t.description}</p>
+                    <span className="mt-4 text-primary font-medium group-hover:underline">See {t.label.toLowerCase()} →</span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
