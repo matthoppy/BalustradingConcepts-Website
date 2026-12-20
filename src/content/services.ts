@@ -6,7 +6,8 @@
  * balustrade and the same look as a glass pool fence. Their page stays live and in the
  * sitemap for search, and is linked from the Glass Balustrades, Balustrades and Pool Fencing pages.
  *
- * Card pictures are 900 × 675 WebP crops of site photos, in public/images/services/.
+ * Card pictures are 900 × 675 WebP crops of site photos, in public/images/services/, each with a
+ * 400 × 300 "-thumb" copy for the menu.
  */
 import { Fan, Fence, Grid3x3, PanelTop, Waves, type LucideIcon } from "lucide-react";
 
@@ -19,6 +20,9 @@ export interface Service {
   image: string;
   alt: string;
 }
+
+/** The 400 × 300 copy of a service picture, for the Services menu. */
+export const serviceThumb = (s: Service) => s.image.replace(/\.webp$/, "-thumb.webp");
 
 export const SERVICES: Service[] = [
   {
