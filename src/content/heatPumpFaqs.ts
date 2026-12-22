@@ -38,6 +38,6 @@ export const heatPumpFaqs: Faq[] = [
   },
   {
     q: "How much does a heat pump cover cost?",
-    a: "It depends on the size, the style and whether we install it. Send us your unit's measurements, or a photo, through the quote form and we will come back with a free written quote.",
+    a: "It depends on the size, the style and whether we install it. Send us your unit's measurements, or a photo, through the quote form and we will come back with a written quote.",
   },
 ];
