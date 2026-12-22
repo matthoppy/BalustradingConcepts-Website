@@ -88,6 +88,12 @@
 .hrd .satin { font-weight: 600; font-size: 13.5px; padding: 10px 0; }
 .hrd input[type="range"] { width: 100%; accent-color: var(--blue); }
 .hrd .hint { color: var(--soft); font-size: 13px; margin: 10px 0 6px; }
+.hrd .jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hrd .jobs button { padding: 0; border: 2px solid var(--line); background: var(--tint); aspect-ratio: 4 / 3; overflow: hidden; }
+.hrd .jobs button:hover { border-color: var(--ink); }
+.hrd .jobs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hrd .zoom { position: fixed; inset: 0; z-index: 70; width: 100%; border: 0; padding: 20px; background: rgba(27, 36, 48, .9); display: grid; place-items: center; cursor: zoom-out; }
+.hrd .zoom img { max-width: 100%; max-height: calc(100vh - 40px); width: auto; height: auto; display: block; }
 .hrd .send { margin-top: 14px; width: 100%; background: var(--blue); color: #fff; border: 0; padding: 13px; font-weight: 700; font-size: 15px; }
 .hrd .send:hover { background: #0e459f; }
 .hrd .send:disabled { opacity: .6; cursor: default; }

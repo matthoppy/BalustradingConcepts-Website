@@ -109,6 +109,33 @@ const RAIL_CARDS: { type: RailType; title: string; text: string; art: JSX.Elemen
   },
 ];
 
+/**
+ * Photos of our own handrail jobs, shown under the rail cards for the rail that is picked
+ * (public/images/handrails/). None show people, house numbers or number plates.
+ * Matt has not yet approved these for the live site: check with him before launch.
+ */
+type JobPhoto = { file: string; alt: string; portrait?: boolean };
+const JOB_PHOTOS: Record<"wallStainless" | "wallCoated" | "wallvre" | "round" | "vre", JobPhoto[]> = {
+  wallStainless: [
+    { file: "job-0963", alt: "Stainless tube on a round wall bracket" },
+    { file: "job-0364", alt: "Stainless wall rail beside wide concrete steps" },
+    { file: "job-1709", alt: "Stainless wall rail with a level section at a landing" },
+  ],
+  wallCoated: [
+    { file: "job-0184", alt: "Black powder coated wall rail on a winding stair", portrait: true },
+    { file: "job-1933", alt: "White powder coated wall rail on a stair", portrait: true },
+    { file: "job-1937", alt: "White powder coated wall rail with a level end", portrait: true },
+  ],
+  wallvre: [{ file: "job-0479", alt: "Black flat rail on wall brackets at the top of a stair", portrait: true }],
+  round: [
+    { file: "job-0117", alt: "Black posts with a round rail at entry steps" },
+    { file: "job-0118", alt: "Black post rail on an indoor ramp" },
+  ],
+  vre: [],
+};
+const jobPhotos = (d: HandrailDesign) => (d.type === "wall" ? (isStainless(d) ? JOB_PHOTOS.wallStainless : JOB_PHOTOS.wallCoated) : JOB_PHOTOS[d.type]);
+const photoUrl = (p: JobPhoto) => `/images/handrails/${p.file}.webp`;
+
 const TUBE_CARDS: { tube: Tube; title: string; text: string; r: number; stroke: string; width: number }[] = [
   { tube: "38", title: "38 mm stainless", text: "Satin finish", r: 19, stroke: "#a3a9b1", width: 4 },
   { tube: "44", title: "44.5 mm aluminium", text: "Powder coated, your colour", r: 22.2, stroke: "#1c1c1e", width: 5 },
@@ -369,6 +396,17 @@ const HandrailDesigner = () => {
     return () => query.removeEventListener("change", update);
   }, []);
 
+  const photos = jobPhotos(d);
+  const [zoomed, setZoomed] = useState<JobPhoto | null>(null);
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomed(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [zoomed]);
+
   const [captcha, setCaptcha] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const turnstileRef = useRef<TurnstileInstance>(null);
@@ -485,6 +523,18 @@ const HandrailDesigner = () => {
             ))}
           </div>
           <p className="hint">Shown end-on and to scale with each other.</p>
+          {photos.length > 0 && (
+            <>
+              <p className="hint">On our jobs</p>
+              <div className="jobs">
+                {photos.map((p) => (
+                  <button key={p.file} type="button" onClick={() => setZoomed(p)} aria-label={`Enlarge photo: ${p.alt}`}>
+                    <img src={photoUrl(p)} alt={p.alt} loading="lazy" width={p.portrait ? 825 : 1100} height={p.portrait ? 1100 : 825} />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </section>
 
         <section className="step">
@@ -711,6 +761,12 @@ const HandrailDesigner = () => {
           </form>
         </section>
       </div>
+
+      {zoomed && (
+        <button className="zoom" type="button" aria-label="Close photo" autoFocus onClick={() => setZoomed(null)}>
+          <img src={photoUrl(zoomed)} alt={zoomed.alt} />
+        </button>
+      )}
 
       <div className="view">
         <div className="sheet">
