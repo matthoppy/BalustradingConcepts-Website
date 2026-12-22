@@ -1,66 +1,68 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { SERVICES } from "@/content/services";
+import { SERVICES, type Service } from "@/content/services";
 
-/** Home page services: the same list as the Services menu, each a photo card linking to its page. */
-const Services = () => (
-  <section id="services" className="py-16 sm:py-24 bg-background">
-    <div className="container mx-auto px-4 sm:px-6">
-      <div className="text-center mb-12 sm:mb-16">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4 uppercase">Our Services</h2>
-        <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
-          Designed, made and installed by our own Auckland team
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {SERVICES.map((s) => (
-          <div
-            key={s.href}
-            className="group flex flex-col h-full bg-card border border-border overflow-hidden transition-shadow duration-300 hover:shadow-xl"
-          >
-            <Link to={s.href} className="relative block aspect-[4/3] overflow-hidden bg-muted">
-              <img
-                src={s.image}
-                alt={s.alt}
-                width={900}
-                height={675}
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
-              <h3 className="absolute left-5 bottom-4 right-5 text-2xl font-bold text-white drop-shadow">{s.label}</h3>
-            </Link>
-            <div className="p-6 flex flex-col flex-grow">
-              <p className="text-muted-foreground leading-relaxed flex-grow">{s.description}</p>
-              {s.menuLinks && (
-                <ul className="mt-4 flex flex-wrap gap-2 text-sm">
-                  {s.menuLinks.map((t) => (
-                    <li key={t.href}>
-                      <Link
-                        to={t.href}
-                        className="inline-block rounded-full border border-border px-3 py-1 text-foreground hover:border-primary hover:text-primary transition-colors"
-                      >
-                        {t.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <Link
-                to={s.href}
-                className="mt-4 inline-flex items-center gap-1 text-primary font-medium hover:underline"
-                aria-label={`Learn more about ${s.label.toLowerCase()}`}
-              >
-                Learn more <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
+const Photo = ({ s, className }: { s: Service; className: string }) => (
+  <Link to={s.href} tabIndex={-1} aria-hidden="true" className={`block overflow-hidden bg-muted ${className}`}>
+    <img
+      src={s.image}
+      alt=""
+      width={900}
+      height={675}
+      loading="lazy"
+      decoding="async"
+      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+    />
+  </Link>
 );
+
+/** Home page services: the same list as the Services menu. Balustrades leads, with its types; the rest follow. */
+const Services = () => {
+  const [lead, ...others] = SERVICES;
+  return (
+    <section id="services" className="py-16 sm:py-24 bg-secondary scroll-mt-24">
+      <div className="container mx-auto px-4 sm:px-6">
+        <h2 className="home-heading text-foreground mb-8 sm:mb-12">What we make and install</h2>
+
+        <div className="group grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] bg-background">
+          <Photo s={lead} className="aspect-[4/3] lg:aspect-auto lg:h-[460px]" />
+          <div className="flex flex-col justify-center p-5 sm:p-10">
+            <h3 className="font-display font-bold text-3xl sm:text-4xl">
+              <Link to={lead.href} className="hover:text-primary">{lead.label}</Link>
+            </h3>
+            <p className="mt-3 text-base sm:text-lg text-muted-foreground leading-relaxed">{lead.description}</p>
+            <ul className="mt-5 border-b border-border">
+              {lead.menuLinks?.map((t) => (
+                <li key={t.href} className="border-t border-border">
+                  <Link to={t.href} className="flex min-h-[3.25rem] items-center justify-between font-semibold hover:text-primary">
+                    {t.label}
+                    <ArrowRight className="h-5 w-5 text-primary" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-4 sm:mt-6 grid gap-4 sm:gap-6 md:grid-cols-3">
+          {others.map((s) => (
+            <div key={s.href} className="group grid grid-cols-[2fr_3fr] md:flex md:flex-col bg-background">
+              <Photo s={s} className="h-full md:h-auto md:aspect-[4/3]" />
+              <div className="p-4 sm:p-6">
+                <h3 className="font-display font-bold text-xl sm:text-2xl">
+                  <Link to={s.href} className="inline-flex items-center gap-2 hover:text-primary">
+                    {s.label}
+                    <ArrowRight className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                  </Link>
+                </h3>
+                <p className="mt-2 text-sm sm:text-base text-muted-foreground leading-relaxed">{s.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
 
 export default Services;

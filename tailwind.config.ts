@@ -15,6 +15,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Open Sans', 'system-ui', 'sans-serif'],
+        display: ['Archivo', 'Open Sans', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

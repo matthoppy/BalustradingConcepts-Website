@@ -147,17 +147,17 @@ Other Notes: ${data.otherNotes || 'N/A'}
     <section id="contact" className="py-16 sm:py-24 bg-background">
       <div className="container mx-auto px-4 sm:px-6">
         {/* Section Header */}
-        <div className="text-center mb-12 sm:mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4 uppercase">
-            Get In Touch
+        <div className="mb-10 sm:mb-14">
+          <h2 className="home-heading text-foreground mb-4">
+            Get in touch
           </h2>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl">
             Ready to transform your space? Contact us for a free consultation and quote
           </p>
         </div>
 
         {/* Contact Content */}
-        <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 max-w-6xl mx-auto">
+        <div className="grid lg:grid-cols-2 gap-8 sm:gap-12">
           {/* Contact Info */}
           <div className="space-y-8">
             <div>
