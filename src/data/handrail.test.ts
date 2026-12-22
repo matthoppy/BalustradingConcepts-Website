@@ -105,6 +105,14 @@ describe("handrail price", () => {
     expect(line(both, /return bend/)?.amount).toBe(2 * bendSellEach(4));
   });
 
+  it("adds one trip to the bender and back when our tube has bends", () => {
+    const trip = /taken to the bender/;
+    expect(line(design({ shape: "level" }), trip)?.amount).toBeCloseTo((RULES.bendRunMin / 60) * PRICE.prepPerHour, 6);
+    expect(line(design({ shape: "level", start: "return", end: "return" }), trip)?.amount).toBeCloseTo(97.5, 6);
+    expect(line(design(), trip)).toBeUndefined();
+    expect(line(design({ type: "round", shape: "level" }), trip)).toBeUndefined();
+  });
+
   it("uses Unex stock bends for the round rail on posts", () => {
     const d = design({ type: "round", shape: "level", start: "return" });
     expect(line(d, /Bend in the rail/)?.amount).toBe(2 * PRICE.bend);

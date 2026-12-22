@@ -134,6 +134,8 @@ export const RULES = {
   drillMin: 2,
   installMinPerM: 20,
   installMinPerPost: 15,
+  /** Driving our tube to the bender in East Tamaki and back, once per order with bends, minutes (an estimate). */
+  bendRunMin: 90,
 };
 
 export const TUBE_NAME: Record<Tube, string> = {
@@ -309,6 +311,8 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
     const bendEach = d.type === "wall" ? bendSellEach(levelBends + count("return")) : PRICE.bend;
     add(levelBends, "Bend in the rail for a level end", bendEach);
     add(count("return"), "90° return bend", bendEach);
+    if (d.type === "wall" && levelBends + count("return") > 0)
+      lines.push({ qty: "", name: "Tube taken to the bender and back", amount: (RULES.bendRunMin / 60) * PRICE.prepPerHour });
     add(count("wall"), "Wall connector", PRICE.wallRound);
     add(pieces - 1, "Rail joiner", PRICE.joiner);
   }
