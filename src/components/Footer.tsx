@@ -24,16 +24,16 @@ const Footer = () => {
       <footer className="bg-footer-bg text-footer-text">
         {/* Certification Badges */}
         <div className="container mx-auto px-6 py-8">
-          <div className="flex justify-center items-center gap-6 md:gap-10">
+          <div className="flex justify-center items-center gap-4 md:gap-10">
             <img
               src={unexBadge}
               alt="UNEX Authorised Fabricator"
-              className="h-20 md:h-24 w-auto"
+              className="h-14 sm:h-20 md:h-24 w-auto"
             />
             <img
               src={sitewiseBadge}
               alt="SiteWise Green 2026/27 - Powered by Site Safe"
-              className="h-20 md:h-24 w-auto"
+              className="h-14 sm:h-20 md:h-24 w-auto"
             />
           </div>
         </div>

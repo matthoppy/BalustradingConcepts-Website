@@ -4,7 +4,8 @@ import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Services from "@/components/Services";
-import Gallery from "@/components/Gallery";
+import HomeProjects from "@/components/HomeProjects";
+import MobileActionBar from "@/components/MobileActionBar";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
@@ -26,20 +27,21 @@ const Index = () => {
   }, [location]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-footer-bg pb-16 md:pb-0">
       <Seo
         title="Glass Balustrades Auckland | Balustrading Concepts NZ"
-        description="Auckland's glass balustrade, pool fence & heat pump cover specialists. Custom design, NZ Building Code compliant, professional installation. Free quotes — call 09 828 8858."
+        description="Auckland's glass balustrade, pool fence & heat pump cover specialists. Custom design, NZ Building Code compliant, professional installation. Send us an enquiry or call 09 828 8858."
         path="/"
       />
       <Navigation />
       <Hero />
-      <About />
       <Services />
-      <Gallery />
+      <HomeProjects />
+      <About />
       <Contact />
       <Footer />
-      <FixedContactButtons />
+      <FixedContactButtons className="hidden md:flex" />
+      <MobileActionBar />
     </div>
   );
 };
