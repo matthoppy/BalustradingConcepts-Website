@@ -152,7 +152,7 @@ Other Notes: ${data.otherNotes || 'N/A'}
             Get in touch
           </h2>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl">
-            Ready to transform your space? Contact us for a free consultation and quote
+            Tell us about your job and send us an enquiry. We will come back to you with a quote.
           </p>
         </div>
 

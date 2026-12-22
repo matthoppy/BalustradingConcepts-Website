@@ -30,7 +30,7 @@ const Index = () => {
     <div className="min-h-screen bg-footer-bg pb-16 md:pb-0">
       <Seo
         title="Glass Balustrades Auckland | Balustrading Concepts NZ"
-        description="Auckland's glass balustrade, pool fence & heat pump cover specialists. Custom design, NZ Building Code compliant, professional installation. Free quotes — call 09 828 8858."
+        description="Auckland's glass balustrade, pool fence & heat pump cover specialists. Custom design, NZ Building Code compliant, professional installation. Send us an enquiry or call 09 828 8858."
         path="/"
       />
       <Navigation />
