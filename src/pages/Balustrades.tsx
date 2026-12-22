@@ -43,7 +43,7 @@ const Balustrades = () => {
     <>
       <Seo
         title="Balustrades Auckland | Compare Glass, Aluminium & Mini Post | Balustrading Concepts"
-        description="Balustrades for Auckland decks, stairs and balconies, homes and commercial buildings. Compare glass, aluminium and mini post glass balustrades, then get a free quote."
+        description="Balustrades for Auckland decks, stairs and balconies, homes and commercial buildings. Compare glass, aluminium and mini post glass balustrades, then send us an enquiry."
         path="/balustrades"
         jsonLd={serviceJsonLd(
           "Balustrades",
