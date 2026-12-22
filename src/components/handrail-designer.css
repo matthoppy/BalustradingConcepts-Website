@@ -1,0 +1,149 @@
+/*
+ * The handrail designer (HandrailDesigner.tsx). Everything is scoped under .hrd.
+ *
+ * It reads as a fabricator's drawing sheet: words in the site's Open Sans, every number in a
+ * condensed face like dimensions on a shop drawing. Square corners and the blue are the site's own.
+ * The drawing sheet is the one loud thing on the page; the controls around it stay quiet.
+ */
+.hrd {
+  --paper: #ffffff;
+  --tint: #f1f4f8;
+  --ink: #1b2430;
+  --soft: #586374;
+  --line: #cdd3db;
+  --blue: #1359cd;
+  --blue-wash: #e8effb;
+  --warn: #8a5200;
+  --warn-wash: #fff3d6;
+  --num: "Barlow Semi Condensed", "Arial Narrow", "Open Sans", sans-serif;
+  /* The site's fixed navigation bar. */
+  --nav: 96px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: calc(var(--nav) + 28px) 20px 56px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.hrd *, .hrd *::before, .hrd *::after { box-sizing: border-box; }
+.hrd button { font: inherit; color: inherit; cursor: pointer; }
+.hrd button:focus-visible, .hrd input:focus-visible, .hrd textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.hrd .top { padding: 0 0 26px; }
+.hrd .top h1 { margin: 0 0 8px; font-size: clamp(30px, 3.4vw, 40px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+.hrd .top .lede { margin: 0; font-size: 16px; color: var(--soft); max-width: 44ch; }
+.hrd .top .proto { display: inline-block; margin: 12px 0 0; padding: 6px 10px; background: var(--warn-wash); color: var(--warn); font-size: 12.5px; font-weight: 600; }
+
+/* The steps are a real sequence, so they are numbered and joined by a rule. */
+.hrd .steps { display: flex; flex-direction: column; min-width: 0; }
+.hrd .step { position: relative; padding: 0 0 30px 44px; scroll-margin-top: calc(var(--nav) + 16px); }
+.hrd .step::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--line); }
+.hrd .step:last-child { padding-bottom: 0; }
+.hrd .step:last-child::before { display: none; }
+.hrd .step h2 { margin: 0 0 12px; font-size: 19px; font-weight: 800; line-height: 30px; letter-spacing: -.01em; }
+.hrd .step h2 span { position: absolute; left: 0; top: 0; width: 30px; height: 30px; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: var(--num); font-size: 18px; font-weight: 600; }
+
+.hrd .cards { display: grid; gap: 10px; }
+.hrd .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hrd .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hrd .card { background: var(--paper); border: 2px solid var(--line); padding: 8px 8px 10px; text-align: left; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hrd .card svg { width: 100%; height: auto; max-height: 92px; display: block; margin-bottom: 4px; }
+.hrd .card.type svg { max-height: 160px; }
+.hrd .card b { font-size: 13.5px; line-height: 1.25; }
+.hrd .card small { color: var(--soft); font-size: 12px; line-height: 1.35; }
+.hrd .card:hover { border-color: var(--ink); }
+.hrd .card[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-wash); box-shadow: inset 0 0 0 1px var(--blue); }
+.hrd .card:disabled { opacity: .4; cursor: not-allowed; border-color: var(--line); }
+
+.hrd .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.hrd .seg button { background: var(--paper); border: 2px solid var(--line); padding: 7px 13px; font-weight: 600; font-size: 13.5px; }
+.hrd .seg button:hover { border-color: var(--ink); }
+.hrd .seg button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: #fff; }
+
+.hrd .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.hrd .fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hrd .fields .wide { grid-column: 1 / -1; }
+.hrd label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--soft); min-width: 0; }
+.hrd label.f input, .hrd label.f textarea { color: var(--ink); border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 4px 2px; width: 100%; background: var(--tint); }
+.hrd label.f input[type="number"] { font-family: var(--num); font-size: 24px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.hrd label.f.words input, .hrd label.f.words textarea { font: inherit; font-size: 16px; font-weight: 400; padding: 8px 8px; }
+.hrd label.f textarea { resize: vertical; min-height: 70px; }
+.hrd label.f input:focus, .hrd label.f textarea:focus { border-color: var(--blue); background: var(--blue-wash); outline: none; }
+
+.hrd .row { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-start; }
+.hrd .row > div { display: flex; flex-direction: column; gap: 6px; }
+.hrd .row .grow { flex: 1; min-width: 180px; }
+.hrd .lab { font-size: 12.5px; font-weight: 600; color: var(--soft); }
+.hrd .lab b { font-family: var(--num); font-size: 17px; color: var(--ink); }
+.hrd .swatches { display: flex; gap: 8px; }
+.hrd .swatches button { width: 46px; height: 46px; border: 2px solid var(--line); padding: 3px; background: var(--paper); }
+.hrd .swatches button i { display: block; width: 100%; height: 100%; border: 1px solid rgba(0, 0, 0, .18); }
+.hrd .swatches button[aria-pressed="true"] { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
+.hrd .satin { font-weight: 600; font-size: 13.5px; padding: 10px 0; }
+.hrd input[type="range"] { width: 100%; accent-color: var(--blue); }
+.hrd .hint { color: var(--soft); font-size: 13px; margin: 10px 0 6px; }
+.hrd .send { margin-top: 14px; width: 100%; background: var(--blue); color: #fff; border: 0; padding: 13px; font-weight: 700; font-size: 15px; }
+.hrd .send:hover { background: #0e459f; }
+.hrd .send:disabled { opacity: .6; cursor: default; }
+.hrd .captcha { margin-top: 14px; min-height: 65px; }
+
+/* The drawing sheet. */
+.hrd .view { position: sticky; top: calc(var(--nav) + 12px); min-width: 0; }
+.hrd .sheet { border: 2px solid var(--ink); background: var(--paper); }
+.hrd .stage { position: relative; background: var(--tint); }
+.hrd .stage.wall { background: #e9ecf0; }
+.hrd .stage > svg { display: block; width: 100%; height: auto; max-height: max(260px, min(56vh, calc(100vh - var(--nav) - 430px))); }
+.hrd .profile { position: absolute; top: 10px; left: 10px; width: clamp(118px, 21%, 180px); background: var(--paper); border: 1px solid var(--ink); padding: 6px 8px 8px; }
+.hrd .profile h3 { margin: 0; font-size: 11.5px; font-weight: 600; color: var(--soft); }
+.hrd .profile svg { display: block; width: 100%; height: auto; }
+.hrd .profile b { display: block; font-size: 12px; line-height: 1.3; }
+.hrd .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); margin: 0; }
+.hrd .facts div { padding: 8px 12px 9px; border-left: 1px solid var(--ink); min-width: 0; display: flex; flex-direction: column-reverse; }
+.hrd .facts div:first-child { border-left: 0; }
+.hrd .facts dd { margin: 0; font-family: var(--num); font-size: 26px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hrd .facts dt { font-size: 12px; color: var(--soft); }
+.hrd .notes { margin: 0; padding: 10px 12px 10px 30px; background: var(--warn-wash); color: var(--warn); font-size: 13px; border-top: 1px solid var(--ink); list-style: disc; }
+.hrd .price { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 250px); border-top: 2px solid var(--ink); }
+.hrd .parts { padding: 12px 14px 14px; min-width: 0; }
+.hrd .parts h3, .hrd .total h3 { margin: 0 0 6px; font-size: 14px; font-weight: 800; }
+.hrd .parts table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.hrd .parts td { padding: 5px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.hrd .parts tr:last-child td { border-bottom: 0; }
+.hrd .parts td:first-child { width: 3.4em; font-family: var(--num); font-size: 16px; font-weight: 600; white-space: nowrap; }
+.hrd .parts td:last-child { text-align: right; white-space: nowrap; padding-left: 10px; font-family: var(--num); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hrd .total { background: var(--ink); color: #fff; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
+.hrd .total .big { font-family: var(--num); font-size: 52px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.hrd .total .sub { color: #c3ccd9; font-size: 12.5px; }
+.hrd .total .buy { margin-top: auto; background: var(--blue); color: #fff; border: 0; padding: 12px; font-weight: 700; font-size: 15px; }
+.hrd .total .buy:hover { background: #2a6fe0; }
+.hrd .total .buy:focus-visible { outline-color: #fff; }
+
+/* On a phone the drawing comes first, then the steps. */
+@media (max-width: 900px) {
+  .hrd { grid-template-columns: minmax(0, 1fr); gap: 0; padding: calc(var(--nav) + 18px) 16px 40px; }
+  .hrd .steps { display: contents; }
+  .hrd .top { order: -2; padding-bottom: 18px; }
+  .hrd .view { position: static; order: -1; margin-bottom: 26px; }
+  .hrd .stage > svg { max-height: 58vh; }
+  .hrd .price { grid-template-columns: minmax(0, 1fr); }
+  .hrd .total .buy { margin-top: 10px; }
+}
+@media (max-width: 520px) {
+  .hrd .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hrd .facts div:nth-child(3) { border-left: 0; }
+  .hrd .facts div:nth-child(n + 3) { border-top: 1px solid var(--ink); }
+  .hrd .facts dd { font-size: 22px; }
+  .hrd .step { padding-left: 38px; }
+  .hrd .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hrd .stage { display: flex; flex-direction: column; }
+  .hrd .profile { position: static; width: auto; display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 10px; align-items: center; border: 0; border-top: 1px solid var(--ink); padding: 4px 12px; }
+  .hrd .profile h3 { grid-column: 2; align-self: end; }
+  .hrd .profile svg { grid-row: 1 / 3; }
+  .hrd .profile b { grid-column: 2; align-self: start; font-size: 13px; }
+}

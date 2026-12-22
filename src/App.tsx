@@ -12,6 +12,7 @@ import PoolFencing from "./pages/PoolFencing";
 import HeatPumpCovers from "./pages/HeatPumpCovers";
 import HeatPumpCoverGuide from "./pages/HeatPumpCoverGuide";
 import Fencing from "./pages/Fencing";
+import Handrails from "./pages/Handrails";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfTrade from "./pages/TermsOfTrade";
 import ThankYou from "./pages/ThankYou";
@@ -47,6 +48,7 @@ export const AppRoutes = () => (
           <Route path="/heat-pump-covers" element={<HeatPumpCovers />} />
           <Route path="/heat-pump-cover-guide" element={<HeatPumpCoverGuide />} />
           <Route path="/fencing" element={<Fencing />} />
+          <Route path="/handrails" element={<Handrails />} />
           {/* Old service URLs now redirect to the combined Balustrades page */}
           <Route path="/residential-balustrading" element={<Navigate to="/balustrades" replace />} />
           <Route path="/commercial-projects" element={<Navigate to="/balustrades" replace />} />

@@ -71,6 +71,8 @@ describe('readEnquiry', () => {
     expect(readEnquiry({ kind: 'heatpump' }).source).toBe('heatpump-form');
     expect(readEnquiry({ kind: 'fencing' }).source).toBe('fencing-form');
     expect(readEnquiry({ kind: 'fencing' }).kind).toBe('fencing');
+    expect(readEnquiry({ kind: 'handrail' }).kind).toBe('handrail');
+    expect(readEnquiry({ kind: 'handrail' }).source).toBe('handrail-designer');
     expect(readEnquiry({ kind: 'nonsense' }).kind).toBe('balustrade');
   });
 });
@@ -123,6 +125,34 @@ describe('handleSubmit', () => {
     expect((emails[0].attachments as { filename: string }[])[0].filename).toBe('deck photo.jpg');
     expect(emails[1].to).toEqual(['daniel@example.com']);
     expect(String(emails[1].html)).toContain('Thanks, Daniel');
+  });
+
+  it('keeps a handrail order with its design, parts and price', async () => {
+    const { db, writes } = fakeDb();
+    const calls = mockFetch((u) => (/turnstile/.test(u) ? { body: { success: true } } : { body: { id: 'email' } }));
+    const fields = {
+      handrailType: 'Wall rail, round',
+      handrailLength: '4.29 m',
+      handrailParts: '4.3 m 44.5 mm aluminium rail, powder coated: $124\n6 × Wall bracket with fixings: $192',
+      handrailPrice: '$416 incl. GST ($362 + GST)',
+      handrailFitting: 'Supply only',
+      siteAddress: '14 Kauri Road',
+    };
+    const res = await handleSubmit(post({ ...GOOD, kind: 'handrail', source: 'handrail-designer', fields }), { TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r', DB: db });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+
+    const insert = writes.find((w) => /INSERT INTO enquiries/.test(w.sql))!;
+    expect(insert.args[2]).toBe('handrail');
+    expect(insert.args[3]).toBe('handrail-designer');
+    expect(JSON.parse(insert.args[11] as string).handrailPrice).toBe('$416 incl. GST ($362 + GST)');
+
+    const emails = calls.filter((c) => /resend/.test(c.url)).map((c) => c.body as Record<string, unknown>);
+    expect(emails[0].subject).toBe(`Handrail order from Daniel Reeves (${data.enquiryId})`);
+    expect(String(emails[0].html)).toContain('New handrail order');
+    expect(String(emails[0].html)).toContain('Price shown');
+    expect(String(emails[0].html)).toContain('6 × Wall bracket with fixings: $192');
+    expect(emails[1].subject).toBe('We have your handrail order — Balustrading Concepts');
   });
 
   it('still answers success when there is no database, as long as the email went', async () => {

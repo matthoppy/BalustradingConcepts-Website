@@ -34,6 +34,7 @@ export const ENQUIRY_KIND_LABEL: Record<EnquiryKind, string> = {
   balustrade: 'Balustrade & fencing',
   heatpump: 'Heat pump cover',
   fencing: 'Fencing',
+  handrail: 'Handrail',
 };
 
 const STATUS_TONE: Record<string, string> = {
@@ -57,7 +58,7 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
 
 export function KindBadge({ kind }: { kind: EnquiryKind }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-medium ${kind === 'heatpump' ? 'border-teal-300 text-teal-900 dark:border-teal-800 dark:text-teal-200' : kind === 'fencing' ? 'border-amber-300 text-amber-900 dark:border-amber-800 dark:text-amber-200' : 'text-muted-foreground'}`}>
+    <span className={`inline-flex items-center whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-medium ${kind === 'heatpump' ? 'border-teal-300 text-teal-900 dark:border-teal-800 dark:text-teal-200' : kind === 'fencing' ? 'border-amber-300 text-amber-900 dark:border-amber-800 dark:text-amber-200' : kind === 'handrail' ? 'border-sky-300 text-sky-900 dark:border-sky-800 dark:text-sky-200' : 'text-muted-foreground'}`}>
       {ENQUIRY_KIND_LABEL[kind]}
     </span>
   );
