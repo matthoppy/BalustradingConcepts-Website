@@ -1,8 +1,8 @@
 {
   "version": 1,
   "hero": {
-    "src": "/images/site/hero-balustrading.jpg",
-    "alt": "Glass balustrade on an Auckland deck",
+    "src": "/images/site/about-image.jpg",
+    "alt": "Black framed glass balustrade stepping down a timber deck above the harbour",
     "v": 1
   },
   "poolHero": {
@@ -27,8 +27,8 @@
   },
   "about": [
     {
-      "src": "/images/site/about-image.jpg",
-      "alt": "Quality glass balustrading craftsmanship",
+      "src": "/images/site/gallery-56.jpg",
+      "alt": "Framed glass balustrades and a slat privacy screen on a two-storey weatherboard home",
       "v": 1
     },
     {

@@ -103,6 +103,23 @@ All colors MUST be HSL.
   }
 }
 
+@layer components {
+  /* Home page headings. */
+  .home-heading {
+    @apply font-display font-bold text-[2rem] sm:text-4xl lg:text-5xl;
+    font-stretch: 88%;
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* A run of balusters under a top rail, drawn in the text colour. */
+  .baluster-rail {
+    border-top: 5px solid currentColor;
+    background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 18px);
+  }
+}
+
 @layer utilities {
   .animate-fade-in {
     animation: fadeIn 0.8s ease-out;

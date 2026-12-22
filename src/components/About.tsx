@@ -1,67 +1,45 @@
-import { CheckCircle } from "lucide-react";
 import { imageUrl, siteImages } from "@/content/siteImages";
 
-// The three pictures beside the text, in page order, from the site manifest
-// (changed from /admin → Projects → Page pictures).
-const aboutImages = siteImages.about;
+// The three pictures come from the site manifest (changed from /admin → Projects → Page pictures).
+const [main, ...small] = siteImages.about;
 
-const About = () => {
-  const features = [
-    "Over 15 years of industry experience",
-    "Family owned and operated",
-    "Premium quality materials",
-    "Expert installation team",
-    "10 year warranty on materials",
-    "5 year warranty on workmanship",
-  ];
-
-  return (
-    <section id="about" className="py-16 sm:py-24 bg-secondary">
-      <div className="container mx-auto px-4 sm:px-6">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-start">
-          {/* Text Content */}
-          <div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4 sm:mb-6 uppercase">
-              About Balustrading Concepts NZ
-            </h2>
-            <p className="text-base sm:text-lg text-muted-foreground mb-4 sm:mb-6 leading-relaxed">
-              At Balustrading Concepts NZ, we specialise in the design, manufacture, and installation of premium glass and aluminium balustrades, fencing, and gates throughout Auckland.
-            </p>
-            <p className="text-base sm:text-lg text-muted-foreground mb-4 sm:mb-6 leading-relaxed">
-              With over a decade of experience, our expert team has worked with hundreds of residential and commercial clients, delivering solutions that combine style, strength, and safety. Whether you need a modern glass balustrade for your balcony, a custom pedestrian gate, or a compliant pool fence, we provide tailored products that suit your exact needs and meet all NZ building standards.
-            </p>
-            <p className="text-base sm:text-lg text-muted-foreground mb-6 sm:mb-8 leading-relaxed">
-              Our commitment to quality craftsmanship, innovative design, and reliable installation has made us one of Auckland's most trusted balustrading companies. Every project – from a private home to a large commercial development – is handled with precision and care, ensuring a result that looks exceptional and lasts for years to come.
-            </p>
-            
-            {/* Features List */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              {features.map((feature, index) => (
-                <div key={index} className="flex items-center gap-2 sm:gap-3">
-                  <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-primary flex-shrink-0" />
-                  <span className="text-sm sm:text-base text-foreground font-medium">{feature}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Images */}
-          <div className="grid grid-cols-1 gap-4">
-            {aboutImages.map((image) => (
-              <img
-                key={image.src}
-                src={imageUrl(image)}
-                alt={image.alt}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-[280px] object-cover shadow-lg rounded-lg"
-              />
-            ))}
-          </div>
+const About = () => (
+  <section id="about" className="bg-footer-bg text-white scroll-mt-24">
+    <div className="grid lg:grid-cols-2">
+      <img
+        src={imageUrl(main)}
+        alt={main.alt}
+        loading="lazy"
+        decoding="async"
+        className="w-full h-72 sm:h-96 lg:h-full lg:max-h-[760px] object-cover"
+      />
+      <div className="px-4 sm:px-6 lg:px-16 py-12 lg:py-20">
+        <h2 className="home-heading">A family business on Rosebank Road</h2>
+        <div className="mt-6 max-w-xl space-y-4 text-base sm:text-lg leading-relaxed text-white/85">
+          <p>
+            Balustrading Concepts NZ designs, makes and installs glass and aluminium balustrades, fencing and gates
+            throughout Auckland.
+          </p>
+          <p>
+            We have worked with hundreds of residential and commercial clients, from a single balcony to large
+            developments. Every job is made to suit the site and to meet NZ building standards.
+          </p>
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 max-w-xl">
+          {small.map((image) => (
+            <img
+              key={image.src}
+              src={imageUrl(image)}
+              alt={image.alt}
+              loading="lazy"
+              decoding="async"
+              className="w-full aspect-[4/3] object-cover"
+            />
+          ))}
         </div>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default About;
