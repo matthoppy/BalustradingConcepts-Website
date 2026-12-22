@@ -626,7 +626,7 @@ const HandrailDesigner = () => {
                   ["level", "Level ends top and bottom"],
                 ]}
               />
-              {!vre && <p className="hint">Each bend in the tube costs extra.</p>}
+              {!vre && <p className="hint">Each bend in the tube costs extra. The more bends in an order, the less each one costs.</p>}
             </>
           ) : (
             <div className="fields two">

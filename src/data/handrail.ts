@@ -69,8 +69,6 @@ export const DEFAULT_DESIGN: HandrailDesign = {
 export const PRICE = {
   /** Per metre: stainless satin, or aluminium powder coated. */
   tube: { "38": 45, "44": 29, "51": 58 } as Record<Tube, number>,
-  /** Each bend in a tube. */
-  tubeBend: 65,
   /** Per metre. */
   lrr: 36,
   vre: 68,
@@ -79,6 +77,7 @@ export const PRICE = {
   bracketVre: 56,
   endRound: 14,
   endVre: 9,
+  /** Unex stock bend for the 44.5 mm rail on posts, each. */
   bend: 91,
   wallRound: 56,
   wallVre: 12,
@@ -90,6 +89,32 @@ export const PRICE = {
   installPerHour: 85,
   gst: 0.15,
 };
+
+/**
+ * What Tube Bending Ltd charge us for each bend, excl. GST, by the number of bends in the job.
+ * From their rate sheet for Balustrading Concepts: 44.5 mm aluminium tube that we supply,
+ * 80 mm centre-line radius, "normal handrail bending". Dated 1 Aug 2025 and valid to 31 Jul 2026,
+ * so ask them for the current sheet. Stainless tube has no rate yet and uses the same table.
+ */
+export const BEND_RATES: [fromBends: number, costEach: number][] = [
+  [1, 150], [2, 95], [3, 75], [4, 64.5], [5, 58.5], [6, 54], [7, 50.5], [8, 47.25], [9, 45],
+  [10, 43.25], [11, 41.75], [12, 40.25], [13, 39.25], [14, 38.5], [15, 37.75], [16, 37.25],
+  [17, 36.75], [18, 36.25], [19, 35.75], [20, 35], [21, 34.75], [22, 34.5], [23, 34],
+  [24, 33.75], [25, 33.5], [30, 32.25], [50, 30],
+];
+/** Our markup on the bender's price. An example, like the other sell prices, until Matt sets it. */
+export const BEND_MARKUP = 1.6;
+
+/** Cost of each bend when a job has this many bends. */
+export function bendCostEach(bends: number): number {
+  let each = 0;
+  for (const [from, cost] of BEND_RATES) if (bends >= from) each = cost;
+  return each;
+}
+/** Sell price of each bend in a tube, to the dollar. */
+export function bendSellEach(bends: number): number {
+  return Math.round(bendCostEach(bends) * BEND_MARKUP);
+}
 
 /** False while most prices are still examples: the page then says so beside the price. */
 export const PRICES_CONFIRMED = false;
@@ -278,8 +303,12 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
     add(count("wall"), "Wall plate", PRICE.wallVre);
   } else {
     add(count("cap") + count("return"), "End cap", PRICE.endRound);
-    add(g.ext ? 2 : 0, "Bend in the rail for a level end", PRICE.tubeBend);
-    add(count("return"), "90° return bend", PRICE.bend);
+    // Our own tube goes to the bender, who charges less per bend the more there are in the job.
+    // The Unex rail on posts takes Unex stock bends instead.
+    const levelBends = g.ext ? 2 : 0;
+    const bendEach = d.type === "wall" ? bendSellEach(levelBends + count("return")) : PRICE.bend;
+    add(levelBends, "Bend in the rail for a level end", bendEach);
+    add(count("return"), "90° return bend", bendEach);
     add(count("wall"), "Wall connector", PRICE.wallRound);
     add(pieces - 1, "Rail joiner", PRICE.joiner);
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DESIGN, PRICE, RULES, designFields, geometry, normalise, postCut, postPositions, quote, type HandrailDesign } from "./handrail";
+import { BEND_MARKUP, DEFAULT_DESIGN, PRICE, RULES, bendCostEach, bendSellEach, designFields, geometry, normalise, postCut, postPositions, quote, type HandrailDesign } from "./handrail";
 
 const design = (over: Partial<HandrailDesign> = {}): HandrailDesign => normalise({ ...DEFAULT_DESIGN, ...over });
 const line = (d: HandrailDesign, name: RegExp) => quote(d, geometry(d)).lines.find((l) => name.test(l.name));
@@ -93,6 +93,22 @@ describe("handrail price", () => {
     expect(line(design({ shape: "level" }), /Bend in the rail/)?.qty).toBe(2);
     expect(line(design({ start: "return" }), /return bend/)?.qty).toBe(1);
     expect(line(design({ type: "wallvre", shape: "level" }), /Bend in the rail/)).toBeUndefined();
+  });
+
+  it("prices bends in our tube from the bender's rate sheet, cheaper each as the job has more", () => {
+    expect([1, 2, 4, 25, 27, 30, 60].map(bendCostEach)).toEqual([150, 95, 64.5, 33.5, 33.5, 32.25, 30]);
+    expect(bendSellEach(2)).toBe(Math.round(95 * BEND_MARKUP));
+    expect(line(design({ shape: "level" }), /Bend in the rail/)?.amount).toBe(2 * bendSellEach(2));
+    expect(line(design({ start: "return" }), /return bend/)?.amount).toBe(bendSellEach(1));
+    const both = design({ shape: "level", start: "return", end: "return" });
+    expect(line(both, /Bend in the rail/)?.amount).toBe(2 * bendSellEach(4));
+    expect(line(both, /return bend/)?.amount).toBe(2 * bendSellEach(4));
+  });
+
+  it("uses Unex stock bends for the round rail on posts", () => {
+    const d = design({ type: "round", shape: "level", start: "return" });
+    expect(line(d, /Bend in the rail/)?.amount).toBe(2 * PRICE.bend);
+    expect(line(d, /return bend/)?.amount).toBe(PRICE.bend);
   });
 
   it("prices posts, baseplates and post tops for a round rail on posts", () => {
