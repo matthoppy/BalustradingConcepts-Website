@@ -54,6 +54,41 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Map: embedded via simple `https://www.google.com/maps?q=...&output=embed` iframe (no API key needed). Hidden on mobile (`hidden md:block`).
 - Hours: Mon–Fri 7:00 AM – 2:30 PM, Weekends Closed.
 
+## Working with Matt
+Matt writes short messages from his phone, often one-handed on site. Filling in the brief is your job, not his.
+
+- **Start:** before real work, post three lines and carry on without waiting: what you are making, what it will be judged on, how you will check it. Skip this for a quick question or a small edit.
+- **Look first:** check project memory, project files, the Portal and email for the job, drawing or photo before asking. If one picture or size is still missing and guessing it would waste the work, ask once, three things at most, and say exactly what to photograph.
+- **Short messages in a row are one brief.** Apply them together. Before showing the next version, check it against every correction so far, not only the last one.
+- **Two corrections on the same part means you have misread how it works.** Stop patching. Show one labelled picture of how you think it goes together, list every assumption you are still making, and ask him to mark what is wrong.
+- **"Make it better" or "more detail":** look at the thing full size, name three to five specific faults, fix those, and say what you changed. Don't ask him what "better" means.
+- **Marked-up picture or "just change X":** change only that. Keep the old version beside the new one.
+- **Asked for one thing, noticed another:** do what was asked and list the other thing in one line at the end.
+
+## Fresh eyes before Matt sees it
+For anything people will look at or build from (page, drawing, render, print sheet, customer document, post, T-shirt), use a fresh subagent. This rule is the permission to use one.
+
+1. Render the real thing: phone width and desktop for a page, the actual printed pages for a sheet, full size for a drawing.
+2. Give the subagent only the pictures, Matt's own words and the reference photo. Don't tell it what you think of the work. Ask: "Review this like a picky expert who has to sign it off. List the faults that matter, worst first, and where each one is."
+3. Fix the real faults, render again, and send it round once more with the first faults and the full list of Matt's corrections. Two rounds at most. If a size is still in doubt, mark it HOLD, DON'T CUT.
+4. Tell Matt in one line what is still weak or could not be checked.
+
+Skip this for wording, links, one photo or colour swap, a small layout fix, a rough picture to check you have understood, and numbers at the saw. Look once yourself instead. Always do it for a new page, drawing or design, and for any change to a sheet the workshop cuts from.
+
+## How much to test
+CI runs typecheck, lint, tests and the build on every PR, so don't run them all locally first for a small edit.
+
+| Change | Check |
+| --- | --- |
+| Wording or link, about the same length | Read the diff and search for tests that use the old wording, then push. No browser. CI does the rest. |
+| Photo, colour, longer text | Look at the changed page once at 390 px and once on desktop, then push. Run `npx vite --host 127.0.0.1` (the default host fails in the cloud container) and close the holiday popup first. |
+| Component, layout, form | `npx vitest run <test file>` for what you changed, once. `npm run check` once at the end. |
+| `functions/`, contact form, admin sign-in, D1 schema, a bug that is hard to reproduce | Check as much as it needs. |
+
+- Don't re-run passing tests, benchmark, or compare old and new unless Matt asks.
+- Group small edits that arrive together into one PR, so there is one approval and one deploy.
+- After a merge, check the live page once. Don't sit in a sleep loop.
+
 ## Commands
 ```
 npm install
