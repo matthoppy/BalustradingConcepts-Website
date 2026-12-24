@@ -41,9 +41,13 @@
   --tape: #b2562a;
   --on-tape: var(--white);
 }
-/* A white pointer on a dark tape needs an edge, or it looks like a gap. */
+/* A white pointer on a dark tape looks like a gap, so it stays ink with a white edge. */
 :is([data-colour="green"], [data-colour="blue"]) .tape-window i {
-  box-shadow: 0 0 0 1.5px var(--ink);
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--white);
+}
+:is([data-colour="green"], [data-colour="blue"]) .tape-window i::after {
+  border-bottom-color: var(--ink);
 }
 :is([data-colour="green"], [data-colour="blue"]) .on-tape img[src$="-ink.svg"] {
   filter: brightness(0) invert(1);
