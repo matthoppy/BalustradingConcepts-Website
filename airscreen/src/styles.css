@@ -712,7 +712,8 @@ textarea {
   display: none;
 }
 .tape-number input::placeholder {
-  color: var(--line-strong);
+  color: #74807d;
+  opacity: 1;
 }
 .tape-row {
   display: flex;
@@ -764,7 +765,6 @@ textarea {
   background: linear-gradient(#ffd04d, var(--tape) 30%, var(--tape-dark));
   scrollbar-width: none;
   cursor: grab;
-  touch-action: pan-x;
   overscroll-behavior-x: contain;
 }
 .tape-blade:active {
