@@ -19,7 +19,7 @@ Vite, React and plain CSS (`src/styles.css`). Every page is written out as finis
 - `src/lib/fit.ts` picks the smallest standard cover whose largest heat pump still fits, or gives a guide size for one made to measure. People measure depth from the wall to the front of the unit; the cover itself stands `OFF_WALL` (100 mm) off the wall, so that much is taken off before comparing.
 - `src/data/models.ts` holds outdoor unit sizes read from the makers' NZ documents. Add a unit only from a maker's document. `INSTALLED_ROOM` in `fit.ts` is what we add for pipes, the gap behind and feet.
 - `functions/api/read-label.ts` reads the model number off a photo with Workers AI. If it can't, the visitor carries on and the office reads the photo.
-- `src/data/covers.ts` repeats the sizes and colours from the main site; `src/test/covers.test.ts` fails if they drift apart.
+- `src/data/covers.ts` holds the sizes: Regular (1100 × 500) or Wide (1240 × 570), then the height, always a whole number of louvres. balustrading.co.nz still lists the older six until Matt changes it over; the colours must match and `src/test/covers.test.ts` checks them.
 
 ## Hosting
 

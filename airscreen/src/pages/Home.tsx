@@ -64,7 +64,7 @@ export function Home() {
 
       <section className="section" id="sizes">
         <div className="wrap">
-          <h2>Six standard sizes</h2>
+          <h2>Five standard sizes</h2>
           <SizeLineup />
         </div>
       </section>

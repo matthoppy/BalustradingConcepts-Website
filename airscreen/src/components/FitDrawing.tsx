@@ -1,4 +1,4 @@
-import type { DesignName, Dims } from "../data/covers";
+import { LOUVRE_PITCH, ROOM, type DesignName, type Dims } from "../data/covers";
 import { OFF_WALL, type Axis } from "../lib/fit";
 
 interface Props {
@@ -60,31 +60,33 @@ export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = 
   // The unit itself, then the valves and pipes on its right-hand end.
   const body = w - 70;
   const back = Math.max(20, d - Math.min(300, d * 0.78));
-  const c = cover ?? { w: w + 125, d: d - OFF_WALL + 90, h: h + 25 };
+  const c = cover ?? { w: w + ROOM.w, d: d - OFF_WALL + ROOM.d, h: h + ROOM.h };
   const face = OFF_WALL + c.d;
-  const side = (c.w - w) / 2;
+  // 100 mm of air and the post on the open side; what is left goes past the pipes.
+  const left = Math.min(140, c.w - w - 40);
+  const right = c.w - left;
 
   // Room for the usual sizes; only grows for something bigger, so the picture stays put while a tape moves.
-  const W = Math.max(1130, c.w);
-  const D = Math.max(600, face);
-  const H = Math.max(980, c.h);
-  const x0 = (w - W) / 2;
-  const x1 = (w + W) / 2;
-  const left = AX * x0 + BX * (D + 190) - 330;
-  const right = AX * (x1 + 400);
+  const W = Math.max(1240, c.w);
+  const D = Math.max(670, face);
+  const H = Math.max(1051, c.h);
+  const x0 = Math.min((w - W) / 2, -left);
+  const x1 = Math.max((w + W) / 2, right);
+  const viewLeft = AX * x0 + BX * (D + 190) - 330;
+  const viewRight = AX * (x1 + 400);
   const top = AY * x0 - (H + 130);
   const bottom = AY * x1 + BY * (D + 250) + 70;
 
   const valve = back + (d - back) * 0.45;
   const fan = Math.min(body * 0.38, (h - 60) * 0.42);
-  const bladeCount = Math.max(5, Math.round((c.h - 60) / 88));
+  const bladeCount = Math.max(5, Math.round((c.h - 60) / LOUVRE_PITCH));
   const slatCount = Math.max(8, Math.round((c.w - 104) / 83));
 
   const describe = `Heat pump ${w} mm side to side, ${d} mm from the wall to its front, ${h} mm high${cover ? `, inside a cover ${c.w} by ${c.d} by ${c.h} mm that stands ${OFF_WALL} mm off the wall` : ""}`;
 
   return (
-    <svg className="fit-drawing" viewBox={`${left} ${top} ${right - left} ${bottom - top}`} role="img" aria-label={describe}>
-      <rect x={left} y={top} width={right - left} height={bottom - top} fill="var(--ground)" />
+    <svg className="fit-drawing" viewBox={`${viewLeft} ${top} ${viewRight - viewLeft} ${bottom - top}`} role="img" aria-label={describe}>
+      <rect x={viewLeft} y={top} width={viewRight - viewLeft} height={bottom - top} fill="var(--ground)" />
       <polygon points={poly([-1400, 0, 0], [2400, 0, 0], [2400, 0, 2600], [-1400, 0, 2600])} fill="var(--wall)" />
       <g transform={alongWall(0)} stroke="var(--line)" strokeWidth={5}>
         {Array.from({ length: 12 }, (_, i) => (
@@ -120,24 +122,24 @@ export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = 
       {/* The cover around it */}
       {cover && (
         <g className="fit-cover" stroke="var(--ink)" strokeLinejoin="round">
-          <g transform={`${end(w + side)} translate(${OFF_WALL} 0)`} strokeWidth={9}>
+          <g transform={`${end(right)} translate(${OFF_WALL} 0)`} strokeWidth={9}>
             <rect x={0} y={0} width={c.d} height={c.h} fill="var(--ink)" fillOpacity={0.12} />
             {design === "Louvre"
               ? Array.from({ length: bladeCount }, (_, i) => <path key={i} d={`M42 ${c.h - 60 - i * ((c.h - 90) / bladeCount)}H${c.d - 42}`} strokeWidth={14} opacity={0.6} />)
               : Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${42 + ((c.d - 84) / 6) * (i + 1)} 40V${c.h - 40}`} strokeWidth={14} opacity={0.6} />)}
             <path d={`M42 0V${c.h}M${c.d - 42} 0V${c.h}`} strokeWidth={6} />
           </g>
-          <polygon points={poly([-side, OFF_WALL, c.h], [w + side, OFF_WALL, c.h], [w + side, face, c.h], [-side, face, c.h])} fill="var(--ink)" fillOpacity={0.16} strokeWidth={9} />
+          <polygon points={poly([-left, OFF_WALL, c.h], [right, OFF_WALL, c.h], [right, face, c.h], [-left, face, c.h])} fill="var(--ink)" fillOpacity={0.16} strokeWidth={9} />
           <g transform={alongWall(face)} strokeWidth={9}>
-            <rect x={-side} y={0} width={c.w} height={c.h} fill="var(--ink)" fillOpacity={0.06} />
+            <rect x={-left} y={0} width={c.w} height={c.h} fill="var(--ink)" fillOpacity={0.06} />
             {design === "Louvre"
               ? Array.from({ length: bladeCount }, (_, i) => (
-                  <path key={i} d={`M${-side + 48} ${c.h - 60 - i * ((c.h - 90) / bladeCount)}H${w + side - 48}`} strokeWidth={14} opacity={0.6} />
+                  <path key={i} d={`M${-left + 48} ${c.h - 60 - i * ((c.h - 90) / bladeCount)}H${right - 48}`} strokeWidth={14} opacity={0.6} />
                 ))
               : Array.from({ length: slatCount }, (_, i) => (
-                  <path key={i} d={`M${-side + 52 + ((c.w - 104) / slatCount) * (i + 0.5)} 60V${c.h - 30}`} strokeWidth={14} opacity={0.6} />
+                  <path key={i} d={`M${-left + 52 + ((c.w - 104) / slatCount) * (i + 0.5)} 60V${c.h - 30}`} strokeWidth={14} opacity={0.6} />
                 ))}
-            <path d={`M${-side + 48} 0V${c.h}M${w + side - 48} 0V${c.h}`} strokeWidth={6} />
+            <path d={`M${-left + 48} 0V${c.h}M${right - 48} 0V${c.h}`} strokeWidth={6} />
           </g>
         </g>
       )}

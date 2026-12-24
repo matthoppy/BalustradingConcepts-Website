@@ -29,7 +29,7 @@ export function coverText(selection: Selection, withCode = false): string {
   const fit = fitCover(selection.unit);
   if (fit.kind === "custom") return `Made to measure, about ${dimsText(fit.cover)}`;
   const code = !withCode || selection.design === "Not sure" ? "" : ` (${sizeCode(fit.size, selection.design)})`;
-  return `${fit.size.name}${code}, ${dimsText(fit.cover)}`;
+  return `${fit.size.name}${code}, ${dimsText(fit.cover)}${fit.size.toOrder ? ", made to order" : ""}`;
 }
 
 /** The enquiry in the shape the office dashboard already understands (kind "heatpump"). */

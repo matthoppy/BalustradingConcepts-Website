@@ -1,5 +1,5 @@
-// The cover range. Sizes are the ones published on balustrading.co.nz; a test
-// (src/test/covers.test.ts) fails if the two sites ever disagree.
+// The cover range. balustrading.co.nz still lists the six older sizes; when it
+// changes over, src/test/covers.test.ts goes back to comparing the two lists.
 
 export type DesignName = "Louvre" | "Slat";
 
@@ -14,22 +14,43 @@ export interface Dims {
 
 export interface CoverSize {
   name: string;
+  footprint: Footprint;
+  /** Taller than we keep as standard: the same cover, made when it's ordered. */
+  toOrder: boolean;
   /** Outside of the cover. */
   cover: Dims;
   /** The largest heat pump it goes over, pipes and feet included. Depth is the unit's own, back to front. */
   max: Dims;
 }
 
+/** Outside width and depth of the two covers every size is built on. */
+export const FOOTPRINTS = { Regular: { w: 1100, d: 500 }, Wide: { w: 1240, d: 570 } } as const;
+export type Footprint = keyof typeof FOOTPRINTS;
+
+/** What a cover needs beyond the unit and its pipes: 100 mm of air on the open side, at the front and over the top, plus the frame. */
+export const ROOM: Dims = { w: 180, d: 140, h: 100 };
+
+/** Louvres sit at 88 mm centres, so every height is a whole number of louvres away from the 875. */
+export const LOUVRE_PITCH = 88;
+export const louvres = (height: number) => 9 + (height - 875) / LOUVRE_PITCH;
+
+const size = (footprint: Footprint, h: number, toOrder = false): CoverSize => {
+  const cover = { ...FOOTPRINTS[footprint], h };
+  return { name: `${footprint} ${h}`, footprint, toOrder, cover, max: { w: cover.w - ROOM.w, d: cover.d - ROOM.d, h: h - ROOM.h } };
+};
+
+/** Smallest first. The name is the footprint, then the height. */
 export const sizes: CoverSize[] = [
-  { name: "Small", cover: { w: 1025, d: 425, h: 725 }, max: { w: 900, d: 335, h: 700 } },
-  { name: "Small Plus", cover: { w: 1025, d: 425, h: 875 }, max: { w: 900, d: 335, h: 850 } },
-  { name: "Medium", cover: { w: 1100, d: 500, h: 875 }, max: { w: 975, d: 410, h: 850 } },
-  { name: "Medium Plus", cover: { w: 1100, d: 500, h: 1025 }, max: { w: 975, d: 410, h: 1000 } },
-  { name: "Medium Extra", cover: { w: 1100, d: 500, h: 1175 }, max: { w: 975, d: 410, h: 1150 } },
-  { name: "Large", cover: { w: 1175, d: 500, h: 1475 }, max: { w: 1050, d: 410, h: 1450 } },
+  size("Regular", 787),
+  size("Regular", 875),
+  size("Regular", 1051),
+  size("Wide", 875),
+  size("Wide", 1051),
+  size("Wide", 1227, true),
+  size("Wide", 1491, true),
 ];
 
-export const sizeCode = (size: CoverSize, design: DesignName) => `HP${size.cover.w}-${size.cover.h}${design[0]}`;
+export const sizeCode = ({ cover }: CoverSize, design: DesignName) => `HP${cover.w}-${cover.h}${design[0]}`;
 
 export interface Colour {
   name: string;

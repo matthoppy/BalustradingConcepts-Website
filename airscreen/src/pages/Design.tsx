@@ -1,9 +1,8 @@
 import { ColourPicker } from "../components/ColourPicker";
 import { Mark } from "../components/Logo";
 import { srcSet } from "../components/Picture";
-import { MEASURED_IN_PLACE } from "../components/SizeLineup";
-import { maxInPlace } from "../lib/fit";
-import { sizes, type DesignName } from "../data/covers";
+import { MEASURED_IN_PLACE, SizeTable } from "../components/SizeLineup";
+import type { DesignName } from "../data/covers";
 import { Built, Enquire } from "./Home";
 
 const copy = {
@@ -98,28 +97,7 @@ export function Design({ name }: { name: DesignName }) {
             </p>
           </div>
           <div className="table-scroll">
-            <table className="sizes">
-              <thead>
-                <tr>
-                  <th scope="col">Size</th>
-                  <th scope="col">Fits, measured in place, up to</th>
-                  <th scope="col">Cover, outside</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sizes.map((s) => (
-                  <tr key={s.name}>
-                    <th scope="row">{s.name}</th>
-                    <td>
-                      {s.max.w} × {maxInPlace(s).d} × {s.max.h}
-                    </td>
-                    <td>
-                      {s.cover.w} × {s.cover.d} × {s.cover.h}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <SizeTable />
             <p>
               {c.other.text} <a href={c.other.href}>AirScreen {c.other.label}</a>.
             </p>

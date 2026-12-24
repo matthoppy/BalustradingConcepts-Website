@@ -10,37 +10,36 @@ const name = (w: number, d: number, h: number) => {
 
 describe("fitCover", () => {
   it("takes a unit exactly as big as a size allows, and moves up at 1 mm more", () => {
-    expect(name(900, 435, 700)).toBe("Small");
-    expect(name(900, 435, 701)).toBe("Small Plus");
-    expect(name(901, 435, 700)).toBe("Medium");
-    expect(name(900, 436, 700)).toBe("Medium");
-    expect(name(975, 510, 851)).toBe("Medium Plus");
-    expect(name(975, 510, 1001)).toBe("Medium Extra");
-    expect(name(976, 510, 700)).toBe("Large");
-    expect(name(1050, 510, 1450)).toBe("Large");
+    expect(name(920, 460, 687)).toBe("Regular 787");
+    expect(name(920, 460, 688)).toBe("Regular 875");
+    expect(name(920, 460, 776)).toBe("Regular 1051");
+    expect(name(921, 460, 687)).toBe("Wide 875");
+    expect(name(920, 461, 687)).toBe("Wide 875");
+    expect(name(1060, 530, 776)).toBe("Wide 1051");
+    expect(name(1060, 530, 952)).toBe("Wide 1227");
+    expect(name(1060, 530, 1391)).toBe("Wide 1491");
   });
 
-  it("goes to made to measure past the biggest, never smaller than the unit", () => {
-    expect(name(910, 530, 940)).toEqual({ w: 1035, d: 520, h: 965 });
-    expect(fitCover({ w: 1051, d: 511, h: 1451 })).toMatchObject({ kind: "custom", over: ["w", "d", "h"] });
-    expect(fitCover({ w: 600, d: 511, h: 600 })).toMatchObject({ over: ["d"] });
+  it("goes to made to measure past the biggest, on a whole number of louvres", () => {
+    expect(name(1100, 460, 700)).toEqual({ w: 1280, d: 500, h: 875 });
+    expect(fitCover({ w: 1061, d: 531, h: 1392 })).toMatchObject({ kind: "custom", over: ["w", "d", "h"], cover: { h: 1579 } });
+    expect(fitCover({ w: 600, d: 531, h: 600 })).toMatchObject({ over: ["d"] });
   });
 
-  it("never offers a standard cover smaller than the unit it goes over", () => {
-    for (const s of sizes) {
-      expect(s.cover.w).toBeGreaterThan(s.max.w);
-      expect(s.cover.d).toBeGreaterThan(s.max.d);
-      expect(s.cover.h).toBeGreaterThan(s.max.h);
-    }
-  });
-
-  it("gives every listed heat pump a cover with room on every side", () => {
+  it("gives every listed heat pump one of our sizes, with the room it needs", () => {
+    const count: Record<string, number> = {};
     for (const m of models) {
       const unit = asInstalled(m.body);
-      const { cover } = fitCover(unit);
-      expect(cover.w, m.codes[0]).toBeGreaterThan(unit.w);
-      expect(OFF_WALL + cover.d, m.codes[0]).toBeGreaterThan(unit.d);
-      expect(cover.h, m.codes[0]).toBeGreaterThan(unit.h);
+      const fit = fitCover(unit);
+      if (fit.kind !== "standard") throw new Error(`${m.codes[0]} has no size`);
+      count[fit.size.name] = (count[fit.size.name] ?? 0) + m.codes.length;
+      // Air on the open side and in front, less the 40 mm frame; blocks and air over the top.
+      expect(fit.cover.w - 80 - 70 - m.body.w, m.codes[0]).toBeGreaterThanOrEqual(100);
+      expect(fit.cover.d - 40 - m.body.d, m.codes[0]).toBeGreaterThanOrEqual(100);
+      expect(fit.cover.h - 60 - m.body.h, m.codes[0]).toBeGreaterThanOrEqual(100);
+      expect(OFF_WALL + fit.cover.d, m.codes[0]).toBeGreaterThan(unit.d);
     }
+    // The counts on the sizes sheet.
+    expect(sizes.map((s) => count[s.name])).toEqual([62, 10, 10, 27, 6, 3, 1]);
   });
 });

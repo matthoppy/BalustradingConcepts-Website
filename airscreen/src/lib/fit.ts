@@ -1,4 +1,4 @@
-import { sizes, type CoverSize, type Dims } from "../data/covers";
+import { LOUVRE_PITCH, ROOM, sizes, type CoverSize, type Dims } from "../data/covers";
 
 export type Axis = keyof Dims;
 
@@ -6,9 +6,6 @@ export type Fit =
   | { kind: "standard"; size: CoverSize; cover: Dims }
   /** Bigger than every standard size. `over` says which way. */
   | { kind: "custom"; cover: Dims; over: Axis[] };
-
-/** Room a made-to-measure cover adds around the unit, the same as the standard sizes have. */
-const CUSTOM_ROOM: Dims = { w: 125, d: 90, h: 25 };
 
 /**
  * How far the back of a cover stands off the wall, level with the back of most units.
@@ -27,6 +24,7 @@ const biggest: Dims = {
 };
 
 const upTo5 = (mm: number) => Math.ceil(mm / 5) * 5;
+const upToLouvre = (mm: number) => 875 + Math.ceil((mm - 875) / LOUVRE_PITCH) * LOUVRE_PITCH;
 
 /** The smallest standard cover that goes over the unit (depth from the wall), or a guide size for one made to measure. */
 export function fitCover(unit: Dims): Fit {
@@ -37,9 +35,9 @@ export function fitCover(unit: Dims): Fit {
     kind: "custom",
     over,
     cover: {
-      w: upTo5(unit.w + CUSTOM_ROOM.w),
-      d: upTo5(unit.d - OFF_WALL + CUSTOM_ROOM.d),
-      h: upTo5(unit.h + CUSTOM_ROOM.h),
+      w: upTo5(unit.w + ROOM.w),
+      d: upTo5(unit.d - OFF_WALL + ROOM.d),
+      h: upToLouvre(unit.h + ROOM.h),
     },
   };
 }

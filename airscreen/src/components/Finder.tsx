@@ -168,7 +168,8 @@ function Answer({ unit, onMeasure }: { unit: Dims; onMeasure: () => void }) {
       <p>
         {fit.kind === "custom" && `Yours is ${over.length ? over.join(" and ") : "bigger"} than our standard sizes go, so we'd make one to fit. `}
         {looked && `Worked out from the maker's size for ${model}, with room for pipes and feet. `}
-        {fit.kind === "standard" && spare > 150 && `It would stand ${spare} mm taller than your unit; ask us about a lower one made to measure. `}
+        {fit.kind === "standard" && fit.size.toOrder && `It's the same ${fit.size.footprint} cover made taller, to order. `}
+        {fit.kind === "standard" && spare > 250 && `It would stand ${spare} mm taller than your unit; ask us about a lower one made to measure. `}
         The cover stands about {OFF_WALL} mm off the wall. We confirm every size with you before we make it.
       </p>
       {looked && method !== "tape" && (
