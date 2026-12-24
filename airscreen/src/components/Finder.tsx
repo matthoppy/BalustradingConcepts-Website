@@ -372,7 +372,7 @@ function LabelPicture() {
       <path d="M132 118 146 112V130L132 136Z" fill="#8b9491" />
       <path d="M150 124c14 6 20 14 22 30M144 128c12 6 18 14 20 28" fill="none" stroke="#5f6866" strokeWidth="4" />
       <path d="M131 62 167 48V86L131 101Z" fill="var(--tape)" stroke="var(--ink)" strokeWidth="2.5" />
-      <path d="M137 69 161 60M137 78 161 69M137 87 152 81" stroke="var(--ink)" strokeWidth="2.5" />
+      <path d="M137 69 161 60M137 78 161 69M137 87 152 81" stroke="var(--on-tape)" strokeWidth="2.5" />
     </svg>
   );
 }

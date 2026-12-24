@@ -33,9 +33,9 @@ function Blade({ length, wide, vertical }: { length: number; wide: number; verti
       {ticks.map((t) => {
         const long = t % 100 === 0 ? 0.55 : 0.3;
         return vertical ? (
-          <path key={t} d={`M0 ${t}h${wide * long}`} stroke="var(--ink)" strokeWidth={5} />
+          <path key={t} d={`M0 ${t}h${wide * long}`} stroke="var(--on-tape)" strokeWidth={5} />
         ) : (
-          <path key={t} d={`M${t} 0v${wide * long}`} stroke="var(--ink)" strokeWidth={5} />
+          <path key={t} d={`M${t} 0v${wide * long}`} stroke="var(--on-tape)" strokeWidth={5} />
         );
       })}
     </>

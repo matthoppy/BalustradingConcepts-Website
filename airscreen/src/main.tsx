@@ -1,8 +1,11 @@
 import "@fontsource-variable/archivo/wdth.css";
 import { hydrateRoot, createRoot } from "react-dom/client";
 import { App } from "./App";
+import { applyColourTrial } from "./lib/colourTrial";
 import { routes } from "./routes";
 import "./styles.css";
+
+applyColourTrial();
 
 const root = document.getElementById("root")!;
 const path = window.location.pathname.replace(/\/$/, "").replace(/\.html$/, "") || "/";
