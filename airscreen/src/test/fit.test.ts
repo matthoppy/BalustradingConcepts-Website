@@ -10,14 +10,14 @@ const name = (w: number, d: number, h: number) => {
 
 describe("fitCover", () => {
   it("takes a unit exactly as big as a size allows, and moves up at 1 mm more", () => {
-    expect(name(920, 460, 687)).toBe("Regular 787");
-    expect(name(920, 460, 688)).toBe("Regular 875");
-    expect(name(920, 460, 776)).toBe("Regular 1051");
-    expect(name(921, 460, 687)).toBe("Wide 875");
-    expect(name(920, 461, 687)).toBe("Wide 875");
-    expect(name(1060, 530, 776)).toBe("Wide 1051");
-    expect(name(1060, 530, 952)).toBe("Wide 1227");
-    expect(name(1060, 530, 1391)).toBe("Wide 1491");
+    expect(name(920, 460, 687)).toBe("S");
+    expect(name(920, 460, 688)).toBe("M");
+    expect(name(920, 460, 776)).toBe("L");
+    expect(name(921, 460, 687)).toBe("M Wide");
+    expect(name(920, 461, 687)).toBe("M Wide");
+    expect(name(1060, 530, 776)).toBe("L Wide");
+    expect(name(1060, 530, 952)).toBe("XL Wide");
+    expect(name(1060, 530, 1391)).toBe("XXL Wide");
   });
 
   it("goes to made to measure past the biggest, on a whole number of louvres", () => {

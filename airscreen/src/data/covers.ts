@@ -34,20 +34,20 @@ export const ROOM: Dims = { w: 180, d: 140, h: 100 };
 export const LOUVRE_PITCH = 88;
 export const louvres = (height: number) => 9 + (height - 875) / LOUVRE_PITCH;
 
-const size = (footprint: Footprint, h: number, toOrder = false): CoverSize => {
+const size = (letter: string, footprint: Footprint, h: number, toOrder = false): CoverSize => {
   const cover = { ...FOOTPRINTS[footprint], h };
-  return { name: `${footprint} ${h}`, footprint, toOrder, cover, max: { w: cover.w - ROOM.w, d: cover.d - ROOM.d, h: h - ROOM.h } };
+  return { name: footprint === "Wide" ? `${letter} Wide` : letter, footprint, toOrder, cover, max: { w: cover.w - ROOM.w, d: cover.d - ROOM.d, h: h - ROOM.h } };
 };
 
-/** Smallest first. The name is the footprint, then the height. */
+/** Smallest first. The letter is the height; Wide is that height on the wider footprint. Show the width and height with it. */
 export const sizes: CoverSize[] = [
-  size("Regular", 787),
-  size("Regular", 875),
-  size("Regular", 1051),
-  size("Wide", 875),
-  size("Wide", 1051),
-  size("Wide", 1227, true),
-  size("Wide", 1491, true),
+  size("S", "Regular", 787),
+  size("M", "Regular", 875),
+  size("L", "Regular", 1051),
+  size("M", "Wide", 875),
+  size("L", "Wide", 1051),
+  size("XL", "Wide", 1227, true),
+  size("XXL", "Wide", 1491, true),
 ];
 
 export const sizeCode = ({ cover }: CoverSize, design: DesignName) => `HP${cover.w}-${cover.h}${design[0]}`;

@@ -33,8 +33,8 @@ export function SizeTable() {
       <thead>
         <tr>
           <th scope="col">Size</th>
-          <th scope="col">Fits, measured in place, up to</th>
           <th scope="col">Cover, outside</th>
+          <th scope="col">Fits, measured in place, up to</th>
         </tr>
       </thead>
       <tbody>
@@ -45,10 +45,10 @@ export function SizeTable() {
               {s.toOrder && <small> to order</small>}
             </th>
             <td>
-              {s.max.w} × {maxInPlace(s).d} × {s.max.h}
+              {s.cover.w} × {s.cover.d} × {s.cover.h}
             </td>
             <td>
-              {s.cover.w} × {s.cover.d} × {s.cover.h}
+              {s.max.w} × {maxInPlace(s).d} × {s.max.h}
             </td>
           </tr>
         ))}
@@ -61,12 +61,15 @@ export function SizeTable() {
 export function SizeLineup() {
   return (
     <>
-      <p className="lead">Pick Regular or Wide, then the height. A Wide 875 is the wide cover, 875&nbsp;mm high.</p>
+      <p className="lead">
+        The letter is the height, and Wide is the same height on a wider cover. You don't have to work it out: <a href="/fit">the size finder</a> tells you which one is
+        yours.
+      </p>
       <div className="lineups">
         {(Object.keys(FOOTPRINTS) as Footprint[]).map((footprint) => (
           <div key={footprint} className={`lineup lineup-${footprint.toLowerCase()}`}>
             <h3>
-              {footprint} <span>{FOOTPRINTS[footprint].w} mm wide, {FOOTPRINTS[footprint].d} deep</span>
+              {FOOTPRINTS[footprint].w} mm wide <span>and {FOOTPRINTS[footprint].d} deep</span>
             </h3>
             <ul>
               {sizes
@@ -74,7 +77,10 @@ export function SizeLineup() {
                 .map((s) => (
                   <li key={s.name}>
                     <Front {...s} />
-                    <span>{footprint}</span> {s.cover.h}
+                    {s.name}
+                    <small>
+                      {s.cover.w} × {s.cover.h}
+                    </small>
                     {/* Every caption keeps this line, so the covers all stand on the same ground. */}
                     <small>{s.toOrder ? "To order" : "\u00a0"}</small>
                   </li>

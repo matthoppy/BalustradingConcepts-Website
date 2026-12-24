@@ -1032,10 +1032,7 @@ textarea {
   margin-bottom: 8px;
 }
 @media (max-width: 799px) {
-  .lineup li span {
-    display: block;
-  }
-  .lineup-regular small {
+  .lineup-regular small:last-child {
     display: none;
   }
 }
@@ -1085,6 +1082,9 @@ textarea {
   }
   .sizes td {
     white-space: nowrap;
+  }
+  .sizes small {
+    display: block;
   }
 }
 

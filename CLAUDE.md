@@ -34,7 +34,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 
 ## AirScreen site (`airscreen/`)
 - The heat pump cover range's own website and brand, separate from this one: own `package.json`, own Cloudflare Pages project (`airscreen`, root directory `airscreen`). Read `airscreen/README.md` before working on it.
-- Cover colours in `airscreen/src/data/covers.ts` must match `src/data/heatPumpCovers.ts`; a test checks it. Sizes differ for now: AirScreen has the new Regular and Wide sizes, this site still has the older six until Matt says to change it over.
+- Cover colours in `airscreen/src/data/covers.ts` must match `src/data/heatPumpCovers.ts`; a test checks it. Sizes differ for now: AirScreen has the new S, M, L and Wide sizes, this site still has the older six until Matt says to change it over.
 - Its form is a preview (sends nothing) until `VITE_LIVE=1` is set on its Pages project.
 
 ## CAPTCHA — Cloudflare Turnstile (not Google reCAPTCHA)

@@ -11,7 +11,7 @@ describe("buildEnquiry", () => {
     const e = buildEnquiry(picked, contact, 2);
     expect(e).toMatchObject({ kind: "heatpump", source: "airscreen" });
     expect(e.fields).toMatchObject({ style: "Louvre", colour: "Karaka", unitWidth: "870", unitDepth: "385", unitHeight: "775", siteSuburb: "Avondale" });
-    expect(e.fields.knownSize).toBe("Regular 875 (HP1100-875L), 1100 mm wide, 500 deep, 875 high");
+    expect(e.fields.knownSize).toBe("Size M (HP1100-875L), 1100 mm wide, 500 deep, 875 high");
     expect(e.fields.otherNotes).toContain("MUZ-AP50VG");
     expect(e.message).toContain("Side gate is tight");
   });
