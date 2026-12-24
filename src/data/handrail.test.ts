@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEND_MARKUP, DEFAULT_DESIGN, PRICE, RULES, bendCostEach, bendSellEach, designFields, geometry, normalise, postCut, postPositions, quote, type HandrailDesign } from "./handrail";
+import { BEND_MARKUP, DEFAULT_DESIGN, PRICE, RULES, bendCostEach, bendSellEach, checkSize, designFields, geometry, normalise, postCut, postPositions, quote, shownAmounts, sizesNeeded, type HandrailDesign } from "./handrail";
 
 const design = (over: Partial<HandrailDesign> = {}): HandrailDesign => normalise({ ...DEFAULT_DESIGN, ...over });
 const line = (d: HandrailDesign, name: RegExp) => quote(d, geometry(d)).lines.find((l) => name.test(l.name));
@@ -151,7 +151,7 @@ describe("handrail price", () => {
   it("prices posts, baseplates and post tops for a round rail on posts", () => {
     const d = design({ type: "round" });
     const g = geometry(d);
-    expect(line(d, /^50 x 50 post/)?.qty).toBe(g.posts.length);
+    expect(line(d, /^Post, 50 × 50 mm/)?.qty).toBe(g.posts.length);
     expect(line(d, /^Baseplate/)?.qty).toBe(g.posts.length);
     expect(line(d, /^Sloping post-top connector/)?.qty).toBe(g.posts.length);
     expect(line(design({ type: "vre" }), /post-top connector/i)).toBeUndefined();
@@ -193,7 +193,68 @@ describe("handrail choices", () => {
     expect(f.handrailColour).toBe("Satin stainless");
     expect(f.handrailSupports).toBe("6 wall brackets");
     expect(f.handrailFitting).toBe("Supply only");
-    expect(f.handrailParts).toMatch(/6 × Wall bracket with fixings: \$192/);
+    expect(f.handrailParts).toMatch(/6 × Wall bracket with fixings: \$221/);
     expect(f.handrailPrice).toMatch(/incl\. GST/);
+  });
+});
+
+describe("typed measurements", () => {
+  it("takes a sensible number and says nothing about an empty box", () => {
+    expect(checkSize("rise", "175")).toEqual({ value: 175 });
+    expect(checkSize("slope", "4,200")).toEqual({ value: 4200 });
+    expect(checkSize("rise", " ")).toEqual({});
+  });
+  it("recognises centimetres and metres", () => {
+    expect(checkSize("rise", "17.5")).toMatchObject({ fix: 175 });
+    expect(checkSize("going", "28")).toMatchObject({ fix: 280 });
+    expect(checkSize("slope", "4.2")).toMatchObject({ fix: 4200 });
+    expect(checkSize("flat", "3")).toMatchObject({ fix: 3000 });
+  });
+  it("never hands back a number it has a problem with", () => {
+    for (const [key, typed] of [["rise", "900"], ["risers", "13.5"], ["risers", "1"], ["angle", "80"], ["going", "abc"], ["slope", "-4000"]] as const) {
+      const check = checkSize(key, typed);
+      expect(check.value).toBeUndefined();
+      expect(check.problem).toBeTruthy();
+    }
+  });
+  it("asks only for what the chosen way of measuring needs", () => {
+    expect(sizesNeeded(design())).toEqual(["risers", "rise", "going"]);
+    expect(sizesNeeded(design({ measure: "slope" }))).toEqual(["slope", "angle"]);
+    expect(sizesNeeded(design({ measure: "slope", slopeBy: "height" }))).toEqual(["slope", "srise"]);
+    expect(sizesNeeded(design({ place: "flat", measure: "slope" }))).toEqual(["flat"]);
+  });
+});
+
+describe("the parts list a customer sees", () => {
+  const every = (["wall", "wallvre", "round", "vre"] as const).flatMap((type) =>
+    (["44", "38", "51"] as const).flatMap((tube) =>
+      (["straight", "level"] as const).flatMap((shape) => [true, false].map((install) => design({ type, tube, shape, install, start: "return", end: "wall" }))),
+    ),
+  );
+  it("adds up to the price beside it, GST included", () => {
+    for (const d of every) {
+      const q = quote(d, geometry(d));
+      const shown = shownAmounts(q);
+      expect(shown.reduce((t, n) => t + n, 0)).toBe(Math.round(q.total));
+      shown.forEach((n, i) => expect(Math.abs(n - q.lines[i].amount * 1.15)).toBeLessThan(1));
+    }
+  });
+  it("charges less for level and turned-down ends in stainless than in coated aluminium", () => {
+    const total = (change: Partial<HandrailDesign>) => {
+      const d = design(change);
+      return quote(d, geometry(d)).total;
+    };
+    for (const tube of ["38", "51"] as const) {
+      for (const bent of [{ shape: "level" }, { start: "return" }, { shape: "level", start: "return", end: "return" }] as const) {
+        expect(total({ tube, ...bent }) - total({ tube })).toBeLessThan(total({ tube: "44", ...bent }) - total({ tube: "44" }));
+        expect(total({ tube, ...bent })).toBeLessThan(total({ tube: "44", ...bent }));
+      }
+    }
+  });
+  it("asks for a call about a barrier when posts climb a metre or more, and not on a wall", () => {
+    const barrier = (d: HandrailDesign) => quote(d, geometry(d)).notes.some((n) => /barrier/.test(n));
+    expect(barrier(design({ type: "round" }))).toBe(true);
+    expect(barrier(design({ type: "round", risers: 5 }))).toBe(false);
+    expect(barrier(design({ type: "wall" }))).toBe(false);
   });
 });

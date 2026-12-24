@@ -35,6 +35,7 @@ export const FIELD_LABELS: Record<string, string> = {
   handrailColour: 'Colour',
   handrailHeight: 'Height',
   handrailFitting: 'Fitting',
+  handrailChecks: 'Check first',
   handrailParts: 'Parts',
   handrailPrice: 'Price shown',
 };

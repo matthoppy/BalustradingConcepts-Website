@@ -65,6 +65,54 @@ export const DEFAULT_DESIGN: HandrailDesign = {
   install: false,
 };
 
+/** The measurements a customer types in. */
+export type SizeKey = "risers" | "rise" | "going" | "slope" | "angle" | "srise" | "flat";
+
+/** What each measurement may be, and the words for one that cannot be right. */
+export const SIZES: Record<SizeKey, { min: number; max: number; unit: "steps" | "mm" | "°"; usual: string }> = {
+  risers: { min: 2, max: 40, unit: "steps", usual: "Enter 2 to 40 steps." },
+  rise: { min: 100, max: 250, unit: "mm", usual: "One step is usually 150 to 200 mm high." },
+  going: { min: 200, max: 450, unit: "mm", usual: "One step is usually 250 to 350 mm deep." },
+  slope: { min: 500, max: 12000, unit: "mm", usual: "Enter 500 to 12,000 mm." },
+  angle: { min: 10, max: 60, unit: "°", usual: "Most stairs are between 20° and 45°." },
+  srise: { min: 100, max: 6000, unit: "mm", usual: "Enter 100 to 6,000 mm." },
+  flat: { min: 300, max: 20000, unit: "mm", usual: "Enter 300 to 20,000 mm." },
+};
+
+/** The measurements this design is worked out from. */
+export function sizesNeeded(d: Pick<HandrailDesign, "place" | "measure" | "slopeBy">): SizeKey[] {
+  if (d.place === "flat") return ["flat"];
+  if (d.measure === "steps") return ["risers", "rise", "going"];
+  return ["slope", d.slopeBy === "angle" ? "angle" : "srise"];
+}
+
+export interface SizeCheck {
+  /** The number to use. Missing when nothing usable has been typed. */
+  value?: number;
+  /** What to tell the customer, when what they typed cannot be right. */
+  problem?: string;
+  /** The number they probably meant, in the right unit. */
+  fix?: number;
+}
+
+/** Reads a typed measurement. Centimetres and metres are the usual slip, so those are recognised and offered in mm. */
+export function checkSize(key: SizeKey, typed: string): SizeCheck {
+  const text = typed.trim().replace(",", "");
+  if (text === "") return {};
+  const { min, max, unit, usual } = SIZES[key];
+  const v = Number(text);
+  if (!Number.isFinite(v) || v <= 0) return { problem: "Enter a number." };
+  if (key === "risers" && !Number.isInteger(v)) return { problem: "Enter a whole number of steps." };
+  if (v >= min && v <= max) return { value: v };
+  if (unit === "mm" && v < min) {
+    for (const [times, name, short] of [[10, "centimetres", "cm"], [1000, "metres", "m"]] as const) {
+      const mm = Math.round(v * times);
+      if (mm >= min && mm <= max) return { problem: `That looks like ${name}. ${text} ${short} is ${mm} mm.`, fix: mm };
+    }
+  }
+  return { problem: usual };
+}
+
 /** Sell prices, excl. GST. The wall bracket is Matt's price; the rest are examples until supplier costs are in. */
 export const PRICE = {
   /**
@@ -141,6 +189,8 @@ export const RULES = {
   postMax: 1500,
   /** Level section at each end of a stair rail, mm. */
   ext: 300,
+  /** A drop that needs a barrier and not only a handrail, mm (Building Code clause F4). */
+  fall: 1000,
   cutMin: 4,
   drillMin: 2,
   installMinPerM: 20,
@@ -286,6 +336,11 @@ export interface Quote {
   total: number;
 }
 
+/** Posts mean an open side. On stairs that climb this far, someone could fall far enough to need a barrier. */
+export const mayNeedBarrier = (d: HandrailDesign, g: Geometry) => !onWall(d) && g.R >= RULES.fall;
+export const barrierNote = (g: Geometry) =>
+  `Your stairs climb ${(g.R / 1000).toFixed(2)} m. Where someone could fall 1 m or more off the open side, the Building Code asks for a barrier, not only a handrail. If yours has none, ring us on 09 828 8858.`;
+
 export function quote(d: HandrailDesign, g: Geometry): Quote {
   const lines: QuoteLine[] = [];
   const notes: string[] = [];
@@ -296,21 +351,21 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
   const add = (qty: number, name: string, each: number) => {
     if (qty > 0) lines.push({ qty, name, amount: qty * each });
   };
-  const metres = `${m.toFixed(1)} m`;
+  const metres = `${m.toFixed(2)} m`;
   let posts = 0;
   let joints = 0;
   if (d.type === "wall") {
     lines.push({ qty: metres, name: TUBE_NAME[d.tube], amount: m * PRICE.tube[d.tube] });
     add(g.supports, "Wall bracket with fixings", PRICE.bracket);
   } else if (d.type === "wallvre") {
-    lines.push({ qty: metres, name: "VRE flat-top rail with inner rail", amount: m * PRICE.vre });
-    add(g.supports, "Wall bracket for flat-top rail, with fixings", PRICE.bracketVre);
+    lines.push({ qty: metres, name: "Flat-top rail, powder coated", amount: m * PRICE.vre });
+    add(g.supports, "Wall bracket with fixings", PRICE.bracketVre);
   } else {
     posts = g.supports;
     const cut = postCut(d, g);
-    if (d.type === "vre") lines.push({ qty: metres, name: "VRE flat-top rail with inner rail", amount: m * PRICE.vre });
-    else lines.push({ qty: metres, name: "44.5 mm round rail (Unex LRR)", amount: m * PRICE.lrr });
-    add(posts, `50 x 50 post, cut ${cut} mm`, (PRICE.post * cut) / 1000);
+    if (d.type === "vre") lines.push({ qty: metres, name: "Flat-top rail, powder coated", amount: m * PRICE.vre });
+    else lines.push({ qty: metres, name: "44.5 mm round aluminium rail, powder coated", amount: m * PRICE.lrr });
+    add(posts, "Post, 50 × 50 mm", (PRICE.post * cut) / 1000);
     add(posts, "Baseplate with anchors", PRICE.base);
     if (d.type === "round") add(posts, g.R > 0 ? "Sloping post-top connector" : "Post-top connector", g.R > 0 ? PRICE.topSlope : PRICE.topFlat);
   }
@@ -344,15 +399,26 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
     lines.push({ qty: "", name: "Installation (estimate until measured)", amount: (mins / 60) * PRICE.installPerHour });
   }
   if (g.R > 0 && (g.pitch < 20 || g.pitch > 45))
-    notes.push(`That works out to a ${g.pitch.toFixed(0)}° pitch. Most stairs are between 20° and 45°, so check your measurements.`);
+    notes.push(`That makes a ${g.pitch.toFixed(0)}° stair. Most are between 20° and 45°, so check your measurements.`);
   if (g.steps && !g.steps.drawnOnly && (g.steps.r > 190 || g.steps.g < 250))
-    notes.push("A rise over 190 mm or a going under 250 mm is unusual for a stair. Check your measurements.");
+    notes.push("Steps over 190 mm high, or under 250 mm deep, are unusual. Check your measurements.");
+  if (mayNeedBarrier(d, g)) notes.push(barrierNote(g));
   if (pieces > 1) notes.push(`The rail is over 6 m, so it comes in ${pieces} pieces with a joiner.`);
   const ex = lines.reduce((t, l) => t + l.amount, 0);
   return { lines, notes, ex, gst: ex * PRICE.gst, total: ex * (1 + PRICE.gst) };
 }
 
 export const money = (n: number) => "$" + n.toLocaleString("en-NZ", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+/** The parts list in whole dollars including GST, rounded so that it adds up to the price beside it. */
+export function shownAmounts(q: Quote): number[] {
+  const exact = q.lines.map((l) => l.amount * (1 + PRICE.gst));
+  const shown = exact.map(Math.floor);
+  const short = Math.round(q.total) - shown.reduce((t, n) => t + n, 0);
+  const byRemainder = exact.map((n, i) => [n - shown[i], i]).sort((a, b) => b[0] - a[0]);
+  for (const [, i] of byRemainder.slice(0, short)) shown[i] += 1;
+  return shown;
+}
 
 /** "6 ×", "3.6 m" or nothing, for the first column of the parts list. */
 export const qtyText = (l: QuoteLine) => (typeof l.qty === "number" ? `${l.qty} ×` : l.qty);
@@ -369,6 +435,7 @@ const COLOUR_NAME: Record<Colour, string> = { black: "Black", silver: "Silver", 
 
 /** The whole design by field name, as the office sees it on the enquiry. */
 export function designFields(d: HandrailDesign, g: Geometry, q: Quote): Record<string, string> {
+  const amounts = shownAmounts(q);
   const rail = isVre(d) ? "Unex VRE flat-top, 68 × 26 mm" : d.type === "round" ? "Unex LRR, 44.5 mm round" : TUBE_NAME[d.tube];
   return {
     handrailType: RAIL_NAME[d.type],
@@ -382,7 +449,8 @@ export function designFields(d: HandrailDesign, g: Geometry, q: Quote): Record<s
     handrailColour: isStainless(d) ? "Satin stainless" : COLOUR_NAME[d.colour],
     handrailHeight: `${d.height} mm to the top of the rail`,
     handrailFitting: d.install ? "Supply and install" : "Supply only",
-    handrailParts: q.lines.map((l) => `${qtyText(l)} ${l.name}: ${money(l.amount)}`.trim()).join("\n"),
+    handrailParts: q.lines.map((l, i) => `${qtyText(l)} ${l.name}: ${money(amounts[i])}`.trim()).join("\n"),
+    handrailChecks: q.notes.join("\n") || "None",
     handrailPrice: `${money(q.total)} incl. GST (${money(q.ex)} + GST)${PRICES_CONFIRMED ? "" : ", example price"}`,
   };
 }
