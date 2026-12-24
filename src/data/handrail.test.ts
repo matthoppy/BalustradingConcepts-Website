@@ -89,6 +89,15 @@ describe("handrail price", () => {
     expect(Math.round(q.total)).toBe(416);
   });
 
+  it("prices stainless tube from the supplier's list at the 1.6 markup", () => {
+    expect(PRICE.tube["38"]).toBe(Math.round(19.2 * 1.6));
+    expect(PRICE.tube["51"]).toBe(Math.round(25.5 * 1.6));
+    const d = design({ tube: "38", risers: 13, rise: 175, going: 280 });
+    const q = quote(d, geometry(d));
+    expect(q.ex).toBeCloseTo(4.292 * 31 + 6 * 32 + 2 * 14 + (16 / 60) * 65, 2);
+    expect(Math.round(q.total)).toBe(426);
+  });
+
   it("turns corners in stainless tube with elbows and angle joints, and bends the aluminium", () => {
     for (const tube of ["38", "51"] as const) {
       const d = design({ tube, shape: "level", start: "return", end: "return" });

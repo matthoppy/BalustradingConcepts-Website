@@ -68,11 +68,11 @@ export const DEFAULT_DESIGN: HandrailDesign = {
 /** Sell prices, excl. GST. The wall bracket is Matt's price; the rest are examples until supplier costs are in. */
 export const PRICE = {
   /**
-   * Per metre: stainless satin, or aluminium powder coated. The 51 mm price is real: Opus Hardware's
-   * wholesale list has 50 mm satin tube at $330 per 5.8 m ($56.90 a metre), times the 1.6 example markup.
-   * 38 and 44.5 mm are still examples.
+   * Per metre: stainless satin, or aluminium powder coated. The stainless prices are real costs
+   * times the 1.6 example markup: Stainless Products' web list on 24 Dec 2026 has T304 handrail
+   * tube at $19.20 a metre for 38.1 x 1.5 and $25.50 for 50.8 x 1.5. The 44.5 mm is still an example.
    */
-  tube: { "38": 45, "44": 29, "51": 91 } as Record<Tube, number>,
+  tube: { "38": 31, "44": 29, "51": 41 } as Record<Tube, number>,
   /** Per metre. */
   lrr: 36,
   vre: 68,
