@@ -80,6 +80,7 @@ export function EnquiryForm() {
         <PhotoButton plain label={photos.length ? "Add another photo" : "Add a photo"} />
       </div>
 
+      <p>We only need your name, phone and email. The rest helps us price it.</p>
       <div className="fields">
         <label className="field">
           <span>Name</span>

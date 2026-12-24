@@ -1,6 +1,16 @@
 import { sizes } from "../data/covers";
 import { site } from "../data/site";
 
+/** The table is not for data-sheet sizes: the gap behind the unit counts too. */
+export const MEASURED_IN_PLACE =
+  "Count the pipes, the feet and the gap behind the unit: one that's 285 deep on the maker's sheet usually comes out about 385 from the wall.";
+
+/** Blades as near 88 mm apart as the height allows, from under the lid to just off the ground. */
+const bladeTops = (height: number) => {
+  const count = Math.round((height - 80) / 88);
+  return Array.from({ length: count }, (_, i) => Math.round(62 - height + (i * (height - 160)) / (count - 1)));
+};
+
 /** The six covers side by side from the front, all at one scale. */
 export function SizeLineup() {
   return (
@@ -13,8 +23,8 @@ export function SizeLineup() {
                 <rect x={0} y={-s.cover.h} width={s.cover.w} height={34} />
                 <rect x={8} y={-s.cover.h + 34} width={48} height={s.cover.h - 34} />
                 <rect x={s.cover.w - 56} y={-s.cover.h + 34} width={48} height={s.cover.h - 34} />
-                {Array.from({ length: Math.round((s.cover.h - 80) / 88) }, (_, i) => (
-                  <rect key={i} x={68} y={-s.cover.h + 62 + i * 88} width={s.cover.w - 136} height={58} opacity={0.82} />
+                {bladeTops(s.cover.h).map((y) => (
+                  <rect key={y} x={68} y={y} width={s.cover.w - 136} height={58} opacity={0.82} />
                 ))}
               </g>
               <path d="M-20 6H1195" stroke="var(--line-strong)" strokeWidth={8} />
@@ -28,7 +38,7 @@ export function SizeLineup() {
           <thead>
             <tr>
               <th scope="col">Size</th>
-              <th scope="col">Fits a heat pump up to</th>
+              <th scope="col">Fits, measured in place, up to</th>
               <th scope="col">Cover, outside</th>
             </tr>
           </thead>
@@ -48,7 +58,7 @@ export function SizeLineup() {
         </table>
       </div>
       <p className="small">
-        Side to side × out from the house × ground to the top, in mm, with the pipes and feet counted. Bigger than these, or a tricky spot?{" "}
+        Side to side × out from the house × ground to the top, in mm. {MEASURED_IN_PLACE} Bigger than these, or a tricky spot?{" "}
         <a href={site.phoneHref}>Call us</a> or <a href="#enquire">send a photo</a>, and we'll make one to measure.
       </p>
     </>

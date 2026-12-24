@@ -20,7 +20,7 @@ export interface Contact {
 export function sizeSource({ measured }: Selection): string {
   if (measured.length === 3) return "Measured by you";
   if (!measured.length) return "From the maker's size, with room for pipes and feet";
-  return `From the maker's size. You measured ${measured.map((a) => AXIS_NAMES[a]).join(" and ")}`;
+  return `From the maker's size, with room for pipes and feet. You measured ${measured.map((a) => AXIS_NAMES[a]).join(" and ")}`;
 }
 
 /** The cover in words. The office also gets our size code. */

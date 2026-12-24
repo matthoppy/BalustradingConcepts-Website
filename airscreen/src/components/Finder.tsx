@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { DesignName, Dims } from "../data/covers";
 import { brands } from "../data/models";
 import { asInstalled, AXIS_NAMES, dimsText, fitCover, type Axis } from "../lib/fit";
@@ -18,6 +18,13 @@ const LIMITS: Record<Axis, { min: number; max: number }> = {
   w: { min: 500, max: 1400 },
   d: { min: 200, max: 800 },
   h: { min: 400, max: 1700 },
+};
+
+/** Under the example drawing, until there's a size to show. */
+const WAITING: Record<Method, string> = {
+  photo: "The drawing is an example. Add a photo of your label and your size shows here.",
+  model: "The drawing is an example. Pick your model and your size shows here.",
+  tape: "Set all three tapes and your size shows here.",
 };
 
 const methods: { value: Method; label: string }[] = [
@@ -73,6 +80,7 @@ export function Finder() {
           {method === "model" && <ModelWay onMatch={choose} />}
           {method === "tape" && (
             <div className="tapes">
+              <p>Slide each tape, or type the number.</p>
               <Tape
                 label="Side to side"
                 hint="Include the pipes and the valve cover."
@@ -118,7 +126,7 @@ export function Finder() {
                   ? `${missing.length === 1 ? "One" : "Two"} more to go: ${missing.map((a) => AXIS_NAMES[a]).join(" and ")}.`
                   : method === "photo" && photos.length
                     ? "No size from the photo yet. Send it to us and we'll work it out, or try one of the other two ways."
-                    : "This is an example. Yours shows here once you've picked a way above."}
+                    : WAITING[method]}
               </p>
             )}
           </div>
@@ -165,8 +173,8 @@ function Answer({ unit, onMeasure }: { unit: Dims; onMeasure: () => void }) {
       </p>
       {looked && method !== "tape" && (
         <Tape
-          label="Check one thing: out from the house"
-          hint="We've allowed 100 mm behind the unit. Measure from the wall to its front if you can."
+          label={measured.includes("d") ? "Out from the house" : "Check one thing: out from the house"}
+          hint={measured.includes("d") ? "You measured this one: from the wall to the very front." : "We've allowed 100 mm behind the unit. Measure from the wall to its front if you can."}
           value={unit.d}
           {...LIMITS.d}
           onActive={onMeasure}
@@ -186,6 +194,14 @@ function Answer({ unit, onMeasure }: { unit: Dims; onMeasure: () => void }) {
 function PhotoWay({ onMatch }: { onMatch: (m: Match) => void }) {
   const { photos, model, unit, update } = useStore();
   const [state, setState] = useState<"idle" | "reading" | "read" | "unread">("idle");
+  // Someone who moves on to another way while we're reading keeps what they did there.
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
   const found = state === "read" && unit;
   const possible = state === "read" && !unit ? findModels(model).matches : [];
 
@@ -194,6 +210,7 @@ function PhotoWay({ onMatch }: { onMatch: (m: Match) => void }) {
     setState("reading");
     for (const photo of added) {
       const label = await readLabel(photo);
+      if (!here.current) return;
       if (!label) continue;
       const name = [label.brand, label.model].filter(Boolean).join(" ");
       update({ model: name });

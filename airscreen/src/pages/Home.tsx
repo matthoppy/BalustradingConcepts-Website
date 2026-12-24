@@ -25,7 +25,7 @@ export function Home() {
 
       <section className="section section-white" id="designs">
         <div className="wrap">
-          <h2>Two designs, one frame</h2>
+          <h2>Two designs</h2>
           <div className="designs">
             <article>
               <a href="/louvre" className="designs-picture">

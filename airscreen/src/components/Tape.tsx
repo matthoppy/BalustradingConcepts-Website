@@ -94,7 +94,7 @@ export function Tape({ label, hint, value, min, max, example, onChange, onActive
           −
         </button>
         <div className="tape-window">
-          <div className="tape-blade" ref={blade} onScroll={read} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} tabIndex={-1} aria-hidden="true">
+          <div className="tape-blade" ref={blade} onScroll={read} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => example && set(value)} tabIndex={-1} aria-hidden="true">
             <div className="tape-strip" style={{ width: (max - min) * PX_PER_MM }}>
               {marks.map((mm) => (
                 <span key={mm} style={{ left: (mm - min) * PX_PER_MM }}>

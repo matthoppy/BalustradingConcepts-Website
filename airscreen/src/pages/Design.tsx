@@ -1,6 +1,7 @@
 import { ColourPicker } from "../components/ColourPicker";
 import { Mark } from "../components/Logo";
 import { srcSet } from "../components/Picture";
+import { MEASURED_IN_PLACE } from "../components/SizeLineup";
 import { sizes, type DesignName } from "../data/covers";
 import { Built, Enquire } from "./Home";
 
@@ -12,18 +13,18 @@ const copy = {
       ["Sheds the rain", "Water runs off the lid and down the blades to the ground."],
       ["The wider gaps", "There's more space between the blades than between the slats. Up close, you'll see a little of the unit through them."],
     ],
-    facts: ["70 mm blades at about 90 mm centres", "Lid with a slight fall", "Open underneath, no bottom rail"],
+    facts: ["70 mm angled blades, about 90 mm apart", "Lid slopes slightly so water runs off", "Open underneath, no bottom rail"],
     other: { href: "/slat", label: "Slat", text: "Want it more closed in? Have a look at" },
     alt: "A black AirScreen Louvre over a heat pump beside a white weatherboard house",
   },
   Slat: {
-    lead: "Upright slats with slim, even gaps, on the same frame as the Louvre.",
+    lead: "Upright slats with slim, even gaps, in the same sizes and colours as the Louvre.",
     points: [
       ["Hides the most", "The gaps are slim, so from the path you mostly see slats."],
       ["Goes with battens", "Upright lines sit well beside batten screens, fencing and vertical cladding."],
       ["Gaps set for your unit", "Slat is the newer of the two. We settle the final gap with your heat pump in mind before we make it."],
     ],
-    facts: ["Flat slats on the front and both sides", "Lid with a slight fall", "Same lift-off front and lid as the Louvre"],
+    facts: ["Flat slats on the front and both sides", "Lid slopes slightly so water runs off", "Same lift-off front and lid as the Louvre"],
     other: { href: "/louvre", label: "Louvre", text: "Prefer level lines and wider gaps? Have a look at" },
     alt: "A black AirScreen Slat over a heat pump beside a white weatherboard house",
   },
@@ -90,7 +91,7 @@ export function Design({ name }: { name: DesignName }) {
         <div className="wrap split">
           <div>
             <h2>Sizes</h2>
-            <p>Side to side × out from the house × ground to the top, in mm. Anything else is made to measure.</p>
+            <p>Side to side × out from the house × ground to the top, in mm. {MEASURED_IN_PLACE} Anything else is made to measure.</p>
             <p>
               <a href="/fit">Work out which one is yours</a>
             </p>
@@ -100,7 +101,7 @@ export function Design({ name }: { name: DesignName }) {
               <thead>
                 <tr>
                   <th scope="col">Size</th>
-                  <th scope="col">Fits a heat pump up to</th>
+                  <th scope="col">Fits, measured in place, up to</th>
                   <th scope="col">Cover, outside</th>
                 </tr>
               </thead>

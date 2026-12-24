@@ -52,7 +52,7 @@ export function Hero() {
         <h1>
           Designed to conceal. <span>Engineered to breathe.</span>
         </h1>
-        <p>AirScreen is a powder-coated aluminium cover for your outdoor heat pump, by {site.company}. Two designs, six sizes, or made to fit yours.</p>
+        <p>{site.descriptor} in powder-coated aluminium, by {site.company}. Two designs, six sizes, or made to fit yours.</p>
         <div className="hero-actions">
           <a className="button" href="#fit">
             Find my size

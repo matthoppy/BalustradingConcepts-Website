@@ -50,7 +50,7 @@ export function ColourPicker({ only }: { only?: DesignName }) {
             </label>
           ))}
         </fieldset>
-        <p>A dozen Dulux powder-coat colours to start with. Want another one? Tell us the name. We confirm the real colour from a swatch.</p>
+        <p>Shown in full sun, which lightens them. Want another Dulux powder-coat colour? Tell us the name. We confirm the real one from a swatch.</p>
       </div>
     </div>
   );

@@ -7,7 +7,11 @@ export function Footer() {
       <div className="wrap footer-grid">
         <div>
           <Logo />
-          <p className="footer-tag">{site.tagline}</p>
+          <p className="footer-tag">
+            {site.descriptor}.
+            <br />
+            {site.tagline}
+          </p>
           <p>
             By <a href={site.companyUrl}>{site.company}</a>
           </p>

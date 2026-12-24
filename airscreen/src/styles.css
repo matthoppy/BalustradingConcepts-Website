@@ -205,9 +205,7 @@ textarea {
 }
 .header-logo {
   display: flex;
-  flex-direction: column;
-  align-items: start;
-  justify-content: center;
+  align-items: center;
   min-height: 44px;
   text-decoration: none;
 }
@@ -224,11 +222,9 @@ textarea {
   height: 19px;
   width: auto;
 }
-.header-logo small {
-  padding-top: 5px;
-  font-size: 0.72rem;
-  line-height: 1;
-  white-space: nowrap;
+.header-logo img {
+  width: auto;
+  height: 40px;
 }
 .header-links {
   display: none;
@@ -267,8 +263,8 @@ textarea {
   .header-row {
     height: 88px;
   }
-  .header-logo small {
-    font-size: 0.82rem;
+  .header-logo img {
+    height: 48px;
   }
   .logo-mark {
     width: 35px;
@@ -351,7 +347,7 @@ textarea {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(#eeeeeb 0 340px, rgb(238 238 235 / 0) 440px);
+  background: linear-gradient(#eeeeeb 0 368px, rgb(238 238 235 / 0) 446px);
 }
 .hero-text h1 {
   max-width: 11ch;
@@ -391,7 +387,7 @@ textarea {
   .hero-pictures::after {
     background:
       linear-gradient(#eeeeeb 0 60px, rgb(238 238 235 / 0) 130px),
-      radial-gradient(ellipse 80% 42% at 0 14%, #eeeeeb 62%, rgb(238 238 235 / 0)),
+      radial-gradient(ellipse 84% 42% at 0 14%, #eeeeeb 70%, rgb(238 238 235 / 0)),
       radial-gradient(ellipse 54% 50% at 0 35%, #eeeeeb 60%, rgb(238 238 235 / 0));
   }
   .hero-text {
@@ -506,6 +502,7 @@ textarea {
     gap: 64px;
   }
 }
+.split h2 + p,
 .split p + p {
   margin-top: 12px;
 }
@@ -617,7 +614,8 @@ textarea {
 .thumbs img {
   width: 104px;
   height: 104px;
-  object-fit: cover;
+  object-fit: contain;
+  background: #dcdedb;
   border-radius: var(--radius);
 }
 .thumbs button {

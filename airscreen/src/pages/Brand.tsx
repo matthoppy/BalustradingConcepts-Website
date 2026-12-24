@@ -24,7 +24,7 @@ export function Brand() {
           <h1>Brand guide</h1>
           <Wordmark className="brand-word" />
           <p>
-            {site.descriptor}, by {site.company}. {site.tagline}
+            {site.descriptor}. {site.tagline} By {site.company}.
           </p>
         </div>
       </section>
