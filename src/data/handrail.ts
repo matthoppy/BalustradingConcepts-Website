@@ -15,8 +15,6 @@
 export type RailType = "wall" | "wallvre" | "round" | "vre";
 export type Tube = "38" | "44" | "51";
 export type EndKind = "cap" | "return" | "wall";
-/** How a round wall rail turns a corner: a fitted elbow or angle joint, or the tube sent out to be bent. */
-export type Corners = "elbow" | "bend";
 export type Colour = "black" | "silver" | "white";
 
 export interface HandrailDesign {
@@ -40,7 +38,6 @@ export interface HandrailDesign {
   tube: Tube;
   start: EndKind;
   end: EndKind;
-  corners: Corners;
   colour: Colour;
   /** Top of the rail above the pitch line, mm. */
   height: number;
@@ -63,7 +60,6 @@ export const DEFAULT_DESIGN: HandrailDesign = {
   tube: "44",
   start: "cap",
   end: "cap",
-  corners: "elbow",
   colour: "black",
   height: 950,
   install: false,
@@ -88,11 +84,11 @@ export const PRICE = {
   /** Unex stock bend for the 44.5 mm rail on posts, each. */
   bend: 91,
   /**
-   * 90° elbow for a return, each. It costs about NZ$7.70 landed (ABLinox, US$4.20 ex works) against
-   * $36.30 wholesale for a 90° joiner on the Opus list. The sell price is a first figure, not Matt's.
+   * 90° elbow for a return in stainless tube, each. It costs about NZ$7.70 landed (ABLinox, US$4.20
+   * ex works). Matt agreed $25, 24 Dec 2026.
    */
   elbow: 25,
-  /** Angle joint where a stair rail turns level, each. No supplier price yet, so it follows the elbow. */
+  /** Angle joint where a stainless stair rail turns level, each. Same price; no supplier cost yet. */
   angleJoint: 25,
   wallRound: 56,
   wallVre: 12,
@@ -149,7 +145,7 @@ export const RULES = {
   drillMin: 2,
   installMinPerM: 20,
   installMinPerPost: 15,
-  /** Fitting one elbow or angle joint, tacked underneath by our welder where it needs it, minutes (an estimate). */
+  /** Fitting one elbow or angle joint, tacked underneath by our welder where it needs it, minutes (Matt agreed, 24 Dec 2026). */
   jointMin: 10,
   /** Driving our tube to the bender in East Tamaki and back, once per order with bends, minutes (an estimate). */
   bendRunMin: 90,
@@ -170,9 +166,6 @@ export const RAIL_NAME: Record<RailType, string> = {
 
 export const onWall = (d: HandrailDesign) => d.type === "wall" || d.type === "wallvre";
 export const isVre = (d: HandrailDesign) => d.type === "vre" || d.type === "wallvre";
-/** A round wall rail with a return or level ends, so it has corners to make. */
-export const hasCorners = (d: HandrailDesign) =>
-  d.type === "wall" && ((d.place === "stair" && d.shape === "level") || d.start === "return" || d.end === "return");
 /** Only the round wall rail comes in stainless; it is satin, so it takes no colour. */
 export const isStainless = (d: HandrailDesign) => d.type === "wall" && d.tube !== "44";
 
@@ -326,11 +319,11 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
     add(count("wall"), "Wall plate", PRICE.wallVre);
   } else {
     add(count("cap") + count("return"), "End cap", PRICE.endRound);
-    // Corners in our own tube are fitted elbows and angle joints (Matt, 24 Dec 2026). If the
-    // customer wants the tube bent instead it goes to the bender, who charges less per bend the
-    // more there are in the job. The Unex rail on posts takes Unex stock bends.
+    // Corners in stainless tube are fitted elbows and angle joints. The stainless elbows do not
+    // suit aluminium tube, so that goes to the bender, who charges less per bend the more there
+    // are in the job (Matt, 24 Dec 2026). The Unex rail on posts takes Unex stock bends.
     const levelBends = g.ext ? 2 : 0;
-    if (d.type === "wall" && d.corners === "elbow") {
+    if (isStainless(d)) {
       joints = levelBends + count("return");
       add(levelBends, "Angle joint for a level end", PRICE.angleJoint);
       add(count("return"), "90° elbow for a return", PRICE.elbow);
@@ -386,7 +379,6 @@ export function designFields(d: HandrailDesign, g: Geometry, q: Quote): Record<s
     handrailPitch: g.R > 0 ? `${g.pitch.toFixed(1)}°` : "Level",
     handrailSupports: `${g.supports} ${onWall(d) ? "wall brackets" : `posts, cut ${postCut(d, g)} mm`}`,
     handrailEnds: `Bottom: ${END_NAME[d.start]}. Top: ${END_NAME[d.end]}`,
-    ...(hasCorners(d) ? { handrailCorners: d.corners === "elbow" ? "Elbows and angle joints" : "Tube bent" } : {}),
     handrailColour: isStainless(d) ? "Satin stainless" : COLOUR_NAME[d.colour],
     handrailHeight: `${d.height} mm to the top of the rail`,
     handrailFitting: d.install ? "Supply and install" : "Supply only",

@@ -89,46 +89,47 @@ describe("handrail price", () => {
     expect(Math.round(q.total)).toBe(416);
   });
 
-  it("makes corners in our tube with elbows and angle joints unless bending is chosen", () => {
-    expect(DEFAULT_DESIGN.corners).toBe("elbow");
-    for (const tube of ["38", "44", "51"] as const) {
+  it("turns corners in stainless tube with elbows and angle joints, and bends the aluminium", () => {
+    for (const tube of ["38", "51"] as const) {
       const d = design({ tube, shape: "level", start: "return", end: "return" });
       expect(line(d, /Angle joint/)).toMatchObject({ qty: 2, amount: 2 * PRICE.angleJoint });
       expect(line(d, /90° elbow/)).toMatchObject({ qty: 2, amount: 2 * PRICE.elbow });
       expect(line(d, /bend/i)).toBeUndefined();
     }
+    const aluminium = design({ tube: "44", shape: "level", start: "return", end: "return" });
+    expect(line(aluminium, /elbow|Angle joint/)).toBeUndefined();
+    expect(line(aluminium, /return bend/)?.qty).toBe(2);
     expect(line(design({ type: "wallvre", shape: "level" }), /Angle joint|Bend in the rail/)).toBeUndefined();
   });
 
-  it("adds the elbow and its fitting time to a straight capped rail, and nothing else", () => {
-    const ex = (over: Partial<HandrailDesign>) => quote(design(over), geometry(design(over))).ex;
-    const plain = ex({ risers: 13, rise: 175, going: 280 });
-    expect(ex({ risers: 13, rise: 175, going: 280, start: "return" }) - plain).toBeCloseTo(PRICE.elbow + (RULES.jointMin / 60) * PRICE.prepPerHour, 6);
-    expect(ex({ risers: 13, rise: 175, going: 280, start: "return", end: "return" }) - plain).toBeCloseTo(2 * 25 + (20 / 60) * 65, 6);
+  it("adds the elbow and its fitting time to a stainless rail, and nothing else", () => {
+    const ex = (over: Partial<HandrailDesign>) => quote(design({ tube: "38", ...over }), geometry(design({ tube: "38", ...over }))).ex;
+    expect(ex({ start: "return" }) - ex({})).toBeCloseTo(PRICE.elbow + (RULES.jointMin / 60) * PRICE.prepPerHour, 6);
+    expect(ex({ start: "return", end: "return" }) - ex({})).toBeCloseTo(2 * 25 + (20 / 60) * 65, 6);
   });
 
   it("charges for bends only where the tube bends", () => {
-    expect(line(design({ corners: "bend", shape: "level" }), /Bend in the rail/)?.qty).toBe(2);
-    expect(line(design({ corners: "bend", start: "return" }), /return bend/)?.qty).toBe(1);
-    expect(line(design({ corners: "bend", type: "wallvre", shape: "level" }), /Bend in the rail/)).toBeUndefined();
+    expect(line(design({ shape: "level" }), /Bend in the rail/)?.qty).toBe(2);
+    expect(line(design({ start: "return" }), /return bend/)?.qty).toBe(1);
+    expect(line(design({ type: "wallvre", shape: "level" }), /Bend in the rail/)).toBeUndefined();
   });
 
   it("prices bends in our tube from the bender's rate sheet, cheaper each as the job has more", () => {
     expect([1, 2, 4, 25, 27, 30, 60].map(bendCostEach)).toEqual([150, 95, 64.5, 33.5, 33.5, 32.25, 30]);
     expect(bendSellEach(2)).toBe(Math.round(95 * BEND_MARKUP));
-    expect(line(design({ corners: "bend", shape: "level" }), /Bend in the rail/)?.amount).toBe(2 * bendSellEach(2));
-    expect(line(design({ corners: "bend", start: "return" }), /return bend/)?.amount).toBe(bendSellEach(1));
-    const both = design({ corners: "bend", shape: "level", start: "return", end: "return" });
+    expect(line(design({ shape: "level" }), /Bend in the rail/)?.amount).toBe(2 * bendSellEach(2));
+    expect(line(design({ start: "return" }), /return bend/)?.amount).toBe(bendSellEach(1));
+    const both = design({ shape: "level", start: "return", end: "return" });
     expect(line(both, /Bend in the rail/)?.amount).toBe(2 * bendSellEach(4));
     expect(line(both, /return bend/)?.amount).toBe(2 * bendSellEach(4));
   });
 
   it("adds one trip to the bender and back when our tube has bends", () => {
     const trip = /taken to the bender/;
-    expect(line(design({ corners: "bend", shape: "level" }), trip)?.amount).toBeCloseTo((RULES.bendRunMin / 60) * PRICE.prepPerHour, 6);
-    expect(line(design({ corners: "bend", shape: "level", start: "return", end: "return" }), trip)?.amount).toBeCloseTo(97.5, 6);
-    expect(line(design({ shape: "level", start: "return" }), trip)).toBeUndefined();
-    expect(line(design({ corners: "bend" }), trip)).toBeUndefined();
+    expect(line(design({ shape: "level" }), trip)?.amount).toBeCloseTo((RULES.bendRunMin / 60) * PRICE.prepPerHour, 6);
+    expect(line(design({ shape: "level", start: "return", end: "return" }), trip)?.amount).toBeCloseTo(97.5, 6);
+    expect(line(design({ tube: "38", shape: "level", start: "return" }), trip)).toBeUndefined();
+    expect(line(design(), trip)).toBeUndefined();
     expect(line(design({ type: "round", shape: "level" }), trip)).toBeUndefined();
   });
 
