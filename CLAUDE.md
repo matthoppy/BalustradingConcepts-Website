@@ -32,6 +32,11 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - All gallery and page pictures live under `public/images/site/` and are listed in `src/content/site-images.json` (read through `src/content/siteImages.ts`). `Gallery.tsx`, `Hero.tsx`, `About.tsx` and the page heroes read the manifest; do not import gallery photos from `src/assets` any more.
 - The dashboard's Projects page edits the manifest and commits it; edit by hand only for bulk changes.
 
+## AirScreen site (`airscreen/`)
+- The heat pump cover range's own website and brand, separate from this one: own `package.json`, own Cloudflare Pages project (`airscreen`, root directory `airscreen`). Read `airscreen/README.md` before working on it.
+- Cover sizes and colours in `airscreen/src/data/covers.ts` must match `src/data/heatPumpCovers.ts`; a test checks it.
+- Its form is a preview (sends nothing) until `VITE_LIVE=1` is set on its Pages project.
+
 ## CAPTCHA — Cloudflare Turnstile (not Google reCAPTCHA)
 - Library: `@marsidev/react-turnstile`.
 - Site key (public, safe to commit) hardcoded at `src/components/Contact.tsx:7` and `src/components/QuoteFormModal.tsx`: `0x4AAAAAADOAJJhmHWvuf7PX`.

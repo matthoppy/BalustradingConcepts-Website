@@ -1,0 +1,134 @@
+import { ColourPicker } from "../components/ColourPicker";
+import { EnquiryForm } from "../components/EnquiryForm";
+import { Faq } from "../components/Faq";
+import { Finder } from "../components/Finder";
+import { Hero } from "../components/Hero";
+import { Mark } from "../components/Logo";
+import { Picture } from "../components/Picture";
+import { SizeLineup } from "../components/SizeLineup";
+
+const detail = { width: 1400, height: 1050, widths: [800, 1400], sizes: "(min-width: 800px) 50vw, 100vw" };
+
+export function Home() {
+  return (
+    <>
+      <Hero />
+
+      <section className="section" id="fit">
+        <div className="wrap">
+          <h2>Find your size</h2>
+          <p className="lead">Three ways to do it. Use whichever is easiest; you only need one.</p>
+          <Finder />
+        </div>
+      </section>
+
+      <section className="section section-white" id="designs">
+        <div className="wrap">
+          <h2>Two designs, one frame</h2>
+          <div className="designs">
+            <article>
+              <a href="/louvre" className="designs-picture">
+                <Picture {...detail} name="detail-louvre" alt="Close view of the angled louvre blades and lid of an AirScreen Louvre" />
+              </a>
+              <h3>
+                <Mark kind="louvre" className="inline-mark" />
+                Louvre
+              </h3>
+              <p>Angled blades run right across. They screen the unit from view, shed the rain and leave gaps for air between them.</p>
+              <a href="/louvre">More about Louvre</a>
+            </article>
+            <article>
+              <a href="/slat" className="designs-picture">
+                <Picture {...detail} name="detail-slat" alt="Close view of the upright slats and lid of an AirScreen Slat" />
+              </a>
+              <h3>
+                <Mark kind="slat" className="inline-mark" />
+                Slat
+              </h3>
+              <p>Slim upright slats with even gaps. A lighter look that suits modern cladding and fencing. You'll catch a little of the unit between them.</p>
+              <a href="/slat">More about Slat</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="colours">
+        <div className="wrap">
+          <h2>Match your joinery</h2>
+          <ColourPicker />
+        </div>
+      </section>
+
+      <Built />
+
+      <section className="section" id="sizes">
+        <div className="wrap">
+          <h2>Six standard sizes</h2>
+          <SizeLineup />
+        </div>
+      </section>
+
+      <section className="section section-white">
+        <div className="wrap">
+          <h2>What happens next</h2>
+          <ol className="steps">
+            <li>
+              <h3>You send a photo or three sizes</h3>
+              <p>From your phone, standing next to the unit. It only takes a couple of minutes.</p>
+            </li>
+            <li>
+              <h3>We check it and price it</h3>
+              <p>We look up your model, confirm the size and colour with you, and send a written price.</p>
+            </li>
+            <li>
+              <h3>It goes over your heat pump</h3>
+              <p>Flat-packed for you to put together, or installed by us anywhere in Auckland.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="section" id="questions">
+        <div className="wrap split">
+          <h2>Good questions</h2>
+          <Faq />
+        </div>
+      </section>
+
+      <Enquire />
+    </>
+  );
+}
+
+export function Built() {
+  return (
+    <section className="section section-ink">
+      <div className="wrap built">
+        <div className="built-main">
+          <Picture {...detail} name="service" alt="The front panel lifted away from the cover, with the heat pump behind it" />
+          <h2>The front lifts off for a service</h2>
+          <p>The front panel and the lid come off without shifting the rest of the cover, so your technician can get straight to the unit, the valves and the pipes.</p>
+        </div>
+        <div className="built-side">
+          <Picture {...detail} name="detail-foot" alt="A corner post of the cover standing on the pad, with its fixing tucked inside" />
+          <h3>Fixings kept out of sight</h3>
+          <p>The feet bolt down from inside the cover, and the joins are fixed from behind. From the path, all you see is aluminium.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Enquire() {
+  return (
+    <section className="section section-white" id="enquire">
+      <div className="wrap split">
+        <div>
+          <h2>Ask for a price</h2>
+          <p className="lead">Send what you've got. If something's missing, we'll ask.</p>
+        </div>
+        <EnquiryForm />
+      </div>
+    </section>
+  );
+}
