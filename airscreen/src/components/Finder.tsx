@@ -1,12 +1,13 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import type { DesignName, Dims } from "../data/covers";
 import { brands } from "../data/models";
-import { asInstalled, dimsText, fitCover, type Axis } from "../lib/fit";
+import { asInstalled, AXIS_NAMES, dimsText, fitCover, type Axis } from "../lib/fit";
 import { findModels, type Match } from "../lib/match";
-import { readPhoto } from "../lib/photos";
+import type { Photo } from "../lib/photos";
 import { readLabel } from "../lib/readLabel";
 import { useStore, type Method } from "../lib/store";
 import { FitDrawing } from "./FitDrawing";
+import { PhotoButton, PhotoList } from "./Photos";
 import { Segmented } from "./Segmented";
 import { Tape } from "./Tape";
 
@@ -26,7 +27,7 @@ const methods: { value: Method; label: string }[] = [
 ];
 
 export function Finder() {
-  const { method, unit, design, update } = useStore();
+  const { method, unit, measured, design, photos, update } = useStore();
   const [active, setActive] = useState<Axis | null>(null);
   const [draft, setDraft] = useState<Dims>(EXAMPLE);
   const [touched, setTouched] = useState<Record<Axis, boolean>>({ w: false, d: false, h: false });
@@ -44,10 +45,10 @@ export function Finder() {
     setDraft(next);
     setTouched(done);
     setActive(axis);
-    if (done.w && done.d && done.h) update({ unit: next });
+    if (done.w && done.d && done.h) update({ unit: next, measured: unit ? [...new Set([...measured, axis])] : ["w", "d", "h"] });
   };
 
-  const choose = (match: Match) => update({ unit: asInstalled(match.unit.body), model: `${match.unit.brand} ${match.code}` });
+  const choose = (match: Match) => update({ unit: asInstalled(match.unit.body), measured: [], model: `${match.unit.brand} ${match.code}` });
 
   const shown = unit ?? draft;
   const fit = unit && fitCover(unit);
@@ -107,15 +108,17 @@ export function Finder() {
         </div>
 
         <div className="finder-answer">
-          <FitDrawing unit={shown} cover={fit?.cover} design={design === "Slat" ? "Slat" : "Louvre"} active={active} />
+          <FitDrawing unit={shown} cover={fit?.cover} design={design === "Slat" ? "Slat" : "Louvre"} active={active} missing={method === "tape" ? missing : []} />
           <div className="answer" aria-live="polite">
             {fit && unit ? (
               <Answer unit={unit} onMeasure={() => setActive("d")} />
             ) : (
               <p className="answer-wait">
                 {method === "tape" && missing.length < 3
-                  ? `${missing.length === 1 ? "One" : "Two"} more to go: ${missing.map((a) => ({ w: "side to side", d: "out from the house", h: "ground to the top" })[a]).join(" and ")}.`
-                  : "This is an example. Your size shows here."}
+                  ? `${missing.length === 1 ? "One" : "Two"} more to go: ${missing.map((a) => AXIS_NAMES[a]).join(" and ")}.`
+                  : method === "photo" && photos.length
+                    ? "No size from the photo yet. Send it to us and we'll work it out, or try one of the other two ways."
+                    : "This is an example. Yours shows here once you've picked a way above."}
               </p>
             )}
           </div>
@@ -126,9 +129,10 @@ export function Finder() {
 }
 
 function Answer({ unit, onMeasure }: { unit: Dims; onMeasure: () => void }) {
-  const { design, model, method, update } = useStore();
+  const { design, model, measured, method, update } = useStore();
   const fit = fitCover(unit);
-  const looked = method !== "tape" && model;
+  const looked = measured.length < 3 && model;
+  const spare = fit.cover.h - unit.h;
   const over = fit.kind === "custom" ? fit.over.map((a) => ({ w: "wider", d: "further out from the wall", h: "taller" })[a]) : [];
   return (
     <>
@@ -156,9 +160,10 @@ function Answer({ unit, onMeasure }: { unit: Dims; onMeasure: () => void }) {
       <p>
         {fit.kind === "custom" && `Yours is ${over.length ? over.join(" and ") : "bigger"} than our standard sizes go, so we'd make one to fit. `}
         {looked && `Worked out from the maker's size for ${model}, with room for pipes and feet. `}
+        {fit.kind === "standard" && spare > 150 && `It would stand ${spare} mm taller than your unit; ask us about a lower one made to measure. `}
         We confirm every size with you before we make it.
       </p>
-      {looked && (
+      {looked && method !== "tape" && (
         <Tape
           label="Check one thing: out from the house"
           hint="We've allowed 100 mm behind the unit. Measure from the wall to its front if you can."
@@ -167,7 +172,7 @@ function Answer({ unit, onMeasure }: { unit: Dims; onMeasure: () => void }) {
           onActive={onMeasure}
           onChange={(mm) => {
             onMeasure();
-            update({ unit: { ...unit, d: mm } });
+            update({ unit: { ...unit, d: mm }, measured: [...new Set<Axis>([...measured, "d"])] });
           }}
         />
       )}
@@ -179,37 +184,25 @@ function Answer({ unit, onMeasure }: { unit: Dims; onMeasure: () => void }) {
 }
 
 function PhotoWay({ onMatch }: { onMatch: (m: Match) => void }) {
-  const { photos, setPhotos, model, unit, update } = useStore();
-  const [state, setState] = useState<"idle" | "opening" | "reading" | "read" | "unread">("idle");
-  const [error, setError] = useState("");
-  const input = useId();
+  const { photos, model, unit, update } = useStore();
+  const [state, setState] = useState<"idle" | "reading" | "read" | "unread">("idle");
   const found = state === "read" && unit;
   const possible = state === "read" && !unit ? findModels(model).matches : [];
 
-  const add = async (files: FileList | null) => {
-    if (!files?.length) return;
-    setError("");
-    setState("opening");
-    try {
-      const added = await Promise.all([...files].slice(0, 4).map(readPhoto));
-      setPhotos((p) => [...p, ...added].slice(0, 4));
-      if (unit && model) return setState("read");
-      setState("reading");
-      for (const photo of added) {
-        const label = await readLabel(photo);
-        if (!label) continue;
-        const name = [label.brand, label.model].filter(Boolean).join(" ");
-        update({ model: name });
-        const { matches } = findModels(name);
-        const oneSize = matches.every((m) => m.unit.body === matches[0].unit.body);
-        if (matches.length && oneSize) onMatch(matches[0]);
-        return setState("read");
-      }
-      setState("unread");
-    } catch (e) {
-      setState("idle");
-      setError(e instanceof Error ? e.message : "That didn't open. Try another photo.");
+  const read = async (added: Photo[]) => {
+    if (unit && model) return setState("read");
+    setState("reading");
+    for (const photo of added) {
+      const label = await readLabel(photo);
+      if (!label) continue;
+      const name = [label.brand, label.model].filter(Boolean).join(" ");
+      update({ model: name });
+      const { matches } = findModels(name);
+      const oneSize = matches.every((m) => m.unit.body === matches[0].unit.body);
+      if (matches.length && oneSize) onMatch(matches[0]);
+      return setState("read");
     }
+    setState("unread");
   };
 
   return (
@@ -219,32 +212,13 @@ function PhotoWay({ onMatch }: { onMatch: (m: Match) => void }) {
           <LabelPicture />
           <div>
             <h3>Snap the label on the outdoor unit</h3>
-            <p>It's a sticker, usually on the side near the pipes. The model number on it tells us the size.</p>
+            <p>It's a sticker, usually on the side near the pipes. We read the model number off it and look up the size.</p>
           </div>
         </div>
       )}
-      {photos.length > 0 && (
-        <ul className="thumbs">
-          {photos.map((p) => (
-            <li key={p.id}>
-              <img src={p.url} alt={p.name} />
-              <button type="button" onClick={() => setPhotos((all) => all.filter((x) => x.id !== p.id))} aria-label={`Remove ${p.name}`}>
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {photos.length < 4 && (
-        <p>
-          <input className="sr-only" id={input} type="file" accept="image/*" multiple onChange={(e) => void add(e.target.files).finally(() => (e.target.value = ""))} />
-          <label className={photos.length ? "button button-plain" : "button"} htmlFor={input}>
-            {photos.length ? "Add another photo" : "Take or choose a photo"}
-          </label>
-        </p>
-      )}
+      <PhotoList />
+      <PhotoButton label={photos.length ? "Add another photo" : "Take or choose a photo"} plain={photos.length > 0} onAdded={(added) => void read(added)} />
       <div aria-live="polite">
-        {state === "opening" && <p className="note">Opening your photo…</p>}
         {state === "reading" && <p className="note">Reading the label…</p>}
         {state === "unread" && (
           <p className="note">
@@ -265,7 +239,6 @@ function PhotoWay({ onMatch }: { onMatch: (m: Match) => void }) {
               ))}
           </ReadBack>
         )}
-        {error && <p className="note">{error}</p>}
       </div>
       {!found && <p className="tip">Got a second? Tape a sheet of A4 to the front of the unit and take one from further back. We can scale the rest off the paper.</p>}
     </>
@@ -281,7 +254,7 @@ function ReadBack({ children }: { children: ReactNode }) {
         We read <strong>{model}</strong>. Is that right?
       </p>
       {children}
-      <button type="button" className="link" onClick={() => update({ method: "model", unit: null })}>
+      <button type="button" className="link" onClick={() => update({ method: "model", unit: null, measured: [] })}>
         No, let me type it
       </button>
     </div>
@@ -311,7 +284,7 @@ function ModelWay({ onMatch }: { onMatch: (m: Match) => void }) {
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
-            update({ model: e.target.value, unit: null });
+            update({ model: e.target.value, unit: null, measured: [] });
           }}
         />
       </label>

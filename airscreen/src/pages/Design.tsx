@@ -1,7 +1,7 @@
 import { ColourPicker } from "../components/ColourPicker";
 import { Mark } from "../components/Logo";
 import { srcSet } from "../components/Picture";
-import { sizeCode, sizes, type DesignName } from "../data/covers";
+import { sizes, type DesignName } from "../data/covers";
 import { Built, Enquire } from "./Home";
 
 const copy = {
@@ -84,13 +84,13 @@ export function Design({ name }: { name: DesignName }) {
         </div>
       </section>
 
-      <Built />
+      <Built design={name} />
 
       <section className="section">
         <div className="wrap split">
           <div>
             <h2>Sizes</h2>
-            <p>Width × depth × height in mm, outside. Anything else is made to measure.</p>
+            <p>Side to side × out from the house × ground to the top, in mm. Anything else is made to measure.</p>
             <p>
               <a href="/fit">Work out which one is yours</a>
             </p>
@@ -100,8 +100,8 @@ export function Design({ name }: { name: DesignName }) {
               <thead>
                 <tr>
                   <th scope="col">Size</th>
-                  <th scope="col">Cover</th>
-                  <th scope="col">Code</th>
+                  <th scope="col">Fits a heat pump up to</th>
+                  <th scope="col">Cover, outside</th>
                 </tr>
               </thead>
               <tbody>
@@ -109,9 +109,11 @@ export function Design({ name }: { name: DesignName }) {
                   <tr key={s.name}>
                     <th scope="row">{s.name}</th>
                     <td>
+                      {s.max.w} × {s.max.d} × {s.max.h}
+                    </td>
+                    <td>
                       {s.cover.w} × {s.cover.d} × {s.cover.h}
                     </td>
-                    <td>{sizeCode(s, name)}</td>
                   </tr>
                 ))}
               </tbody>

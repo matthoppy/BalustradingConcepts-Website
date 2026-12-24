@@ -6,6 +6,7 @@ import { Hero } from "../components/Hero";
 import { Mark } from "../components/Logo";
 import { Picture } from "../components/Picture";
 import { SizeLineup } from "../components/SizeLineup";
+import type { DesignName } from "../data/covers";
 
 const detail = { width: 1400, height: 1050, widths: [800, 1400], sizes: "(min-width: 800px) 50vw, 100vw" };
 
@@ -17,7 +18,7 @@ export function Home() {
       <section className="section" id="fit">
         <div className="wrap">
           <h2>Find your size</h2>
-          <p className="lead">Three ways to do it. Use whichever is easiest; you only need one.</p>
+          <p className="lead">Three ways to do it. Start with whichever is easiest.</p>
           <Finder />
         </div>
       </section>
@@ -100,19 +101,20 @@ export function Home() {
   );
 }
 
-export function Built() {
+export function Built({ design = "Louvre" }: { design?: DesignName }) {
+  const slat = design === "Slat";
   return (
     <section className="section section-ink">
       <div className="wrap built">
         <div className="built-main">
-          <Picture {...detail} name="service" alt="The front panel lifted away from the cover, with the heat pump behind it" />
+          <Picture {...detail} name={slat ? "service-slat" : "service"} alt="The front panel lifted away from the cover, with the heat pump behind it" />
           <h2>The front lifts off for a service</h2>
-          <p>The front panel and the lid come off without shifting the rest of the cover, so your technician can get straight to the unit, the valves and the pipes.</p>
+          <p>The front panel comes away without shifting the rest of the cover, so your technician can get straight to the unit. The lid comes off too when they need it.</p>
         </div>
         <div className="built-side">
-          <Picture {...detail} name="detail-foot" alt="A corner post of the cover on its concrete pad, with a domed nut tucked behind it" />
+          <Picture {...detail} name={slat ? "foot-slat" : "detail-foot"} alt="A corner post of the cover on its concrete pad, with a domed nut tucked behind it" />
           <h3>Fixings on the inside</h3>
-          <p>Each post bolts down with a domed nut tucked in behind it, and the joins are fixed from behind too. The faces you look at stay clean.</p>
+          <p>Each post bolts down with a domed nut on its inside edge, and the joins are fixed from behind. The faces you look at stay clean.</p>
         </div>
       </div>
     </section>

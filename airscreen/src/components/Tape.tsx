@@ -6,7 +6,7 @@ interface Props {
   value: number;
   min: number;
   max: number;
-  /** Not set yet: the number shown is only an example. */
+  /** Not set yet: the blade waits at an example size and the number stays blank. */
   example?: boolean;
   onChange: (mm: number) => void;
   onActive?: () => void;
@@ -78,7 +78,7 @@ export function Tape({ label, hint, value, min, max, example, onChange, onActive
             inputMode="numeric"
             aria-describedby={`${id}-hint`}
             value={example ? "" : value || ""}
-            placeholder={String(value)}
+            placeholder="?"
             min={min}
             max={max}
             step={STEP}

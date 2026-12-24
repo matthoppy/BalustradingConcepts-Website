@@ -7,7 +7,7 @@ export function Fit() {
       <section className="section section-first" id="fit">
         <div className="wrap">
           <h1>Find your size</h1>
-          <p className="lead">Stand by your heat pump with your phone. Snap the label, type the model number, or measure it. You only need one.</p>
+          <p className="lead">Stand by your heat pump with your phone. Snap the label, type the model number, or measure it.</p>
           <Finder />
         </div>
       </section>
@@ -29,7 +29,9 @@ export function Fit() {
             </div>
             <div>
               <dt>On wall brackets, or two together?</dt>
-              <dd>Skip the measuring and send a photo from further back. We'll come back to you with what we need.</dd>
+              <dd>
+                Skip the measuring and <a href="#enquire">send a photo</a> from further back. We'll come back to you with what we need.
+              </dd>
             </div>
           </dl>
         </div>

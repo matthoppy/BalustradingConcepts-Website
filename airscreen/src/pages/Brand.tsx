@@ -13,7 +13,7 @@ const palette = [
   { name: "Ink", hex: "#1D2123", rgb: "29 33 35", use: "Logo, words, dark panels. Taken from the powder-coated cover." },
   { name: "Weatherboard", hex: "#EDF0EF", rgb: "237 240 239", use: "The ground everything sits on." },
   { name: "Clean white", hex: "#F8FAF9", rgb: "248 250 249", use: "Panels, and words on dark." },
-  { name: "Tape yellow", hex: "#FFC21A", rgb: "255 194 26", use: "Measuring, and the one thing to press. Never for words on white." },
+  { name: "Tape yellow", hex: "#FFC21A", rgb: "255 194 26", use: "Measuring, the one thing to press, and big brand backgrounds like the one above. Never for words on white." },
 ];
 
 export function Brand() {
@@ -64,14 +64,14 @@ export function Brand() {
               <Mark className="brand-mark" kind="louvre" />
             </div>
             <h3>Louvre</h3>
-            <p>Only next to the word Louvre, never on its own.</p>
+            <p>Two posts, blades between them, lid on top. Always next to the word Louvre.</p>
           </div>
           <div>
             <div className="brand-tile on-paper">
               <Mark className="brand-mark" kind="slat" />
             </div>
             <h3>Slat</h3>
-            <p>Only next to the word Slat, never on its own.</p>
+            <p>Upright slats under the same lid. Always next to the word Slat.</p>
           </div>
         </div>
       </section>
@@ -108,7 +108,7 @@ export function Brand() {
                 <img src="/brand/airscreen-logo-endorsed-ink.svg" alt="AirScreen by Balustrading Concepts" />
               </div>
               <h3>With the company name</h3>
-              <p>Quotes, invoices and anywhere people meet AirScreen for the first time.</p>
+              <p>Quotes, invoices, signs and ads. At least 40 px high on screen or 14 mm in print, so the small line stays readable.</p>
             </div>
             <div>
               <h3>Give it room</h3>

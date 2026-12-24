@@ -28,8 +28,8 @@ export function SizeLineup() {
           <thead>
             <tr>
               <th scope="col">Size</th>
+              <th scope="col">Fits a heat pump up to</th>
               <th scope="col">Cover, outside</th>
-              <th scope="col">Biggest heat pump</th>
             </tr>
           </thead>
           <tbody>
@@ -37,10 +37,10 @@ export function SizeLineup() {
               <tr key={s.name}>
                 <th scope="row">{s.name}</th>
                 <td>
-                  {s.cover.w} × {s.cover.d} × {s.cover.h}
+                  {s.max.w} × {s.max.d} × {s.max.h}
                 </td>
                 <td>
-                  {s.max.w} × {s.max.d} × {s.max.h}
+                  {s.cover.w} × {s.cover.d} × {s.cover.h}
                 </td>
               </tr>
             ))}
@@ -48,8 +48,8 @@ export function SizeLineup() {
         </table>
       </div>
       <p className="small">
-        Width × depth × height in mm. Measure your heat pump with its pipes and feet, and depth from the wall. Bigger than these, or a tricky spot?{" "}
-        <a href={site.phoneHref}>Call us</a> or send a photo, and we'll make one to measure.
+        Side to side × out from the house × ground to the top, in mm, with the pipes and feet counted. Bigger than these, or a tricky spot?{" "}
+        <a href={site.phoneHref}>Call us</a> or <a href="#enquire">send a photo</a>, and we'll make one to measure.
       </p>
     </>
   );

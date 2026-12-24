@@ -2,8 +2,10 @@ import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useRef, useState, type FormEvent } from "react";
 import { colours } from "../data/covers";
 import { isLive, site } from "../data/site";
-import { coverText, sendEnquiry, type Contact } from "../lib/enquiry";
+import { coverText, sendEnquiry, sizeSource, type Contact } from "../lib/enquiry";
+import { dimsText } from "../lib/fit";
 import { useStore, type Selection } from "../lib/store";
+import { PhotoButton, PhotoList } from "./Photos";
 
 /** The balustrading.co.nz widget. This site's address has to be added to it before going live. */
 const TURNSTILE_SITE_KEY = "0x4AAAAAADOAJJhmHWvuf7PX";
@@ -54,22 +56,28 @@ export function EnquiryForm() {
             <dt>Cover</dt>
             <dd>{unit ? coverText(store) : photos.length ? "We'll work it out from your photo" : "Not sized yet"}</dd>
           </div>
-          {model && (
+          {(unit || model) && (
             <div>
               <dt>Heat pump</dt>
-              <dd>{model}</dd>
+              <dd>
+                {model}
+                {unit && (
+                  <>
+                    <span>{dimsText(unit)}</span>
+                    <small>{sizeSource(store)}.</small>
+                  </>
+                )}
+              </dd>
             </div>
           )}
-          <div>
-            <dt>Photos</dt>
-            <dd>{photos.length ? (photos.length === 1 ? "1 photo" : `${photos.length} photos`) : "None"}</dd>
-          </div>
         </dl>
         {!unit && !photos.length && (
           <p>
-            <a href="/fit">Size it first</a>, or just send your details and we'll sort the size with you.
+            <a href="/fit">Size it first</a>, or add a photo and we'll work it out.
           </p>
         )}
+        <PhotoList />
+        <PhotoButton plain label={photos.length ? "Add another photo" : "Add a photo"} />
       </div>
 
       <div className="fields">
@@ -107,11 +115,11 @@ export function EnquiryForm() {
           </select>
         </label>
         <label className="field">
-          <span>Supply</span>
-          <select name="supply" defaultValue="Not sure yet">
-            <option>Not sure yet</option>
-            <option>Flat-packed, I'll put it together</option>
-            <option>Installed (Auckland)</option>
+          <span>Do you want it installed?</span>
+          <select name="supply" defaultValue="Install: not sure yet">
+            <option value="Install: not sure yet">Not sure yet</option>
+            <option value="Installed (Auckland)">Yes, I'm in Auckland</option>
+            <option value="Flat-packed, customer puts it together">No, send it flat-packed</option>
           </select>
         </label>
         <label className="field">

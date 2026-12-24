@@ -7,7 +7,7 @@ const contact: Contact = { name: "Test", phone: "09", email: "t@example.com", su
 
 describe("buildEnquiry", () => {
   it("fills the fields the office dashboard shows", () => {
-    const picked: Selection = { method: "model", unit: { w: 870, d: 385, h: 775 }, model: "Mitsubishi Electric MUZ-AP50VG", design: "Louvre", colour: "Karaka" };
+    const picked: Selection = { method: "model", unit: { w: 870, d: 385, h: 775 }, measured: ["d"], model: "Mitsubishi Electric MUZ-AP50VG", design: "Louvre", colour: "Karaka" };
     const e = buildEnquiry(picked, contact, 2);
     expect(e).toMatchObject({ kind: "heatpump", source: "airscreen" });
     expect(e.fields).toMatchObject({ style: "Louvre", colour: "Karaka", unitWidth: "870", unitDepth: "385", unitHeight: "775", siteSuburb: "Avondale" });
@@ -17,7 +17,7 @@ describe("buildEnquiry", () => {
   });
 
   it("still sends when nothing was measured", () => {
-    const e = buildEnquiry({ method: "photo", unit: null, model: "", design: "Not sure", colour: "Black" }, contact, 1);
+    const e = buildEnquiry({ method: "photo", unit: null, measured: [], model: "", design: "Not sure", colour: "Black" }, contact, 1);
     expect(e.fields.knownSize).toBe("To be worked out");
     expect(e.message).toContain("Heat pump size: not given");
   });

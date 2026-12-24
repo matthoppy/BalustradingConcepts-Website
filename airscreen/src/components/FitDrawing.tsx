@@ -7,6 +7,8 @@ interface Props {
   design?: DesignName;
   active?: Axis | null;
   showDims?: boolean;
+  /** Measurements still to be taken: marked "?" instead of the example number. */
+  missing?: Axis[];
 }
 
 // The view: along the wall runs right and slightly down, out from the wall runs left and down, up is up.
@@ -53,8 +55,10 @@ function Label({ at, text, on }: { at: [number, number]; text: string; on: boole
 }
 
 /** The heat pump on its wall, with tapes on the three measurements and the cover drawn around it to scale. */
-export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = true }: Props) {
+export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = true, missing = [] }: Props) {
   const { w, d, h } = unit;
+  // The unit itself, then the valves and pipes on its right-hand end.
+  const body = w - 70;
   const back = Math.max(20, d - Math.min(300, d * 0.78));
   const c = cover ?? { w: w + 125, d: d + 90, h: h + 25 };
   const side = (c.w - w) / 2;
@@ -70,7 +74,8 @@ export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = 
   const top = AY * x0 - (H + 130);
   const bottom = AY * x1 + BY * (D + 250) + 70;
 
-  const fan = Math.min(w * 0.36, (h - 60) * 0.42);
+  const valve = back + (d - back) * 0.45;
+  const fan = Math.min(body * 0.38, (h - 60) * 0.42);
   const bladeCount = Math.max(5, Math.round((c.h - 60) / 88));
   const slatCount = Math.max(8, Math.round((c.w - 104) / 83));
 
@@ -88,21 +93,28 @@ export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = 
       </g>
 
       {/* The heat pump */}
-      <polygon points={poly([20, back, 0], [w - 10, back, 0], [w - 10, d + 10, 0], [20, d + 10, 0])} fill="var(--ink)" opacity={0.18} />
-      <polygon points={poly([w, back, 50], [w, d, 50], [w, d, h], [w, back, h])} fill="#cfd5d3" />
-      <polygon points={poly([0, back, h], [w, back, h], [w, d, h], [0, d, h])} fill="#fff" />
-      <polygon points={poly([0, d, 50], [w, d, 50], [w, d, h], [0, d, h])} fill="#f0f3f2" />
+      <polygon points={poly([20, back, 0], [body - 10, back, 0], [body - 10, d + 10, 0], [20, d + 10, 0])} fill="var(--ink)" opacity={0.18} />
+      <polygon points={poly([body, back, 50], [body, d, 50], [body, d, h], [body, back, h])} fill="#cfd5d3" />
+      <polygon points={poly([0, back, h], [body, back, h], [body, d, h], [0, d, h])} fill="#fff" />
+      <polygon points={poly([0, d, 50], [body, d, 50], [body, d, h], [0, d, h])} fill="#f0f3f2" />
       <g transform={alongWall(d)}>
-        <circle cx={w * 0.4} cy={50 + (h - 50) / 2} r={fan} fill="#dfe4e2" stroke="#aeb7b4" strokeWidth={8} />
+        <circle cx={body * 0.42} cy={50 + (h - 50) / 2} r={fan} fill="#dfe4e2" stroke="#aeb7b4" strokeWidth={8} />
         {[0.72, 0.46, 0.2].map((r) => (
-          <circle key={r} cx={w * 0.4} cy={50 + (h - 50) / 2} r={fan * r} fill="none" stroke="#aeb7b4" strokeWidth={7} />
+          <circle key={r} cx={body * 0.42} cy={50 + (h - 50) / 2} r={fan * r} fill="none" stroke="#aeb7b4" strokeWidth={7} />
         ))}
-        <path d={`M${w * 0.8} 50V${h}`} stroke="#c3cac8" strokeWidth={5} />
-        <path d={`M${w * 0.12} 0h70v50h-70zM${w * 0.78} 0h70v50h-70z`} fill="#8b9491" />
+        <path d={`M${body * 0.84} 50V${h}`} stroke="#c3cac8" strokeWidth={5} />
+        <path d={`M${body * 0.12} 0h70v50h-70zM${body * 0.8} 0h70v50h-70z`} fill="#8b9491" />
       </g>
-      <g transform={end(w)}>
-        <path d={`M${back + (d - back) * 0.35} 130h70v90h-70z`} fill="#aeb7b4" />
+      {/* Valve cover, and the two pipes going back into the wall */}
+      <g fill="none" stroke="#6d7774" strokeWidth={26} strokeLinecap="round" strokeLinejoin="round">
+        {[0, 1].map((i) => (
+          <polyline key={i} points={poly([body + 30, valve, 165 + i * 75], [w - 13, valve, 165 + i * 75], [w - 13, valve - 45, 165 + i * 75], [w - 13, 0, 165 + i * 75])} />
+        ))}
       </g>
+      <polygon points={poly([body, valve - 55, 110], [body + 45, valve - 55, 110], [body + 45, valve + 55, 110], [body, valve + 55, 110])} fill="#8b9491" />
+      <polygon points={poly([body + 45, valve - 55, 110], [body + 45, valve + 55, 110], [body + 45, valve + 55, 300], [body + 45, valve - 55, 300])} fill="#aeb7b4" />
+      <polygon points={poly([body, valve - 55, 300], [body + 45, valve - 55, 300], [body + 45, valve + 55, 300], [body, valve + 55, 300])} fill="#e3e8e6" />
+      <polygon points={poly([body, valve + 55, 110], [body + 45, valve + 55, 110], [body + 45, valve + 55, 300], [body, valve + 55, 300])} fill="#c3cac8" />
 
       {/* The cover around it */}
       {cover && (
@@ -132,6 +144,13 @@ export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = 
       {/* The three tapes */}
       {showDims && (
         <>
+          <g fill="none" stroke="var(--ink)" strokeWidth={5} strokeDasharray="16 12" opacity={0.55}>
+            <polyline points={poly([0, d, 0], [0, D + 105, 0])} />
+            <polyline points={poly([w, valve, 0], [w, D + 105, 0])} />
+            <polyline points={poly([body, d, 0], [x1 + 125, d, 0])} />
+            <polyline points={poly([0, d, h], [x0 - 70, D, h])} />
+            <polyline points={poly([0, d, 0], [x0 - 70, D, 0])} />
+          </g>
           <g transform={`${flat(0)} translate(0 ${D + 110})`}>
             <Blade length={w} wide={active === "w" ? 84 : 44} />
           </g>
@@ -141,9 +160,9 @@ export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = 
           <g transform={`${alongWall(D)} translate(${x0 - (active === "h" ? 124 : 104)} 0)`}>
             <Blade length={h} wide={active === "h" ? 64 : 36} vertical />
           </g>
-          <Label at={shift(point(w / 2, D + 110, 0), 0, 130)} text={String(w)} on={active === "w"} />
-          <Label at={shift(point(x1 + 130, d / 2, 0), 190, 40)} text={String(d)} on={active === "d"} />
-          <Label at={shift(point(x0 - 104, D, h / 2), -110, 0)} text={String(h)} on={active === "h"} />
+          <Label at={shift(point(w / 2, D + 110, 0), 0, 130)} text={missing.includes("w") ? "?" : String(w)} on={active === "w"} />
+          <Label at={shift(point(x1 + 130, d / 2, 0), 190, 40)} text={missing.includes("d") ? "?" : String(d)} on={active === "d"} />
+          <Label at={shift(point(x0 - 104, D, h / 2), -110, 0)} text={missing.includes("h") ? "?" : String(h)} on={active === "h"} />
         </>
       )}
     </svg>

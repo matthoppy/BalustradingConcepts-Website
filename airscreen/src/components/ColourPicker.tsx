@@ -34,13 +34,10 @@ export function ColourPicker({ only }: { only?: DesignName }) {
             onChange={(value) => update({ design: value })}
           />
         )}
-        <p className="colours-name" aria-live="polite">
-          {picked.name}
-        </p>
         <fieldset className="swatches">
           <legend className="sr-only">Colour</legend>
           {colours.map((c) => (
-            <label key={c.name} title={c.name}>
+            <label key={c.name}>
               <input
                 type="radio"
                 name={`colour-${only ?? "any"}`}
@@ -48,8 +45,8 @@ export function ColourPicker({ only }: { only?: DesignName }) {
                 checked={c.name === picked.name}
                 onChange={() => update(only ? { colour: c.name, design: only } : { colour: c.name })}
               />
-              <span style={{ background: c.hex }} />
-              <span className="sr-only">{c.name}</span>
+              <i style={{ background: c.hex }} />
+              <span>{c.name}</span>
             </label>
           ))}
         </fieldset>

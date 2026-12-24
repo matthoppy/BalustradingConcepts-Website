@@ -1,5 +1,5 @@
 import { sizeCode } from "../data/covers";
-import { dimsText, fitCover } from "./fit";
+import { AXIS_NAMES, dimsText, fitCover } from "./fit";
 import { joinPhotos, type Photo } from "./photos";
 import type { Selection } from "./store";
 
@@ -16,13 +16,19 @@ export interface Contact {
   notes: string;
 }
 
-const METHOD_TEXT = { photo: "photo of the label", model: "model number", tape: "tape measure" } as const;
+/** Where the heat pump's size came from, so nobody takes a data-sheet guess for a measurement. */
+export function sizeSource({ measured }: Selection): string {
+  if (measured.length === 3) return "Measured by you";
+  if (!measured.length) return "From the maker's size, with room for pipes and feet";
+  return `From the maker's size. You measured ${measured.map((a) => AXIS_NAMES[a]).join(" and ")}`;
+}
 
-export function coverText(selection: Selection): string {
+/** The cover in words. The office also gets our size code. */
+export function coverText(selection: Selection, withCode = false): string {
   if (!selection.unit) return "To be worked out";
   const fit = fitCover(selection.unit);
   if (fit.kind === "custom") return `Made to measure, about ${dimsText(fit.cover)}`;
-  const code = selection.design === "Not sure" ? "" : ` (${sizeCode(fit.size, selection.design)})`;
+  const code = !withCode || selection.design === "Not sure" ? "" : ` (${sizeCode(fit.size, selection.design)})`;
   return `${fit.size.name}${code}, ${dimsText(fit.cover)}`;
 }
 
@@ -31,7 +37,7 @@ export function buildEnquiry(selection: Selection, contact: Contact, photoCount:
   const { unit } = selection;
   const notes = [
     selection.model && `Heat pump model: ${selection.model}`,
-    unit && `Sizes from: ${METHOD_TEXT[selection.method]}. Depth is from the wall to the front of the unit.`,
+    unit && `Sizes: ${sizeSource(selection).replace(/\byou\b/gi, "the customer")}. Depth is from the wall to the front of the unit.`,
     photoCount > 1 && `${photoCount} photos joined into one picture.`,
     contact.notes,
   ]
@@ -45,7 +51,7 @@ export function buildEnquiry(selection: Selection, contact: Contact, photoCount:
     unitWidth: unit ? String(unit.w) : "",
     unitDepth: unit ? String(unit.d) : "",
     unitHeight: unit ? String(unit.h) : "",
-    knownSize: coverText(selection),
+    knownSize: coverText(selection, true),
     siteSuburb: contact.suburb,
     otherNotes: notes,
   };

@@ -1,7 +1,7 @@
 // Drawn once from the brand files in public/brand. The marks sit on a 7 × 7 grid.
 export const markPaths = {
   both: "M0 0h7v1h-7zM0 2h3v1h-3zM0 4h3v1h-3zM0 6h3v1h-3zM4 2h1v5h-1zM6 2h1v5h-1z",
-  louvre: "M0 0h7v1h-7zM0 2h7v1h-7zM0 4h7v1h-7zM0 6h7v1h-7z",
+  louvre: "M0 0h7v1h-7zM2 2h3v1h-3zM2 4h3v1h-3zM2 6h3v1h-3zM0 2h1v5h-1zM6 2h1v5h-1z",
   slat: "M0 0h7v1h-7zM0 2h1v5h-1zM2 2h1v5h-1zM4 2h1v5h-1zM6 2h1v5h-1z",
 };
 

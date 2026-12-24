@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { DesignName, Dims } from "../data/covers";
+import type { Axis } from "./fit";
 import type { Photo } from "./photos";
 
 export type Method = "photo" | "model" | "tape";
@@ -8,6 +9,8 @@ export interface Selection {
   method: Method;
   /** The heat pump as it sits, or null until something is measured or looked up. */
   unit: Dims | null;
+  /** Which of the three sizes they measured themselves. The rest come from the maker's data sheet. */
+  measured: Axis[];
   /** The model the size came from, or what they typed. */
   model: string;
   design: DesignName | "Not sure";
@@ -20,7 +23,7 @@ interface Store extends Selection {
   setPhotos: (change: (photos: Photo[]) => Photo[]) => void;
 }
 
-const empty: Selection = { method: "photo", unit: null, model: "", design: "Louvre", colour: "Black" };
+const empty: Selection = { method: "photo", unit: null, measured: [], model: "", design: "Louvre", colour: "Black" };
 const KEY = "airscreen-selection";
 const StoreContext = createContext<Store | null>(null);
 

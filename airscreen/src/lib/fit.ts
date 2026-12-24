@@ -46,4 +46,7 @@ export const asInstalled = (body: Dims): Dims => ({
   h: upTo5(body.h + INSTALLED_ROOM.h),
 });
 
+/** The three measurements, in the same words everywhere. */
+export const AXIS_NAMES: Record<Axis, string> = { w: "side to side", d: "out from the house", h: "ground to the top" };
+
 export const dimsText = ({ w, d, h }: Dims) => `${w} mm wide, ${d} deep, ${h} high`;
