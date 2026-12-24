@@ -64,7 +64,7 @@ const HeatPumpCovers = () => {
     <>
       <Seo
         title="Heat Pump Covers Auckland | AirScreen Aluminium Louvre & Slat Covers"
-        description="AirScreen aluminium heat pump and air conditioner covers, designed and built in Auckland. Louvre or vertical slat, six standard sizes or made to measure, hidden fixings, removable front for servicing. Free quotes, installed across Auckland."
+        description="AirScreen aluminium heat pump and air conditioner covers, designed and built in Auckland. Louvre or vertical slat, six standard sizes or made to measure, hidden fixings, removable front for servicing. Send us an enquiry. Installed across Auckland."
         path="/heat-pump-covers"
         jsonLd={{
           "@context": "https://schema.org",
@@ -128,7 +128,7 @@ const HeatPumpCovers = () => {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" asChild>
-                  <a href="#quote">Get a Free Quote</a>
+                  <a href="#quote">Send an Enquiry</a>
                 </Button>
                 <Button variant="outline" size="lg" className="bg-white text-foreground hover:bg-white/90" asChild>
                   <a href="#styles">View Styles</a>
@@ -185,7 +185,7 @@ const HeatPumpCovers = () => {
 
                 <div className="mt-8">
                   <Button asChild className="w-full">
-                    <a href="#quote">Get a Free Quote</a>
+                    <a href="#quote">Send an Enquiry</a>
                   </Button>
                 </div>
               </div>
@@ -423,7 +423,7 @@ const HeatPumpCovers = () => {
                   Request a Heat Pump Cover Quote
                 </h2>
                 <p className="text-lg text-muted-foreground">
-                  Tell us your unit dimensions and preferences and we'll get back to you with a free quote.
+                  Tell us your unit dimensions and preferences and we'll get back to you with a quote.
                 </p>
               </div>
               <div className="bg-card p-6 sm:p-8 border border-border">

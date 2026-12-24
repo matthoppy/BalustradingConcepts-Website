@@ -36,7 +36,7 @@ const PoolFencing = () => {
     <>
       <Seo
         title="Glass Pool Fencing Auckland | NZBC F9 Compliant | Balustrading Concepts"
-        description="Frameless and semi-frameless glass pool fences for Auckland homes. NZBC F9 compliant with council sign-off documentation. Toughened safety glass. Free quotes."
+        description="Frameless and semi-frameless glass pool fences for Auckland homes. NZBC F9 compliant with council sign-off documentation. Toughened safety glass. Send us an enquiry."
         path="/pool-fencing"
         jsonLd={serviceJsonLd(
           "Glass Pool Fencing",
