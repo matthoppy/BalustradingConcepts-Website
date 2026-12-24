@@ -18,9 +18,7 @@ const trials: Trial[] = [
   { id: "charcoal", name: "Charcoal", tones: ["#1d2123", "#000000", "#343a3d"], dark: true },
   { id: "slate", name: "Slate blue", tones: ["#475866", "#384753", "#5b6d7c"], dark: true },
   { id: "bush", name: "Dark green", tones: ["#36493a", "#28382c", "#475d4c"], dark: true },
-  { id: "rust", name: "Dark red", tones: ["#6a3a30", "#532c24", "#7f4b40"], dark: true },
-  { id: "sand", name: "Sand", tones: ["#cdbb9a", "#bda985", "#dbccb0"], dark: false, drawn: "#8f7443" },
-  { id: "sage", name: "Sage", tones: ["#a9bba6", "#98ab95", "#bccbb9"], dark: false, drawn: "#5b7758" },
+  { id: "sand", name: "Sand", tones: ["#c6ae82", "#b69c6d", "#d5c09a"], dark: false, drawn: "#8f7443" },
   { id: "yellow", name: "Yellow (now)", tones: ["#ffc21a", "#f0b000", "#ffd04d"], dark: false },
 ];
 
@@ -43,21 +41,25 @@ ${
     : ""
 }
 ${
-  // With no colour at all, the tape becomes a steel rule.
+  // With no colour at all, the tapes become steel rules.
   t.id === "charcoal"
-    ? `.tape-window { --on-tape: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
-.tape-blade { background: linear-gradient(#ffffff, #e6eae8 35%, #cdd4d1); }
-.tape-window i { box-shadow: none; }`
+    ? `.tape-window { --on-tape: var(--ink); }
+.tape-blade { background: linear-gradient(#dde3e1, #bfc8c5 30%, #a7b1ae); }
+.tape-window i { box-shadow: none; }
+.fit-drawing { --tape: #ffffff; --on-tape: var(--ink); }
+.fit-drawing rect[fill="var(--tape)"] { stroke: var(--ink); stroke-width: 6; }`
     : ""
 }`;
 };
 
 const bar = `
 .trial { position: fixed; inset: auto 0 0; z-index: 9; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #ffffff; box-shadow: 0 -1px 0 #97a19e; font-size: 15px; }
-.trial p { min-width: 9.5em; text-align: center; font-weight: 600; }
+.trial p { min-width: 15em; text-align: center; }
+.trial p b { font-weight: 640; }
 .trial div { display: flex; }
 .trial button { width: 46px; height: 46px; padding: 6px; border: 0; background: none; cursor: pointer; }
 .trial button::before { content: ""; display: block; height: 100%; border-radius: 50%; background: var(--dot); }
+.trial button:last-child { margin-left: 18px; }
 .trial button[aria-pressed="true"]::before { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1d2123; }
 body { padding-bottom: 96px; }
 @media (max-width: 799px) {
@@ -81,7 +83,7 @@ export function startColourTrial() {
 
   const show = (t: Trial) => {
     style.textContent = bar + css(t);
-    label.textContent = t.name;
+    label.innerHTML = `Tap to try a colour: <b>${t.name}</b>`;
     for (const b of row.children) b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.id === t.id));
     sessionStorage.setItem(KEY, t.id);
   };
