@@ -9,6 +9,7 @@ import {
   designFields,
   geometry,
   isStainless,
+  hasCorners,
   isVre,
   money,
   normalise,
@@ -626,7 +627,7 @@ const HandrailDesigner = () => {
                   ["level", "Level ends top and bottom"],
                 ]}
               />
-              {!vre && <p className="hint">Each bend in the tube costs extra. The more bends in an order, the less each one costs.</p>}
+              {!vre && <p className="hint">Each level end is a corner in the rail, which costs extra.</p>}
             </>
           ) : (
             <div className="fields two">
@@ -671,6 +672,25 @@ const HandrailDesigner = () => {
               <Seg label="Top end" value={d.end} onChange={(end) => set({ end })} options={END_CHOICES.filter(([v]) => !(vre && v === "return"))} />
             </div>
           </div>
+          {hasCorners(d) && (
+            <div style={{ marginTop: 14 }}>
+              <span className="lab">Corners</span>
+              <Seg
+                label="Corners"
+                value={d.corners}
+                onChange={(corners) => set({ corners })}
+                options={[
+                  ["elbow", "Elbow joints"],
+                  ["bend", "Bent tube"],
+                ]}
+              />
+              <p className="hint">
+                {d.corners === "elbow"
+                  ? "A neat fitted joint at each corner."
+                  : "One smooth piece with no joints. It costs more because the tube goes out to be bent."}
+              </p>
+            </div>
+          )}
           <div className="row" style={{ marginTop: 14 }}>
             <div>
               <span className="lab">Colour</span>
