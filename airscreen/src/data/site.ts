@@ -12,7 +12,7 @@ export const site = {
 };
 
 /** Set VITE_SITE_URL once the site has its own domain. */
-export const siteUrl = (import.meta.env.VITE_SITE_URL ?? "https://airscreen.pages.dev").replace(/\/$/, "");
+export const siteUrl = (import.meta.env.VITE_SITE_URL ?? "https://airscreen-yjk.pages.dev").replace(/\/$/, "");
 
 /**
  * Off until the site is approved to go live: the form then checks everything

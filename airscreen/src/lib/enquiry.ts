@@ -21,9 +21,9 @@ const METHOD_TEXT = { photo: "photo of the label", model: "model number", tape: 
 export function coverText(selection: Selection): string {
   if (!selection.unit) return "To be worked out";
   const fit = fitCover(selection.unit);
-  if (fit.kind === "custom") return `Made to measure, about ${dimsText(fit.cover)} mm`;
+  if (fit.kind === "custom") return `Made to measure, about ${dimsText(fit.cover)}`;
   const code = selection.design === "Not sure" ? "" : ` (${sizeCode(fit.size, selection.design)})`;
-  return `${fit.size.name}${code}, ${dimsText(fit.cover)} mm`;
+  return `${fit.size.name}${code}, ${dimsText(fit.cover)}`;
 }
 
 /** The enquiry in the shape the office dashboard already understands (kind "heatpump"). */
@@ -61,7 +61,7 @@ export function buildEnquiry(selection: Selection, contact: Contact, photoCount:
     `Colour: ${fields.colour}`,
     `Supply: ${fields.requirement}`,
     `How many: ${fields.quantity}`,
-    unit ? `Heat pump as it sits: ${dimsText(unit)} mm` : "Heat pump size: not given",
+    unit ? `Heat pump as it sits: ${dimsText(unit)}` : "Heat pump size: not given",
     `Cover: ${fields.knownSize}`,
     "",
     notes || "No other notes",

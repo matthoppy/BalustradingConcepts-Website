@@ -8,23 +8,23 @@ const copy = {
   Louvre: {
     lead: "Angled aluminium blades, right across the front and both sides.",
     points: [
-      ["Hides more", "Each blade slopes down in front of the next gap, so from the path you mostly see cover."],
+      ["Level lines", "The blades run the same way as weatherboards and decking, so the cover sits quietly beside them."],
       ["Sheds the rain", "Water runs off the lid and down the blades to the ground."],
-      ["Open to the air", "Gaps between the blades on three sides, open at the back against the house."],
+      ["The wider gaps", "There's more space between the blades than between the slats. Up close, you'll see a little of the unit through them."],
     ],
-    facts: ["70 mm blades, about 88 mm apart", "Lid with a slight fall", "Open underneath, no bottom rail"],
-    other: { href: "/slat", label: "Slat", text: "Prefer upright lines? Have a look at" },
+    facts: ["70 mm blades at about 90 mm centres", "Lid with a slight fall", "Open underneath, no bottom rail"],
+    other: { href: "/slat", label: "Slat", text: "Want it more closed in? Have a look at" },
     alt: "A black AirScreen Louvre over a heat pump beside a white weatherboard house",
   },
   Slat: {
-    lead: "Slim upright slats with even gaps, on the same frame as the Louvre.",
+    lead: "Upright slats with slim, even gaps, on the same frame as the Louvre.",
     points: [
-      ["Lighter to look at", "Upright lines that sit well beside batten screens, fencing and vertical cladding."],
-      ["Even gaps all round", "Slats and gaps on the front and both sides, open at the back against the house."],
-      ["Honest about it", "You'll catch a little of the unit between the slats. If you want it hidden as much as possible, go for the Louvre."],
+      ["Hides the most", "The gaps are slim, so from the path you mostly see slats."],
+      ["Goes with battens", "Upright lines sit well beside batten screens, fencing and vertical cladding."],
+      ["Gaps set for your unit", "Slat is the newer of the two. We settle the final gap with your heat pump in mind before we make it."],
     ],
-    facts: ["65 mm slats, about 18 mm apart", "Lid with a slight fall", "Same lift-off front and lid as the Louvre"],
-    other: { href: "/louvre", label: "Louvre", text: "Want it to hide more? Have a look at" },
+    facts: ["Flat slats on the front and both sides", "Lid with a slight fall", "Same lift-off front and lid as the Louvre"],
+    other: { href: "/louvre", label: "Louvre", text: "Prefer level lines and wider gaps? Have a look at" },
     alt: "A black AirScreen Slat over a heat pump beside a white weatherboard house",
   },
 } as const;

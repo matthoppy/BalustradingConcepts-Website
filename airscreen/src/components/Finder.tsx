@@ -26,7 +26,7 @@ const methods: { value: Method; label: string }[] = [
 ];
 
 export function Finder() {
-  const { method, unit, model, design, update } = useStore();
+  const { method, unit, design, update } = useStore();
   const [active, setActive] = useState<Axis | null>(null);
   const [draft, setDraft] = useState<Dims>(EXAMPLE);
   const [touched, setTouched] = useState<Record<Axis, boolean>>({ w: false, d: false, h: false });
@@ -104,28 +104,13 @@ export function Finder() {
               )}
             </div>
           )}
-          {method !== "tape" && unit && model && (
-            <div className="check-wall">
-              <Tape
-                label="Check one thing: out from the house"
-                hint="We've allowed 100 mm behind the unit. Measure from the wall to its front if you can."
-                value={unit.d}
-                {...LIMITS.d}
-                onActive={() => setActive("d")}
-                onChange={(mm) => {
-                  setActive("d");
-                  update({ unit: { ...unit, d: mm } });
-                }}
-              />
-            </div>
-          )}
         </div>
 
         <div className="finder-answer">
           <FitDrawing unit={shown} cover={fit?.cover} design={design === "Slat" ? "Slat" : "Louvre"} active={active} />
           <div className="answer" aria-live="polite">
             {fit && unit ? (
-              <Answer unit={unit} />
+              <Answer unit={unit} onMeasure={() => setActive("d")} />
             ) : (
               <p className="answer-wait">
                 {method === "tape" && missing.length < 3
@@ -140,7 +125,7 @@ export function Finder() {
   );
 }
 
-function Answer({ unit }: { unit: Dims }) {
+function Answer({ unit, onMeasure }: { unit: Dims; onMeasure: () => void }) {
   const { design, model, method, update } = useStore();
   const fit = fitCover(unit);
   const looked = method !== "tape" && model;
@@ -166,13 +151,26 @@ function Answer({ unit }: { unit: Dims }) {
       </div>
       <p className="answer-size">
         {fit.kind === "custom" && "About "}
-        {dimsText(fit.cover)} mm
+        {dimsText(fit.cover)}
       </p>
       <p>
         {fit.kind === "custom" && `Yours is ${over.length ? over.join(" and ") : "bigger"} than our standard sizes go, so we'd make one to fit. `}
         {looked && `Worked out from the maker's size for ${model}, with room for pipes and feet. `}
         We confirm every size with you before we make it.
       </p>
+      {looked && (
+        <Tape
+          label="Check one thing: out from the house"
+          hint="We've allowed 100 mm behind the unit. Measure from the wall to its front if you can."
+          value={unit.d}
+          {...LIMITS.d}
+          onActive={onMeasure}
+          onChange={(mm) => {
+            onMeasure();
+            update({ unit: { ...unit, d: mm } });
+          }}
+        />
+      )}
       <a className="button" href="#enquire">
         Ask for a price
       </a>
@@ -185,6 +183,7 @@ function PhotoWay({ onMatch }: { onMatch: (m: Match) => void }) {
   const [state, setState] = useState<"idle" | "opening" | "reading" | "read" | "unread">("idle");
   const [error, setError] = useState("");
   const input = useId();
+  const found = state === "read" && unit;
   const possible = state === "read" && !unit ? findModels(model).matches : [];
 
   const add = async (files: FileList | null) => {
@@ -197,9 +196,9 @@ function PhotoWay({ onMatch }: { onMatch: (m: Match) => void }) {
       if (unit && model) return setState("read");
       setState("reading");
       for (const photo of added) {
-        const found = await readLabel(photo);
-        if (!found) continue;
-        const name = [found.brand, found.model].filter(Boolean).join(" ");
+        const label = await readLabel(photo);
+        if (!label) continue;
+        const name = [label.brand, label.model].filter(Boolean).join(" ");
         update({ model: name });
         const { matches } = findModels(name);
         const oneSize = matches.every((m) => m.unit.body === matches[0].unit.body);
@@ -215,13 +214,15 @@ function PhotoWay({ onMatch }: { onMatch: (m: Match) => void }) {
 
   return (
     <>
-      <div className="photo-way">
-        <LabelPicture />
-        <div>
-          <h3>Snap the label on the outdoor unit</h3>
-          <p>It's a sticker, usually on the side near the pipes. The model number on it tells us the size.</p>
+      {!found && (
+        <div className="photo-way">
+          <LabelPicture />
+          <div>
+            <h3>Snap the label on the outdoor unit</h3>
+            <p>It's a sticker, usually on the side near the pipes. The model number on it tells us the size.</p>
+          </div>
         </div>
-      </div>
+      )}
       {photos.length > 0 && (
         <ul className="thumbs">
           {photos.map((p) => (
@@ -266,7 +267,7 @@ function PhotoWay({ onMatch }: { onMatch: (m: Match) => void }) {
         )}
         {error && <p className="note">{error}</p>}
       </div>
-      <p className="tip">Got a second? Tape a sheet of A4 to the front of the unit and take one from further back. We can scale the rest off the paper.</p>
+      {!found && <p className="tip">Got a second? Tape a sheet of A4 to the front of the unit and take one from further back. We can scale the rest off the paper.</p>}
     </>
   );
 }

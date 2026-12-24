@@ -550,6 +550,25 @@ textarea {
     margin-top: 32px;
   }
 }
+@media (min-width: 900px) {
+  /* Photo and model number are short, so the answer goes under them with the drawing alongside. */
+  .finder-body:not(:has(.finder-ask-tape)) {
+    grid-template-rows: auto 1fr;
+    row-gap: 24px;
+  }
+  .finder-body:not(:has(.finder-ask-tape)) .finder-answer {
+    display: contents;
+  }
+  .finder-body:not(:has(.finder-ask-tape)) .fit-drawing {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    border-radius: var(--radius);
+  }
+  .finder-body:not(:has(.finder-ask-tape)) .answer {
+    background: var(--white);
+    border-radius: var(--radius);
+  }
+}
 .photo-way {
   display: grid;
   grid-template-columns: 116px 1fr;
@@ -814,8 +833,16 @@ textarea {
   margin-top: 10px;
   color: var(--soft);
 }
+.answer .tape {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.answer .tape-row > button {
+  background: var(--paper);
+}
 .answer .button {
-  margin-top: 20px;
+  margin-top: 22px;
 }
 
 /* The two designs */
@@ -942,8 +969,15 @@ textarea {
 .lineup {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px clamp(10px, 2vw, 32px);
-  margin-top: 32px;
+  gap: 24px clamp(10px, 2vw, 32px);
+  align-items: end;
+  margin-top: 36px;
+  font-size: 0.9em;
+  font-weight: 580;
+}
+.lineup svg {
+  width: 100%;
+  margin-bottom: 8px;
 }
 @media (min-width: 800px) {
   .lineup {
@@ -978,7 +1012,10 @@ textarea {
 }
 @media (max-width: 560px) {
   .sizes {
-    font-size: 0.88em;
+    font-size: 0.79em;
+  }
+  .sizes td {
+    white-space: nowrap;
   }
 }
 

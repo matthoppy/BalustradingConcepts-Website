@@ -46,4 +46,4 @@ export const asInstalled = (body: Dims): Dims => ({
   h: upTo5(body.h + INSTALLED_ROOM.h),
 });
 
-export const dimsText = ({ w, d, h }: Dims) => `${w} wide × ${d} deep × ${h} high`;
+export const dimsText = ({ w, d, h }: Dims) => `${w} mm wide, ${d} deep, ${h} high`;

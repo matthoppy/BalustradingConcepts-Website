@@ -35,14 +35,14 @@ export const routes: Record<string, Route> = {
   },
   "/louvre": {
     title: "AirScreen Louvre | Louvred heat pump cover",
-    description: "Angled aluminium louvres that screen your heat pump, shed the rain and leave gaps for air. Six standard sizes or made to measure.",
+    description: "Angled aluminium louvres that screen your heat pump and shed the rain. Six standard sizes or made to measure.",
     page: <Design name="Louvre" />,
     overPicture: true,
     start: { design: "Louvre" },
   },
   "/slat": {
     title: "AirScreen Slat | Slatted heat pump cover",
-    description: "Slim upright aluminium slats with even gaps, on the same lift-off frame as the Louvre. Six standard sizes or made to measure.",
+    description: "Upright aluminium slats with slim, even gaps, on the same lift-off frame as the Louvre. Six standard sizes or made to measure.",
     page: <Design name="Slat" />,
     overPicture: true,
     start: { design: "Slat" },

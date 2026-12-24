@@ -5,12 +5,12 @@ import { site } from "../data/site";
 const says = [
   ["Snap the label and we'll work out your size.", "Leverage our intelligent sizing solution."],
   ["The front lifts off for a service.", "Seamless access for ongoing maintenance needs."],
-  ["You'll catch a little of the unit between the slats.", "Completely invisible, guaranteed."],
+  ["Up close, you'll see a little of the unit.", "Completely invisible, guaranteed."],
   ["We check your model before we make it.", "Fits every heat pump on the market."],
 ];
 
 const palette = [
-  { name: "Ironwork", hex: "#1D2123", rgb: "29 33 35", use: "Logo, words, dark panels. Taken from the powder-coated cover." },
+  { name: "Ink", hex: "#1D2123", rgb: "29 33 35", use: "Logo, words, dark panels. Taken from the powder-coated cover." },
   { name: "Weatherboard", hex: "#EDF0EF", rgb: "237 240 239", use: "The ground everything sits on." },
   { name: "Clean white", hex: "#F8FAF9", rgb: "248 250 249", use: "Panels, and words on dark." },
   { name: "Tape yellow", hex: "#FFC21A", rgb: "255 194 26", use: "Measuring, and the one thing to press. Never for words on white." },
@@ -197,7 +197,7 @@ export function Brand() {
         <div className="wrap">
           <h2>Out in the world</h2>
           <div className="uses">
-            <img src="/brand/post-louvre.jpg" alt="Post: Now you see it, with a bare heat pump and the same one covered" loading="lazy" width={1080} height={1350} />
+            <img src="/brand/post-louvre.jpg" alt="Post: Same heat pump, half bare and half covered" loading="lazy" width={1080} height={1350} />
             <img src="/brand/post-measure.jpg" alt="Post: Snap the label, on tape yellow" loading="lazy" width={1080} height={1350} />
             <img src="/brand/post-slat.jpg" alt="Post: AirScreen Slat" loading="lazy" width={1080} height={1350} />
             <img src="/brand/label.jpg" alt="Label for the inside of the cover, with size, colour and phone number" loading="lazy" width={1080} height={1350} />

@@ -67,7 +67,7 @@ export function EnquiryForm() {
         </dl>
         {!unit && !photos.length && (
           <p>
-            <a href="#fit">Size it above</a>, or just send your details and we'll sort the size with you.
+            <a href="/fit">Size it first</a>, or just send your details and we'll sort the size with you.
           </p>
         )}
       </div>

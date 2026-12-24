@@ -8,7 +8,7 @@ export function SizeLineup() {
       <ul className="lineup">
         {sizes.map((s) => (
           <li key={s.name}>
-            <svg viewBox={`-20 -1500 1215 1520`} aria-hidden="true">
+            <svg viewBox={`-20 ${-s.cover.h - 10} 1215 ${s.cover.h + 30}`} aria-hidden="true">
               <g transform={`translate(${(1175 - s.cover.w) / 2} 0)`} fill="var(--ink)">
                 <rect x={0} y={-s.cover.h} width={s.cover.w} height={34} />
                 <rect x={8} y={-s.cover.h + 34} width={48} height={s.cover.h - 34} />
@@ -19,6 +19,7 @@ export function SizeLineup() {
               </g>
               <path d="M-20 6H1195" stroke="var(--line-strong)" strokeWidth={8} />
             </svg>
+            {s.name}
           </li>
         ))}
       </ul>

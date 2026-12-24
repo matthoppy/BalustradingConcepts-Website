@@ -34,7 +34,7 @@ export function Home() {
                 <Mark kind="louvre" className="inline-mark" />
                 Louvre
               </h3>
-              <p>Angled blades run right across. They screen the unit from view, shed the rain and leave gaps for air between them.</p>
+              <p>Angled blades run right across the front and sides. They shed the rain, and the gaps between them are the wider of the two.</p>
               <a href="/louvre">More about Louvre</a>
             </article>
             <article>
@@ -45,7 +45,7 @@ export function Home() {
                 <Mark kind="slat" className="inline-mark" />
                 Slat
               </h3>
-              <p>Slim upright slats with even gaps. A lighter look that suits modern cladding and fencing. You'll catch a little of the unit between them.</p>
+              <p>Upright slats with slim, even gaps. The more closed-in look, and a good match for battens, fencing and vertical cladding.</p>
               <a href="/slat">More about Slat</a>
             </article>
           </div>
@@ -90,7 +90,7 @@ export function Home() {
 
       <section className="section" id="questions">
         <div className="wrap split">
-          <h2>Good questions</h2>
+          <h2>Questions</h2>
           <Faq />
         </div>
       </section>
@@ -110,9 +110,9 @@ export function Built() {
           <p>The front panel and the lid come off without shifting the rest of the cover, so your technician can get straight to the unit, the valves and the pipes.</p>
         </div>
         <div className="built-side">
-          <Picture {...detail} name="detail-foot" alt="A corner post of the cover standing on the pad, with its fixing tucked inside" />
-          <h3>Fixings kept out of sight</h3>
-          <p>The feet bolt down from inside the cover, and the joins are fixed from behind. From the path, all you see is aluminium.</p>
+          <Picture {...detail} name="detail-foot" alt="A corner post of the cover on its concrete pad, with a domed nut tucked behind it" />
+          <h3>Fixings on the inside</h3>
+          <p>Each post bolts down with a domed nut tucked in behind it, and the joins are fixed from behind too. The faces you look at stay clean.</p>
         </div>
       </div>
     </section>
