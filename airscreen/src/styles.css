@@ -20,9 +20,9 @@
 
 /* Colours on trial in place of the yellow: preview only, see src/lib/colourTrial.ts. */
 [data-colour="green"] {
-  --tape: #1f6a4b;
-  --tape-dark: #17553b;
-  --tape-light: #2f7d5c;
+  --tape: #217a54;
+  --tape-dark: #1a6344;
+  --tape-light: #318b64;
   --on-tape: var(--white);
 }
 [data-colour="blue"] {
@@ -35,6 +35,10 @@
   --tape: #d0774a;
   --tape-dark: #bf6638;
   --tape-light: #dc8c62;
+}
+/* The drawn tapes lie on the grey ground, where copper needs to be darker to show. */
+[data-colour="copper"] .fit-drawing {
+  --tape: #b2562a;
 }
 :is([data-colour="green"], [data-colour="blue"]) .on-tape img[src$="-ink.svg"] {
   filter: brightness(0) invert(1);
