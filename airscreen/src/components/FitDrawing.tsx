@@ -1,5 +1,5 @@
 import type { DesignName, Dims } from "../data/covers";
-import type { Axis } from "../lib/fit";
+import { OFF_WALL, type Axis } from "../lib/fit";
 
 interface Props {
   unit: Dims;
@@ -60,12 +60,13 @@ export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = 
   // The unit itself, then the valves and pipes on its right-hand end.
   const body = w - 70;
   const back = Math.max(20, d - Math.min(300, d * 0.78));
-  const c = cover ?? { w: w + 125, d: d + 90, h: h + 25 };
+  const c = cover ?? { w: w + 125, d: d - OFF_WALL + 90, h: h + 25 };
+  const face = OFF_WALL + c.d;
   const side = (c.w - w) / 2;
 
   // Room for the usual sizes; only grows for something bigger, so the picture stays put while a tape moves.
   const W = Math.max(1130, c.w);
-  const D = Math.max(520, c.d);
+  const D = Math.max(600, face);
   const H = Math.max(980, c.h);
   const x0 = (w - W) / 2;
   const x1 = (w + W) / 2;
@@ -79,7 +80,7 @@ export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = 
   const bladeCount = Math.max(5, Math.round((c.h - 60) / 88));
   const slatCount = Math.max(8, Math.round((c.w - 104) / 83));
 
-  const describe = `Heat pump ${w} mm side to side, ${d} mm from the wall to its front, ${h} mm high${cover ? `, inside a cover ${c.w} by ${c.d} by ${c.h} mm` : ""}`;
+  const describe = `Heat pump ${w} mm side to side, ${d} mm from the wall to its front, ${h} mm high${cover ? `, inside a cover ${c.w} by ${c.d} by ${c.h} mm that stands ${OFF_WALL} mm off the wall` : ""}`;
 
   return (
     <svg className="fit-drawing" viewBox={`${left} ${top} ${right - left} ${bottom - top}`} role="img" aria-label={describe}>
@@ -119,15 +120,15 @@ export function FitDrawing({ unit, cover, design = "Louvre", active, showDims = 
       {/* The cover around it */}
       {cover && (
         <g className="fit-cover" stroke="var(--ink)" strokeLinejoin="round">
-          <g transform={end(w + side)} strokeWidth={9}>
+          <g transform={`${end(w + side)} translate(${OFF_WALL} 0)`} strokeWidth={9}>
             <rect x={0} y={0} width={c.d} height={c.h} fill="var(--ink)" fillOpacity={0.12} />
             {design === "Louvre"
               ? Array.from({ length: bladeCount }, (_, i) => <path key={i} d={`M42 ${c.h - 60 - i * ((c.h - 90) / bladeCount)}H${c.d - 42}`} strokeWidth={14} opacity={0.6} />)
               : Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${42 + ((c.d - 84) / 6) * (i + 1)} 40V${c.h - 40}`} strokeWidth={14} opacity={0.6} />)}
             <path d={`M42 0V${c.h}M${c.d - 42} 0V${c.h}`} strokeWidth={6} />
           </g>
-          <polygon points={poly([-side, 0, c.h], [w + side, 0, c.h], [w + side, c.d, c.h], [-side, c.d, c.h])} fill="var(--ink)" fillOpacity={0.16} strokeWidth={9} />
-          <g transform={alongWall(c.d)} strokeWidth={9}>
+          <polygon points={poly([-side, OFF_WALL, c.h], [w + side, OFF_WALL, c.h], [w + side, face, c.h], [-side, face, c.h])} fill="var(--ink)" fillOpacity={0.16} strokeWidth={9} />
+          <g transform={alongWall(face)} strokeWidth={9}>
             <rect x={-side} y={0} width={c.w} height={c.h} fill="var(--ink)" fillOpacity={0.06} />
             {design === "Louvre"
               ? Array.from({ length: bladeCount }, (_, i) => (

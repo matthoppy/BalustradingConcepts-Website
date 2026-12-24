@@ -8,7 +8,9 @@ import type { Dims } from "./covers";
 // Sources: Mitsubishi Electric NZ Heat Pump Range catalogue pp 28–33; Daikin NZ
 // product pages (RXV-U, RXM-Y); Panasonic NZ Z-XKR brochure and product pages;
 // Fujitsu General NZ catalogue and AU support pages; Toshiba Shorai Edge NZ
-// brochure; Gree NZ Lomo and Hyper pages; Haier Flexis Plus data sheet.
+// brochure; Gree NZ Lomo and Hyper pages; Haier Flexis Plus data sheet; MHI NZ
+// Avanti page (its width leaves out the 62 to 71 mm valve cover); Samsung NZ
+// product pages; Rinnai Pro Series brochure 2025.
 
 export interface UnitModel {
   brand: string;
@@ -78,6 +80,15 @@ export const models: UnitModel[] = [
   m("Haier", "Flexis Plus", [800, 280, 553], "1U25S2SM1FA 1U35S2SM1FA"),
   m("Haier", "Flexis Plus", [820, 305, 643], "1U50S2SJ2FA"),
   m("Haier", "Flexis Plus", [890, 340, 705], "1U71S2ST1FA"),
+
+  m("Mitsubishi Heavy Industries", "Avanti", [780, 290, 540], "SRC20ZSA-W SRC25ZSA-W SRC35ZSA-W"),
+  m("Mitsubishi Heavy Industries", "Avanti", [800, 290, 640], "SRC50ZSA-W"),
+
+  m("Samsung", "WindFree", [880, 310, 638], "AR18DXEANWKXSA AR24DXEANWKNSA AR24BXECNWKNSA"),
+  m("Samsung", "WindFree", [940, 330, 998], "AR30BXECNWKXSA"),
+
+  m("Rinnai", "Pro Series", [805, 330, 554], "HONRP26B HONRP35B"),
+  m("Rinnai", "Pro Series", [890, 342, 673], "HONRP50B HONRP60B HONRP70B HONRP80B"),
 ];
 
 export const brands = [...new Set(models.map((x) => x.brand))];

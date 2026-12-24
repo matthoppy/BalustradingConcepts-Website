@@ -38,6 +38,13 @@ describe("findModels", () => {
     expect(findModels("Daikin", 99).matches.length).toBeGreaterThan(10);
   });
 
+  it("tells the two Mitsubishis apart, and takes either when only that is typed", () => {
+    expect(codes("Mitsubishi Heavy SRC50ZSA-W")).toEqual(["SRC50ZSA-W"]);
+    expect(codes("Mitsubishi SRC50ZSA-W")).toEqual(["SRC50ZSA-W"]);
+    expect(codes("Mitsubishi Electric MUZ-AP71VG2")).toEqual(["MUZ-AP71VG2"]);
+    expect(findModels("Mitsubishi Heavy").matches.every((m) => m.unit.brand === "Mitsubishi Heavy Industries")).toBe(true);
+  });
+
   it("has no unit listed twice in one range", () => {
     const all = models.flatMap((m) => m.codes.map((c) => `${m.brand} ${m.range} ${c}`));
     expect(new Set(all).size).toBe(all.length);

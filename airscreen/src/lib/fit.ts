@@ -10,17 +10,27 @@ export type Fit =
 /** Room a made-to-measure cover adds around the unit, the same as the standard sizes have. */
 const CUSTOM_ROOM: Dims = { w: 125, d: 90, h: 25 };
 
+/**
+ * How far the back of a cover stands off the wall, level with the back of most units.
+ * People measure depth from the wall, so this much of it is behind the cover, not inside.
+ */
+export const OFF_WALL = 100;
+
+/** The largest heat pump a size takes, measured the way we ask people to: depth from the wall. */
+export const maxInPlace = ({ max }: CoverSize): Dims => ({ ...max, d: max.d + OFF_WALL });
+
+const limits = sizes.map(maxInPlace);
 const biggest: Dims = {
-  w: Math.max(...sizes.map((s) => s.max.w)),
-  d: Math.max(...sizes.map((s) => s.max.d)),
-  h: Math.max(...sizes.map((s) => s.max.h)),
+  w: Math.max(...limits.map((m) => m.w)),
+  d: Math.max(...limits.map((m) => m.d)),
+  h: Math.max(...limits.map((m) => m.h)),
 };
 
 const upTo5 = (mm: number) => Math.ceil(mm / 5) * 5;
 
-/** The smallest standard cover that goes over the unit, or a guide size for one made to measure. */
+/** The smallest standard cover that goes over the unit (depth from the wall), or a guide size for one made to measure. */
 export function fitCover(unit: Dims): Fit {
-  const size = sizes.find((s) => unit.w <= s.max.w && unit.d <= s.max.d && unit.h <= s.max.h);
+  const size = sizes.find((_, i) => unit.w <= limits[i].w && unit.d <= limits[i].d && unit.h <= limits[i].h);
   if (size) return { kind: "standard", size, cover: size.cover };
   const over = (["w", "d", "h"] as const).filter((axis) => unit[axis] > biggest[axis]);
   return {
@@ -28,7 +38,7 @@ export function fitCover(unit: Dims): Fit {
     over,
     cover: {
       w: upTo5(unit.w + CUSTOM_ROOM.w),
-      d: upTo5(unit.d + CUSTOM_ROOM.d),
+      d: upTo5(unit.d - OFF_WALL + CUSTOM_ROOM.d),
       h: upTo5(unit.h + CUSTOM_ROOM.h),
     },
   };

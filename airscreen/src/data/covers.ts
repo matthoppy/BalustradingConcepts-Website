@@ -6,7 +6,7 @@ export type DesignName = "Louvre" | "Slat";
 export interface Dims {
   /** Side to side, mm. */
   w: number;
-  /** From the wall out, mm. */
+  /** Back to front, or from the wall out where it says so, mm. */
   d: number;
   /** From the ground up, mm. */
   h: number;
@@ -16,7 +16,7 @@ export interface CoverSize {
   name: string;
   /** Outside of the cover. */
   cover: Dims;
-  /** The largest heat pump it goes over, pipes and feet included. */
+  /** The largest heat pump it goes over, pipes and feet included. Depth is the unit's own, back to front. */
   max: Dims;
 }
 

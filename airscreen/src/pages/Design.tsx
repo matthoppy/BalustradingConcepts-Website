@@ -2,6 +2,7 @@ import { ColourPicker } from "../components/ColourPicker";
 import { Mark } from "../components/Logo";
 import { srcSet } from "../components/Picture";
 import { MEASURED_IN_PLACE } from "../components/SizeLineup";
+import { maxInPlace } from "../lib/fit";
 import { sizes, type DesignName } from "../data/covers";
 import { Built, Enquire } from "./Home";
 
@@ -110,7 +111,7 @@ export function Design({ name }: { name: DesignName }) {
                   <tr key={s.name}>
                     <th scope="row">{s.name}</th>
                     <td>
-                      {s.max.w} × {s.max.d} × {s.max.h}
+                      {s.max.w} × {maxInPlace(s).d} × {s.max.h}
                     </td>
                     <td>
                       {s.cover.w} × {s.cover.d} × {s.cover.h}

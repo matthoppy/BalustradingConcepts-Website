@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { DesignName, Dims } from "../data/covers";
 import { brands } from "../data/models";
-import { asInstalled, AXIS_NAMES, dimsText, fitCover, type Axis } from "../lib/fit";
+import { asInstalled, AXIS_NAMES, dimsText, fitCover, OFF_WALL, type Axis } from "../lib/fit";
 import { findModels, type Match } from "../lib/match";
 import type { Photo } from "../lib/photos";
 import { readLabel } from "../lib/readLabel";
@@ -169,7 +169,7 @@ function Answer({ unit, onMeasure }: { unit: Dims; onMeasure: () => void }) {
         {fit.kind === "custom" && `Yours is ${over.length ? over.join(" and ") : "bigger"} than our standard sizes go, so we'd make one to fit. `}
         {looked && `Worked out from the maker's size for ${model}, with room for pipes and feet. `}
         {fit.kind === "standard" && spare > 150 && `It would stand ${spare} mm taller than your unit; ask us about a lower one made to measure. `}
-        We confirm every size with you before we make it.
+        The cover stands about {OFF_WALL} mm off the wall. We confirm every size with you before we make it.
       </p>
       {looked && method !== "tape" && (
         <Tape

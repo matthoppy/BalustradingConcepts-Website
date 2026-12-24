@@ -1,4 +1,4 @@
-import { models, type UnitModel } from "../data/models";
+import { brands, models, type UnitModel } from "../data/models";
 
 export interface Match {
   code: string;
@@ -25,9 +25,7 @@ const INDOOR: [RegExp, string][] = [
 ];
 
 const brandWords = new Set(
-  ["mitsubishi", "electric", "daikin", "panasonic", "fujitsu", "general", "toshiba", "gree", "haier", "heat", "pump", "model", "outdoor", "unit"].map((w) =>
-    w.toUpperCase(),
-  ),
+  [...models.flatMap((m) => m.brand.split(" ")), "general", "mhi", "heat", "pump", "model", "outdoor", "unit"].map((w) => w.toUpperCase()),
 );
 
 const index: (Match & { key: string })[] = models.flatMap((unit) => unit.codes.map((code) => ({ code, unit, key: squash(code) })));
@@ -52,7 +50,10 @@ function search(pool: typeof index, q: string, limit: number): Match[] {
 /** Finds outdoor units from a full or part model number, typed any old way. */
 export function findModels(query: string, limit = 8): MatchResult {
   const words = query.toUpperCase().split(/[\s,/]+/).filter(Boolean);
-  const brand = index.find((e) => words.some((w) => w.length > 3 && e.unit.brand.toUpperCase().split(" ").includes(w)))?.unit.brand;
+  // "Mitsubishi" alone means either of the two; "Mitsubishi Heavy" only the one.
+  const named = brands.map((name) => ({ name, hits: name.toUpperCase().split(" ").filter((w) => w.length > 3 && words.includes(w)).length }));
+  const most = Math.max(...named.map((b) => b.hits));
+  const wanted = most ? named.filter((b) => b.hits === most).map((b) => b.name) : [];
   let q = squash(words.filter((w) => !brandWords.has(w)).join(""));
   let fromIndoor = false;
   for (const [pattern, outdoor] of INDOOR) {
@@ -62,8 +63,8 @@ export function findModels(query: string, limit = 8): MatchResult {
       break;
     }
   }
-  const pool = brand ? index.filter((e) => e.unit.brand === brand) : index;
-  if (q.length < 3) return { matches: brand && !q ? pool.slice(0, limit) : [], fromIndoor: false };
+  const pool = most ? index.filter((e) => wanted.includes(e.unit.brand)) : index;
+  if (q.length < 3) return { matches: most && !q ? pool.slice(0, limit) : [], fromIndoor: false };
 
   let matches = search(pool, q, limit);
   // Indoor halves have their own letters on the end (MSZ-LN25VG2W), so go by the family and size.

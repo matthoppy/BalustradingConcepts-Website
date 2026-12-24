@@ -1,9 +1,10 @@
 import { sizes } from "../data/covers";
 import { site } from "../data/site";
+import { maxInPlace } from "../lib/fit";
 
 /** The table is not for data-sheet sizes: the gap behind the unit counts too. */
 export const MEASURED_IN_PLACE =
-  "Count the pipes, the feet and the gap behind the unit: one that's 285 deep on the maker's sheet usually comes out about 385 from the wall.";
+  "Count the pipes, the feet and the gap behind the unit: one that's 285 deep on the maker's sheet usually comes out about 385 from the wall. The cover stands about 100 off the wall as well.";
 
 /** Blades as near 88 mm apart as the height allows, from under the lid to just off the ground. */
 const bladeTops = (height: number) => {
@@ -47,7 +48,7 @@ export function SizeLineup() {
               <tr key={s.name}>
                 <th scope="row">{s.name}</th>
                 <td>
-                  {s.max.w} × {s.max.d} × {s.max.h}
+                  {s.max.w} × {maxInPlace(s).d} × {s.max.h}
                 </td>
                 <td>
                   {s.cover.w} × {s.cover.d} × {s.cover.h}
