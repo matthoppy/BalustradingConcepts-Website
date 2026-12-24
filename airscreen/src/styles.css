@@ -18,41 +18,6 @@
   --radius: 3px;
 }
 
-/* Colours on trial in place of the yellow: preview only, see src/lib/colourTrial.ts. */
-[data-colour="green"] {
-  --tape: #217a54;
-  --tape-dark: #1a6344;
-  --tape-light: #318b64;
-  --on-tape: var(--white);
-}
-[data-colour="blue"] {
-  --tape: #0468b2;
-  --tape-dark: #03558f;
-  --tape-light: #1f7cc4;
-  --on-tape: var(--white);
-}
-[data-colour="copper"] {
-  --tape: #d0774a;
-  --tape-dark: #bf6638;
-  --tape-light: #dc8c62;
-}
-/* The drawn tapes lie on the grey ground, where copper needs to be darker to show. */
-[data-colour="copper"] .fit-drawing {
-  --tape: #b2562a;
-  --on-tape: var(--white);
-}
-/* A white pointer on a dark tape looks like a gap, so it stays ink with a white edge. */
-:is([data-colour="green"], [data-colour="blue"]) .tape-window i {
-  background: var(--ink);
-  box-shadow: 0 0 0 1.5px var(--white);
-}
-:is([data-colour="green"], [data-colour="blue"]) .tape-window i::after {
-  border-bottom-color: var(--ink);
-}
-:is([data-colour="green"], [data-colour="blue"]) .on-tape img[src$="-ink.svg"] {
-  filter: brightness(0) invert(1);
-}
-
 * {
   box-sizing: border-box;
 }
