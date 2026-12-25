@@ -39,3 +39,26 @@ jobs:
       # The real gate: if this fails, the site does not deploy.
       - name: Build
         run: npm run build
+
+  # The AirScreen site is its own project in airscreen/, with its own packages.
+  airscreen:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: airscreen
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: airscreen/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      - run: npm run build

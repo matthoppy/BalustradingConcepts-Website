@@ -41,5 +41,7 @@ export default defineConfig(() => ({
     globals: true,
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
+    // airscreen/ is its own site with its own packages and tests.
+    exclude: ["**/node_modules/**", "**/dist/**", "airscreen/**"],
   },
 }));
