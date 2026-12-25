@@ -1,12 +1,8 @@
 import "@fontsource-variable/archivo/wdth.css";
 import { hydrateRoot, createRoot } from "react-dom/client";
 import { App } from "./App";
-import { isLive } from "./data/site";
 import { routes } from "./routes";
 import "./styles.css";
-
-// Only on the preview, while the colour to replace the yellow is being picked.
-if (!isLive) import("./lib/colourTrial").then((m) => m.startColourTrial());
 
 const root = document.getElementById("root")!;
 const path = window.location.pathname.replace(/\/$/, "").replace(/\.html$/, "") || "/";

@@ -29,13 +29,13 @@ function Blade({ length, wide, vertical }: { length: number; wide: number; verti
   for (let t = 50; t < length; t += 50) ticks.push(t);
   return (
     <>
-      <rect width={vertical ? wide : length} height={vertical ? length : wide} fill="var(--tape)" />
+      <rect width={vertical ? wide : length} height={vertical ? length : wide} fill="#fff" stroke="var(--ink)" strokeWidth={6} />
       {ticks.map((t) => {
         const long = t % 100 === 0 ? 0.55 : 0.3;
         return vertical ? (
-          <path key={t} d={`M0 ${t}h${wide * long}`} stroke="var(--on-tape)" strokeWidth={5} />
+          <path key={t} d={`M0 ${t}h${wide * long}`} stroke="var(--ink)" strokeWidth={5} />
         ) : (
-          <path key={t} d={`M${t} 0v${wide * long}`} stroke="var(--on-tape)" strokeWidth={5} />
+          <path key={t} d={`M${t} 0v${wide * long}`} stroke="var(--ink)" strokeWidth={5} />
         );
       })}
     </>

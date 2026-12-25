@@ -10,16 +10,16 @@ const says = [
 ];
 
 const palette = [
-  { name: "Ink", hex: "#1D2123", rgb: "29 33 35", use: "Logo, words, dark panels. Taken from the powder-coated cover." },
+  { name: "Ink", hex: "#1D2123", rgb: "29 33 35", use: "Logo, words, the one thing to press, and big brand backgrounds like the one above. Taken from the powder-coated cover." },
   { name: "Weatherboard", hex: "#EDF0EF", rgb: "237 240 239", use: "The ground everything sits on." },
   { name: "Clean white", hex: "#F8FAF9", rgb: "248 250 249", use: "Panels, and words on dark." },
-  { name: "Tape yellow", hex: "#FFC21A", rgb: "255 194 26", use: "Measuring, the one thing to press, and big brand backgrounds like the one above. Never for words on white." },
+  { name: "Steel", hex: "#BFC8C5", rgb: "191 200 197", use: "Rulers and measuring, and the odd panel. Never for words." },
 ];
 
 export function Brand() {
   return (
     <>
-      <section className="on-tape">
+      <section className="on-ink">
         <div className="wrap brand-cover">
           <h1>Brand guide</h1>
           <Wordmark className="brand-word" />
@@ -95,8 +95,8 @@ export function Brand() {
               <p>On black, or on the cover itself.</p>
             </div>
             <div>
-              <div className="brand-tile on-tape">
-                <img src="/brand/airscreen-stacked-ink.svg" alt="AirScreen logo, stacked, on yellow" style={{ width: "62%" }} />
+              <div className="brand-tile on-steel">
+                <img src="/brand/airscreen-stacked-ink.svg" alt="AirScreen logo, stacked, on steel" style={{ width: "62%" }} />
               </div>
               <h3>Stacked</h3>
               <p>For square spaces, stickers and signs.</p>
@@ -142,7 +142,7 @@ export function Brand() {
             ))}
           </ul>
           <p style={{ marginTop: 32 }}>
-            Any other colour comes from the picture, or from the powder coat: {colours.map((c) => c.name).join(", ")}.
+            There isn't a bright brand colour, on purpose: the cover is what stands out. Any other colour comes from the picture, or from the powder coat: {colours.map((c) => c.name).join(", ")}.
           </p>
         </div>
       </section>
@@ -198,7 +198,7 @@ export function Brand() {
           <h2>Out in the world</h2>
           <div className="uses">
             <img src="/brand/post-louvre.jpg" alt="Post: Same heat pump, half bare and half covered" loading="lazy" width={1080} height={1350} />
-            <img src="/brand/post-measure.jpg" alt="Post: Snap the label, on tape yellow" loading="lazy" width={1080} height={1350} />
+            <img src="/brand/post-measure.jpg" alt="Post: Snap the label, white on ink" loading="lazy" width={1080} height={1350} />
             <img src="/brand/post-slat.jpg" alt="Post: AirScreen Slat" loading="lazy" width={1080} height={1350} />
             <img src="/brand/label.jpg" alt="Label for the inside of the cover, with size, colour and phone number" loading="lazy" width={1080} height={1350} />
           </div>
