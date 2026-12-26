@@ -11,7 +11,7 @@ import { base64ToBytes, esc, parseJson } from './util';
 export const ENQUIRY_STATUSES = ['new', 'contacted', 'survey', 'quoted', 'won', 'lost', 'closed'] as const;
 export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
 
-export const ENQUIRY_KINDS = ['balustrade', 'heatpump', 'fencing'] as const;
+export const ENQUIRY_KINDS = ['balustrade', 'heatpump', 'fencing', 'handrail'] as const;
 export type EnquiryKind = (typeof ENQUIRY_KINDS)[number];
 
 /** Unknown or missing kinds are balustrade enquiries, as they were before kinds existed. */
@@ -49,6 +49,20 @@ export const FIELD_LABELS: Record<string, string> = {
   fenceHeight: 'Fence height (mm)',
   gates: 'Gates',
   estimate: 'Estimator',
+  handrailType: 'Handrail',
+  handrailRail: 'Rail',
+  handrailMeasured: 'Measured',
+  handrailShape: 'Rail shape',
+  handrailLength: 'Rail length',
+  handrailPitch: 'Pitch',
+  handrailSupports: 'Supports',
+  handrailEnds: 'Ends',
+  handrailColour: 'Colour',
+  handrailHeight: 'Height',
+  handrailFitting: 'Fitting',
+  handrailChecks: 'Check first',
+  handrailParts: 'Parts',
+  handrailPrice: 'Price shown',
   otherNotes: 'Notes',
 };
 
@@ -147,7 +161,7 @@ export function readEnquiry(body: unknown): EnquiryInput {
   const kind = asKind(b.kind);
   return {
     kind,
-    source: text(b.source, 40) || (kind === 'heatpump' ? 'heatpump-form' : kind === 'fencing' ? 'fencing-form' : 'quote-form'),
+    source: text(b.source, 40) || (kind === 'heatpump' ? 'heatpump-form' : kind === 'fencing' ? 'fencing-form' : kind === 'handrail' ? 'handrail-designer' : 'quote-form'),
     name: text(b.name, 200),
     email: text(b.email, 200),
     phone: text(b.phone, 60),
@@ -317,7 +331,7 @@ export async function patchEnquiry(db: D1Database, id: string, body: { status?: 
 
 // ── Emails ───────────────────────────────────────────────────────────────────
 
-const KIND_TITLE: Record<EnquiryKind, string> = { balustrade: 'quote request', heatpump: 'heat pump cover enquiry', fencing: 'fencing enquiry' };
+const KIND_TITLE: Record<EnquiryKind, string> = { balustrade: 'quote request', heatpump: 'heat pump cover enquiry', fencing: 'fencing enquiry', handrail: 'handrail order' };
 
 export function businessHtml(q: EnquiryInput, id: string | null, dashboardUrl: string | null): string {
   const rows: [string, string][] = [
@@ -328,7 +342,7 @@ export function businessHtml(q: EnquiryInput, id: string | null, dashboardUrl: s
   for (const [key, label] of Object.entries(FIELD_LABELS)) if (q.fields[key] && key !== 'otherNotes') rows.push([label, q.fields[key]]);
   for (const [key, value] of Object.entries(q.fields)) if (!(key in FIELD_LABELS)) rows.push([key, value]);
   const tr = ([k, v]: [string, string]) =>
-    `<tr><td style="padding:6px 8px;vertical-align:top;white-space:nowrap;"><strong>${esc(k)}</strong></td><td style="padding:6px 8px;">${esc(v)}</td></tr>`;
+    `<tr><td style="padding:6px 8px;vertical-align:top;white-space:nowrap;"><strong>${esc(k)}</strong></td><td style="padding:6px 8px;white-space:pre-wrap;">${esc(v)}</td></tr>`;
   return `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#333;">
       <h2 style="margin:0 0 4px;">New ${esc(KIND_TITLE[q.kind])}</h2>

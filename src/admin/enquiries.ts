@@ -24,6 +24,20 @@ export const FIELD_LABELS: Record<string, string> = {
   unitDepth: 'Unit depth',
   unitHeight: 'Unit height',
   knownSize: 'Cover size',
+  handrailType: 'Handrail',
+  handrailRail: 'Rail',
+  handrailMeasured: 'Measured',
+  handrailShape: 'Rail shape',
+  handrailLength: 'Rail length',
+  handrailPitch: 'Pitch',
+  handrailSupports: 'Supports',
+  handrailEnds: 'Ends',
+  handrailColour: 'Colour',
+  handrailHeight: 'Height',
+  handrailFitting: 'Fitting',
+  handrailChecks: 'Check first',
+  handrailParts: 'Parts',
+  handrailPrice: 'Price shown',
 };
 
 /** Fields shown elsewhere on the card, not in the field list. */
@@ -67,6 +81,12 @@ export function headline(e: Enquiry): string {
     if (e.fields.fenceUse) parts.push(e.fields.fenceUse.toLowerCase());
     return parts.join(' · ');
   }
+  if (e.kind === 'handrail') {
+    const parts = [e.fields.handrailType || 'Handrail'];
+    if (e.fields.handrailLength) parts.push(e.fields.handrailLength);
+    if (e.fields.handrailFitting) parts.push(e.fields.handrailFitting.toLowerCase());
+    return parts.join(' · ');
+  }
   if (e.kind === 'heatpump') {
     const parts = [e.fields.style && e.fields.style !== 'Not sure' ? `${e.fields.style} cover` : 'Heat pump cover'];
     if (e.fields.quantity && e.fields.quantity !== '1') parts.push(`× ${e.fields.quantity}`);
@@ -89,7 +109,7 @@ export function protectsFall(e: Enquiry): boolean {
 export function mailto(e: Enquiry): string {
   if (!e.email) return '#';
   const subject =
-    e.kind === 'heatpump' ? `Your heat pump cover enquiry ${e.id}` : e.kind === 'fencing' ? `Your fencing quote ${e.id}` : `Your balustrade quote ${e.id}`;
+    e.kind === 'heatpump' ? `Your heat pump cover enquiry ${e.id}` : e.kind === 'fencing' ? `Your fencing quote ${e.id}` : e.kind === 'handrail' ? `Your handrail order ${e.id}` : `Your balustrade quote ${e.id}`;
   return `mailto:${e.email}?subject=${encodeURIComponent(subject)}`;
 }
 
