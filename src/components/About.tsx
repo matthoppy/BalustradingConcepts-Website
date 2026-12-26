@@ -5,7 +5,7 @@ const [main, ...small] = siteImages.about;
 
 const About = () => (
   <section id="about" className="bg-footer-bg text-white scroll-mt-24">
-    <div className="grid items-center lg:grid-cols-2">
+    <div className="grid lg:grid-cols-2">
       <img
         src={imageUrl(main)}
         alt={main.alt}
@@ -13,9 +13,9 @@ const About = () => (
         decoding="async"
         width={1600}
         height={1200}
-        className="block w-full h-auto"
+        className="block w-full h-auto self-center"
       />
-      <div className="px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-12 lg:py-10">
+      <div className="px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-12 lg:py-10 2xl:py-20">
         <h2 className="home-heading">A family business on Rosebank Road</h2>
         <div className="mt-6 max-w-xl space-y-4 text-base sm:text-lg leading-relaxed text-white/85">
           <p>
