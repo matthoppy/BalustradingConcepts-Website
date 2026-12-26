@@ -9,7 +9,7 @@ describe("buildEnquiry", () => {
   it("fills the fields the office dashboard shows", () => {
     const picked: Selection = { method: "model", unit: { w: 870, d: 385, h: 775 }, measured: ["d"], model: "Mitsubishi Electric MUZ-AP50VG", design: "Louvre", colour: "Karaka" };
     const e = buildEnquiry(picked, contact, 2);
-    expect(e).toMatchObject({ kind: "heatpump", source: "airscreen" });
+    expect(e).toMatchObject({ kind: "heatpump", source: "leeside" });
     expect(e.fields).toMatchObject({ style: "Louvre", colour: "Karaka", unitWidth: "870", unitDepth: "385", unitHeight: "775", siteSuburb: "Avondale" });
     expect(e.fields.knownSize).toBe("Size M (HP1100-875L), 1100 mm wide, 500 deep, 875 high");
     expect(e.fields.otherNotes).toContain("MUZ-AP50VG");

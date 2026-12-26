@@ -56,7 +56,7 @@ export function buildEnquiry(selection: Selection, contact: Contact, photoCount:
     otherNotes: notes,
   };
   const message = [
-    "AIRSCREEN ENQUIRY",
+    "LEESIDE ENQUIRY",
     "",
     `Name: ${contact.name}`,
     `Phone: ${contact.phone}`,
@@ -78,7 +78,7 @@ export function buildEnquiry(selection: Selection, contact: Contact, photoCount:
     email: contact.email,
     message,
     kind: "heatpump" as const,
-    source: "airscreen",
+    source: "leeside",
     fields,
   };
 }

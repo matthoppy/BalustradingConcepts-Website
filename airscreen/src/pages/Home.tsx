@@ -29,7 +29,7 @@ export function Home() {
           <div className="designs">
             <article>
               <a href="/louvre" className="designs-picture">
-                <Picture {...detail} name="detail-louvre" alt="Close view of the angled louvre blades and lid of an AirScreen Louvre" />
+                <Picture {...detail} name="detail-louvre" alt="Close view of the angled louvre blades and lid of an Leeside Louvre" />
               </a>
               <h3>
                 <Mark kind="louvre" className="inline-mark" />
@@ -40,7 +40,7 @@ export function Home() {
             </article>
             <article>
               <a href="/slat" className="designs-picture">
-                <Picture {...detail} name="detail-slat" alt="Close view of the upright slats and lid of an AirScreen Slat" />
+                <Picture {...detail} name="detail-slat" alt="Close view of the upright slats and lid of an Leeside Slat" />
               </a>
               <h3>
                 <Mark kind="slat" className="inline-mark" />

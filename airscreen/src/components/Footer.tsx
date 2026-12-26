@@ -23,8 +23,8 @@ export function Footer() {
           <span>{site.hours}</span>
         </address>
         <nav aria-label="Footer">
-          <a href="/louvre">AirScreen Louvre</a>
-          <a href="/slat">AirScreen Slat</a>
+          <a href="/louvre">Leeside Louvre</a>
+          <a href="/slat">Leeside Slat</a>
           <a href="/fit">Find my size</a>
           <a href="/privacy">Privacy</a>
         </nav>

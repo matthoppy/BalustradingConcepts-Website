@@ -1,5 +1,5 @@
 export const site = {
-  name: "AirScreen",
+  name: "Leeside",
   tagline: "Designed to conceal. Engineered to breathe.",
   descriptor: "Architectural heat pump screens",
   company: "Balustrading Concepts",

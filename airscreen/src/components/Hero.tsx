@@ -7,8 +7,8 @@ type View = "bare" | "louvre" | "slat";
 
 const views: { value: View; label: string; alt: string }[] = [
   { value: "bare", label: "No cover", alt: "A bare white heat pump against a weatherboard wall" },
-  { value: "louvre", label: "Louvre", alt: "The same heat pump inside a black AirScreen Louvre cover" },
-  { value: "slat", label: "Slat", alt: "The same heat pump inside a black AirScreen Slat cover" },
+  { value: "louvre", label: "Louvre", alt: "The same heat pump inside a black Leeside Louvre cover" },
+  { value: "slat", label: "Slat", alt: "The same heat pump inside a black Leeside Slat cover" },
 ];
 
 export function Hero() {
@@ -30,7 +30,7 @@ export function Hero() {
   };
 
   return (
-    <section className="hero" aria-label="AirScreen">
+    <section className="hero" aria-label="Leeside">
       <div className="hero-pictures">
         {views.map((v) =>
           v.value === view || ready ? (

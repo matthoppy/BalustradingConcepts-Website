@@ -15,7 +15,7 @@ const copy = {
     ],
     facts: ["70 mm angled blades, about 90 mm apart", "Lid slopes slightly so water runs off", "Open underneath, no bottom rail"],
     other: { href: "/slat", label: "Slat", text: "Want it more closed in? Have a look at" },
-    alt: "A black AirScreen Louvre over a heat pump beside a white weatherboard house",
+    alt: "A black Leeside Louvre over a heat pump beside a white weatherboard house",
   },
   Slat: {
     lead: "Upright slats with slim, even gaps, in the same sizes and colours as the Louvre.",
@@ -26,7 +26,7 @@ const copy = {
     ],
     facts: ["Flat slats on the front and both sides", "Lid slopes slightly so water runs off", "Same lift-off front and lid as the Louvre"],
     other: { href: "/louvre", label: "Louvre", text: "Prefer level lines and wider gaps? Have a look at" },
-    alt: "A black AirScreen Slat over a heat pump beside a white weatherboard house",
+    alt: "A black Leeside Slat over a heat pump beside a white weatherboard house",
   },
 } as const;
 
@@ -45,7 +45,7 @@ export function Design({ name }: { name: DesignName }) {
         <div className="wrap hero-text">
           <h1>
             <Mark kind={slug as "louvre" | "slat"} className="hero-mark" />
-            AirScreen {name}
+            Leeside {name}
           </h1>
           <p>{c.lead}</p>
           <div className="hero-actions">
@@ -99,7 +99,7 @@ export function Design({ name }: { name: DesignName }) {
           <div className="table-scroll">
             <SizeTable />
             <p>
-              {c.other.text} <a href={c.other.href}>AirScreen {c.other.label}</a>.
+              {c.other.text} <a href={c.other.href}>Leeside {c.other.label}</a>.
             </p>
           </div>
         </div>

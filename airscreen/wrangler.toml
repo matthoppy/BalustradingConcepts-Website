@@ -1,4 +1,4 @@
-# AirScreen website: its own Cloudflare Pages project, built from this folder.
+# Leeside website: its own Cloudflare Pages project, built from this folder.
 name = "airscreen"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"

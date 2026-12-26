@@ -33,7 +33,7 @@ export function Header({ path, over }: { path: string; over?: boolean }) {
     <header className={over ? "header header-over" : "header"}>
       <div className="wrap header-row">
         <a className="header-logo" href="/" aria-label={`${site.name} by ${site.company}, home`}>
-          <img src="/brand/airscreen-logo-endorsed-ink.svg" alt="" width={236} height={40} />
+          <img src="/brand/leeside-logo-endorsed-ink.svg" alt="" width={181} height={40} />
         </a>
         <nav className="header-links" aria-label="Main">
           {links.map((l) => (

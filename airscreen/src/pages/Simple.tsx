@@ -26,7 +26,7 @@ export function Privacy() {
     <section className="section section-first simple">
       <div className="wrap">
         <h1>Privacy</h1>
-        <p>AirScreen is by Balustrading Concepts. This is what happens to what you give us.</p>
+        <p>Leeside is by Balustrading Concepts. This is what happens to what you give us.</p>
         <h2>When you send an enquiry</h2>
         <p>
           We get your name, phone, email, suburb, your heat pump's details and any photos you add. We use them to size and price your cover and to get back to you. They're kept in our

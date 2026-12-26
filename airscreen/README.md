@@ -1,6 +1,6 @@
-# AirScreen website
+# Leeside website
 
-The AirScreen heat pump cover site, on its own for now. It shares nothing with the balustrading.co.nz site at build time, so it can be moved or merged later.
+The Leeside heat pump cover site, on its own for now. It was first called AirScreen, so the folder, the Cloudflare project and the preview address still are. It shares nothing with the balustrading.co.nz site at build time, so it can be moved or merged later.
 
 ```
 npm install
@@ -31,7 +31,7 @@ Until `VITE_LIVE=1` is set the form sends nothing and search engines are told to
 
 1. Add the site's address to the Turnstile widget the main site uses (Cloudflare, Turnstile).
 2. Set `VITE_LIVE=1` and `VITE_SITE_URL=https://<the domain>` on the Pages project and redeploy.
-3. Send a test enquiry and check it arrives in the dashboard and the office email. Enquiries go to `https://www.balustrading.co.nz/api/submit-contact-form` with `source: "airscreen"`.
+3. Send a test enquiry and check it arrives in the dashboard and the office email. Enquiries go to `https://www.balustrading.co.nz/api/submit-contact-form` with `source: "leeside"`.
 
 ## Pictures and logos
 

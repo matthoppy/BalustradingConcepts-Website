@@ -14,7 +14,7 @@ export function ColourPicker({ only }: { only?: DesignName }) {
         <Picture
           key={`${shown}-${picked.slug}`}
           name={`pick-${shown.toLowerCase()}-${picked.slug}`}
-          alt={`AirScreen ${shown} in ${picked.name}`}
+          alt={`Leeside ${shown} in ${picked.name}`}
           width={1280}
           height={960}
           widths={[800, 1280]}

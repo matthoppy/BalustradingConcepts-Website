@@ -48,7 +48,7 @@ export function Brand() {
               A lid, then louvres on the left and slats on the right: the two designs under one roof. Every bar and every gap is one square of a seven by seven grid, so it stays sharp from a
               browser tab to the side of a van.
             </p>
-            <p>In the name, the two E's lose their backs and turn into louvres. That's the only trick. Every other letter is plain.</p>
+            <p>In the name, the three E's lose their backs and turn into louvres. That's the only trick. Every other letter is plain.</p>
           </div>
         </div>
         <div className="wrap brand-grid">
@@ -56,7 +56,7 @@ export function Brand() {
             <div className="brand-tile on-paper">
               <Mark className="brand-mark" />
             </div>
-            <h3>AirScreen</h3>
+            <h3>Leeside</h3>
             <p>The range, the website, profile pictures.</p>
           </div>
           <div>
@@ -82,21 +82,21 @@ export function Brand() {
           <div className="brand-grid">
             <div>
               <div className="brand-tile section-white">
-                <img src="/brand/airscreen-logo-ink.svg" alt="AirScreen logo, dark on light" />
+                <img src="/brand/leeside-logo-ink.svg" alt="Leeside logo, dark on light" />
               </div>
               <h3>Dark on light</h3>
               <p>Use this one first.</p>
             </div>
             <div>
               <div className="brand-tile on-ink">
-                <img src="/brand/airscreen-logo-white.svg" alt="AirScreen logo, white on dark" />
+                <img src="/brand/leeside-logo-white.svg" alt="Leeside logo, white on dark" />
               </div>
               <h3>White on dark</h3>
               <p>On black, or on the cover itself.</p>
             </div>
             <div>
               <div className="brand-tile on-steel">
-                <img src="/brand/airscreen-stacked-ink.svg" alt="AirScreen logo, stacked, on steel" style={{ width: "62%" }} />
+                <img src="/brand/leeside-stacked-ink.svg" alt="Leeside logo, stacked, on steel" style={{ width: "62%" }} />
               </div>
               <h3>Stacked</h3>
               <p>For square spaces, stickers and signs.</p>
@@ -105,7 +105,7 @@ export function Brand() {
           <div className="brand-grid">
             <div>
               <div className="brand-tile section-white">
-                <img src="/brand/airscreen-logo-endorsed-ink.svg" alt="AirScreen by Balustrading Concepts" />
+                <img src="/brand/leeside-logo-endorsed-ink.svg" alt="Leeside by Balustrading Concepts" />
               </div>
               <h3>With the company name</h3>
               <p>Quotes, invoices, signs and ads. At least 40 px high on screen or 14 mm in print, so the small line stays readable.</p>
@@ -118,7 +118,7 @@ export function Brand() {
             </div>
             <div>
               <h3>Leave it alone</h3>
-              <p>No outlines, shadows, tilts or new colours. Dark or white, nothing else. In a sentence, write AirScreen.</p>
+              <p>No outlines, shadows, tilts or new colours. Dark or white, nothing else. In a sentence, write Leeside.</p>
             </div>
           </div>
         </div>
@@ -199,12 +199,12 @@ export function Brand() {
           <div className="uses">
             <img src="/brand/post-louvre.jpg" alt="Post: Same heat pump, half bare and half covered" loading="lazy" width={1080} height={1350} />
             <img src="/brand/post-measure.jpg" alt="Post: Snap the label, white on ink" loading="lazy" width={1080} height={1350} />
-            <img src="/brand/post-slat.jpg" alt="Post: AirScreen Slat" loading="lazy" width={1080} height={1350} />
+            <img src="/brand/post-slat.jpg" alt="Post: Leeside Slat" loading="lazy" width={1080} height={1350} />
             <img src="/brand/label.jpg" alt="Label for the inside of the cover, with size, colour and phone number" loading="lazy" width={1080} height={1350} />
           </div>
           <h3 style={{ marginTop: 32 }}>Logo files</h3>
           <div className="downloads">
-            <a className="button button-plain" href="/brand/airscreen-logo-pack.zip" download>
+            <a className="button button-plain" href="/brand/leeside-logo-pack.zip" download>
               All logos (SVG and PNG)
             </a>
             <a className="button button-plain" href="https://fonts.google.com/specimen/Archivo">
