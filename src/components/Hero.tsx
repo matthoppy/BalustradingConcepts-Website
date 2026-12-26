@@ -2,17 +2,10 @@ import { Phone } from "lucide-react";
 import { imageUrl, siteImages } from "@/content/siteImages";
 import { quoteLink } from "@/lib/quoteForm";
 
-const FACTS = [
-  { figure: "15+ years", label: "in the industry" },
-  { figure: "10 years", label: "warranty on materials" },
-  { figure: "5 years", label: "warranty on workmanship" },
-  { figure: "Family owned", label: "and operated" },
-];
-
 /** Home page opening: the job photo left clear, with the words on their own panel beside it. */
 const Hero = () => (
   <section id="home" className="pt-24 bg-background">
-    <div className="flex flex-col-reverse lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:h-[calc(100svh-13.5rem)] lg:min-h-[520px]">
+    <div className="flex flex-col-reverse lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:h-[calc(100svh-11rem)] lg:min-h-[520px]">
       <div className="relative flex flex-col bg-primary text-primary-foreground">
         <div className="flex flex-1 flex-col justify-center px-4 sm:px-6 lg:pl-[max(1.5rem,calc((100vw-1400px)/2+1.5rem))] lg:pr-10 pt-8 pb-8 lg:py-10">
           <h1
@@ -22,7 +15,7 @@ const Hero = () => (
             Glass and aluminium balustrades, made in Auckland
           </h1>
           <p className="mt-4 lg:mt-6 max-w-md text-base sm:text-lg leading-relaxed text-primary-foreground/95">
-            Balustrades, pool fences, fencing and heat pump covers for homes and commercial buildings, designed and installed by our own team.
+            We measure on site, make your balustrade in our Rosebank Road workshop and fit it ourselves.
           </p>
           {/* On a phone the same two actions sit in the bar at the bottom of the screen. */}
           <div className="mt-6 lg:mt-8 hidden md:flex flex-wrap items-center gap-x-7 gap-y-4">
@@ -49,16 +42,10 @@ const Hero = () => (
       />
     </div>
 
-    <dl className="container mx-auto grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5 px-4 sm:px-6 py-7 lg:h-[7.5rem] lg:py-0 lg:items-center">
-      {FACTS.map((f) => (
-        <div key={f.label} className="flex flex-col">
-          <dt className="order-2 text-sm sm:text-base text-muted-foreground">{f.label}</dt>
-          <dd className="font-display font-bold text-2xl lg:text-3xl text-foreground" style={{ fontStretch: "88%" }}>
-            {f.figure}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <div className="container mx-auto flex flex-col gap-1 px-4 py-5 text-sm leading-relaxed sm:px-6 sm:text-base lg:min-h-20 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+      <p className="font-semibold text-foreground">Family owned and operated · 15+ years in the industry</p>
+      <p className="text-muted-foreground">Our warranty covers materials for 10 years and workmanship for 5 years.</p>
+    </div>
   </section>
 );
 
