@@ -172,6 +172,9 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
     const [top, bottom] = [1 - 2 * (30 / h), -1 + 2 * (64 / h)];
     const target = new Box3().setFromPoints(points).getCenter(new Vector3());
     let away = 10;
+    // As far as it will look. The last view's limit may be too near, and then everything seems to be behind it.
+    camera.far = 400;
+    camera.updateProjectionMatrix();
     const look = () => {
       camera.position.copy(target).addScaledVector(dir, away);
       camera.lookAt(target);
