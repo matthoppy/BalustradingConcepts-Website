@@ -24,6 +24,9 @@ import HolidayNoticeModal from "./components/HolidayNoticeModal";
 // The admin dashboard is its own bundle: customers never download it.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
+// The online designer brings a 3D library with it, so it is its own bundle too.
+const Designer = lazy(() => import("./pages/Designer"));
+
 const queryClient = new QueryClient();
 
 /** Every page, shared by the browser app and the build-time prerender (src/entry-server.tsx). */
@@ -47,6 +50,14 @@ export const AppRoutes = () => (
           <Route path="/heat-pump-covers" element={<HeatPumpCovers />} />
           <Route path="/heat-pump-cover-guide" element={<HeatPumpCoverGuide />} />
           <Route path="/fencing" element={<Fencing />} />
+          <Route
+            path="/designer"
+            element={
+              <Suspense fallback={<div className="p-8 text-sm text-muted-foreground">Loading the designer</div>}>
+                <Designer />
+              </Suspense>
+            }
+          />
           {/* Old service URLs now redirect to the combined Balustrades page */}
           <Route path="/residential-balustrading" element={<Navigate to="/balustrades" replace />} />
           <Route path="/commercial-projects" element={<Navigate to="/balustrades" replace />} />

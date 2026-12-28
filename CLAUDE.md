@@ -14,6 +14,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
   - `src/components/Contact.tsx` (main contact section)
   - `src/components/QuoteFormModal.tsx` (CTA modal)
   - `src/components/HeatPumpQuoteForm.tsx` (heat pump covers page)
+  - `src/components/designer/steps/SendStep.tsx` (online designer, `source: "online-designer"`)
 - All POST JSON to `/api/submit-contact-form` (relative URL → same origin): the contact details, a plain-text `message`, `captchaToken`, plus `kind` (`balustrade` | `heatpump`), `source` and a `fields` object with every form field by name.
 - Backend: **Cloudflare Pages Function** at `functions/api/submit-contact-form.ts` (logic in `functions/_lib/enquiries.ts`).
   - Verifies Cloudflare Turnstile token via `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
@@ -27,6 +28,13 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Pages: Overview, Enquiries (status flow new → contacted → survey → quoted → won/lost/closed, notes, history), Projects (gallery + page pictures, commits to the repo as the signed-in user), Site (Cloudflare), Google profile.
 - Bindings in `wrangler.toml`: D1 `balustrading` as `DB`, KV `balustrading-files` as `FILES_KV`. Schema in `db/schema.sql`. Secrets listed in `docs/ADMIN_DASHBOARD.md`.
 - `/admin?mock=1` runs on sample data, no server needed.
+
+## Online designer (`/designer`)
+- Customers draw a balustrade or pool fence, see it in 3D and send it as an enquiry. Page `src/pages/Designer.tsx`, screens and 3D in `src/components/designer/`, rules in `src/data/designer/` (no React or 3D in there).
+- `styles.ts` holds the widest spacing for each style, height and fixing. They are taken from the Portal, so change them there first. `layout.ts` turns a design into posts, panes and gates; the 3D, the plan and the office's text all read that one layout.
+- It is a guide for a price, never a cutting list, and it shows no prices.
+- The whole design is in the link (`toQuery`/`fromQuery` in `design.ts`), and those links are kept with enquiries, so old links must keep opening.
+- three.js loads only on this page. Not launched while it is `noindex` and missing from the menu, `src/content/services.ts`, the sitemap and `STATIC_ROUTES`.
 
 ## Website photos
 - All gallery and page pictures live under `public/images/site/` and are listed in `src/content/site-images.json` (read through `src/content/siteImages.ts`). `Gallery.tsx`, `Hero.tsx`, `About.tsx` and the page heroes read the manifest; do not import gallery photos from `src/assets` any more.

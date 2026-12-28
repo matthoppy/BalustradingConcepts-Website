@@ -299,7 +299,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-words">{value}</dd>
+      <dd className="min-w-0 whitespace-pre-wrap break-words">{value}</dd>
     </>
   );
 }

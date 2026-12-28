@@ -49,6 +49,17 @@ export const FIELD_LABELS: Record<string, string> = {
   fenceHeight: 'Fence height (mm)',
   gates: 'Gates',
   estimate: 'Estimator',
+  designFor: 'Designed online',
+  designStyle: 'Style',
+  designHeight: 'Height',
+  designColour: 'Colour or finish',
+  designGlass: 'Glass',
+  designFixing: 'Fixed to',
+  designRest: 'Rest of the pool closed off by',
+  designOffGround: 'Height off the ground',
+  designSizes: 'Sizes',
+  designSetOut: 'Set out (guide only)',
+  designLink: 'Open the design',
   otherNotes: 'Notes',
 };
 
@@ -328,7 +339,7 @@ export function businessHtml(q: EnquiryInput, id: string | null, dashboardUrl: s
   for (const [key, label] of Object.entries(FIELD_LABELS)) if (q.fields[key] && key !== 'otherNotes') rows.push([label, q.fields[key]]);
   for (const [key, value] of Object.entries(q.fields)) if (!(key in FIELD_LABELS)) rows.push([key, value]);
   const tr = ([k, v]: [string, string]) =>
-    `<tr><td style="padding:6px 8px;vertical-align:top;white-space:nowrap;"><strong>${esc(k)}</strong></td><td style="padding:6px 8px;">${esc(v)}</td></tr>`;
+    `<tr><td style="padding:6px 8px;vertical-align:top;white-space:nowrap;"><strong>${esc(k)}</strong></td><td style="padding:6px 8px;white-space:pre-wrap;">${esc(v)}</td></tr>`;
   return `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#333;">
       <h2 style="margin:0 0 4px;">New ${esc(KIND_TITLE[q.kind])}</h2>

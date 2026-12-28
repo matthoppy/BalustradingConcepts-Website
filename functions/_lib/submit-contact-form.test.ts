@@ -125,6 +125,25 @@ describe('handleSubmit', () => {
     expect(String(emails[1].html)).toContain('Thanks, Daniel');
   });
 
+  it('puts every part of an online design in the office email, under a plain name', async () => {
+    const calls = mockFetch((url) => (url.includes('siteverify') ? { body: { success: true } } : { body: { id: 'e1' } }));
+    const fields = {
+      designFor: 'Pool fence',
+      designStyle: 'Delta, aluminium fence',
+      designHeight: '1200 mm',
+      designColour: 'Black',
+      designRest: 'Another fence',
+      designOffGround: '1 m to 3 m',
+      designSetOut: 'Side A: 5000 mm\nSide B: 8000 mm',
+      designSizes: 'Typed by the customer',
+      designLink: 'https://www.balustrading.co.nz/designer?for=pool',
+    };
+    await handleSubmit(post({ ...GOOD, source: 'online-designer', fields }), { TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r' });
+    const office = calls.filter((c) => c.url.includes('resend.com')).map((c) => (c.body as { html: string }).html)[0];
+    for (const value of Object.values(fields)) expect(office).toContain(value);
+    for (const key of Object.keys(fields)) expect(office).not.toContain(key);
+  });
+
   it('still answers success when there is no database, as long as the email went', async () => {
     mockFetch((u) => (/turnstile/.test(u) ? { body: { success: true } } : { body: { id: 'email' } }));
     const res = await handleSubmit(post(GOOD), { TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r' });
