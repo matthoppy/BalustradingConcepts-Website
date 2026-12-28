@@ -1,6 +1,6 @@
 /** The balustrade and fence designer: the drawing, and four steps beside it. */
 
-import { AVON_POST_GAP_MM, PROJECTS, STYLES, fromQuery, hasExampleSizes, heldBy, layout, metresText, newBarrierDesign, offerKey, tidy, toQuery, totalMm, type BarrierDesign, type Offered, type Project } from '@/barriers';
+import { AVON_POST_GAP_MM, PROJECTS, STYLES, fromQuery, hasExampleSizes, heldBy, layout, inStyle, isMixed, metresText, newBarrierDesign, offerKey, tidy, toQuery, totalMm, type BarrierDesign, type Offered, type Project } from '@/barriers';
 import { ArrowLeft, ArrowRight, Minus, Plus, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -135,6 +135,9 @@ const DesignerApp = () => {
   const viewButton = 'h-11 w-11 items-center justify-center bg-white/95 text-foreground shadow-sm hover:text-primary';
   const showPlan = view === 'plan' || no3d;
   const close = view === 'close' && !no3d;
+  /** Where the sides differ, a close-up is of the one being changed, or the first, and says which. */
+  const closeSide = isMixed(design) ? (l.sides.find((s) => s.key === active) ?? l.sides[0]!) : undefined;
+  const closeStyle = closeSide?.style ?? l.style;
   const handStairs = !l.style.stairs && !!(design.stairStart || design.stairEnd);
   return (
     <div className="bg-background text-foreground">
@@ -145,7 +148,7 @@ const DesignerApp = () => {
             {!no3d && (
               <div className={showPlan ? 'invisible' : ''} aria-hidden={showPlan}>
                 <Suspense fallback={<p className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">Loading the drawing</p>}>
-                  <Viewer3D ref={viewer} design={design} labels={labels} active={active} close={close} onPickSide={pickSide} onFail={() => setNo3d(true)} />
+                  <Viewer3D ref={viewer} design={design} labels={labels} active={active} closeOn={closeSide?.key} primary={PRIMARY} close={close} onPickSide={pickSide} onFail={() => setNo3d(true)} />
                 </Suspense>
               </div>
             )}
@@ -196,8 +199,9 @@ const DesignerApp = () => {
             )}
             {close && (
               <p className="pointer-events-none absolute left-2 right-2 top-2 mx-auto w-fit bg-white/90 px-2.5 py-1 text-xs text-foreground lg:left-5 lg:right-5 lg:top-5 lg:mx-0 lg:max-w-xl lg:text-sm" aria-live="polite">
-                {heldBy(l.style, design).words}
-                {design.style === 'avon' && ` The glass stops ${AVON_POST_GAP_MM} mm off each post.`}
+                {closeSide && `Side ${closeSide.letter}, ${closeStyle.name}. `}
+                {heldBy(closeStyle, inStyle(design, closeStyle)).words}
+                {closeStyle.id === 'avon' && ` The glass stops ${AVON_POST_GAP_MM} mm off each post.`}
                 {design.surface === 'unsure' && ' Shown on timber.'}
               </p>
             )}
@@ -235,7 +239,7 @@ const DesignerApp = () => {
 
           <div className="relative min-h-0 flex-1 pb-24 lg:overflow-y-auto lg:pb-0">
             {step === 1 && <SizeStep design={design} offered={offered} change={change} switchProject={switchProject} active={active} setActive={setActive} />}
-            {step === 2 && <StyleStep design={design} offered={offered} change={change} />}
+            {step === 2 && <StyleStep design={design} offered={offered} change={change} setActive={setActive} />}
             {step === 3 && <FinishStep design={design} change={change} />}
             {step === 4 && <SendStep design={design} picture={picture} goTo={goTo} />}
           </div>
@@ -249,7 +253,7 @@ const DesignerApp = () => {
               </Button>
             )}
             <p className="min-w-0 flex-1 truncate text-sm leading-tight text-muted-foreground">
-              <strong className="block truncate text-foreground">{l.style.name}</strong>
+              <strong className="block truncate text-foreground">{l.styles.length > 2 ? `${l.styles.length} styles` : l.styles.map((s) => s.name).join(' + ')}</strong>
               {metresText(totalMm(design))}
               {design.stairStart || design.stairEnd ? ' plus stairs' : ''}
               {example ? ' (example)' : ''}

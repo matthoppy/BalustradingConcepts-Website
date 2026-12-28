@@ -221,7 +221,7 @@ describe('gates', () => {
         const l = layout(make(id, [gated(5000, at, wideMm)], {}, use));
         const [s] = l.sides;
         expect(s.gate!.x1 - s.gate!.x0).toBeCloseTo(wideMm, 6);
-        const p = gatePieces(l, s)!;
+        const p = gatePieces(s)!;
         expect(p.left.mm + p.gateMm + p.right.mm).toBe(5000);
         expect(p.left.panels + p.right.panels).toBe(s.bays.length);
         if (at === 2100) expect(p.left.mm).toBe(2100);
@@ -237,13 +237,13 @@ describe('gates', () => {
   it('moves a gate that would leave a sliver beside it', () => {
     const left = (at: number) => {
       const l = layout(make('delta', [gated(5000, at)], {}, 'pool'));
-      return gatePieces(l, l.sides[0])!;
+      return gatePieces(l.sides[0])!;
     };
     // A 50 post against the end, or that post, a 100 panel and the gate post.
     expect([left(0).left.mm, left(90).left.mm, left(180).left.mm, left(200).left.mm]).toEqual([50, 50, 200, 200]);
     expect([left(4150).right.mm, left(4020).right.mm, left(9000).right.mm]).toEqual([50, 200, 50]);
     const glass = layout(make('pool-glass', [gated(5000, 100)], {}, 'pool'));
-    expect(gatePieces(glass, glass.sides[0])).toMatchObject({ left: { mm: 400 }, right: { mm: 3800 } });
+    expect(gatePieces(glass.sides[0])).toMatchObject({ left: { mm: 400 }, right: { mm: 3800 } });
   });
   it('keeps the width inside what a gate can be', () => {
     const wide = (id: string, mm: number, use: Use) => make(id, [gated(5000, 'middle', mm)], {}, use).sides[0].gate!.wideMm;
@@ -444,7 +444,7 @@ describe('the document', () => {
   it.each([
     ['not one', { panels: [] }],
     ['no format', { kind: 'barrier', design: {} }],
-    ['a newer format', { kind: 'barrier', format: 2, design: {} }],
+    ['a newer format', { kind: 'barrier', format: 3, design: {} }],
     ['no sides', { ...newBarrierDesign(), sides: [] }],
     ['too many sides', { ...newBarrierDesign(), sides: line(...Array(9).fill(3000)) }],
     ['a length that is not a number', { ...newBarrierDesign(), sides: [{ lengthMm: '3000', turn: 90 }] }],
@@ -472,7 +472,7 @@ describe('what the office gets', () => {
     expect(lines[1]).toMatch(/^Side B: 2100 mm, /);
     expect(lines[2]).toMatch(/^Stairs straight out from the deck: 6 steps up of 180 including the last onto the deck, so 5 treads of 280, 1.66 m along the slope, 1000 wide, balustrade on both sides: /);
     expect(lines[3]).toBe(`${postCount(layout(d))} posts in all`);
-    expect(describeSide(layout(d), layout(d).sides[0])).toContain('posts');
+    expect(describeSide(layout(d).sides[0])).toContain('posts');
     expect(totalMm(d)).toBe(6600);
   });
   it('counts Boundaryline by the bay, each with its post, and the posts left over', () => {

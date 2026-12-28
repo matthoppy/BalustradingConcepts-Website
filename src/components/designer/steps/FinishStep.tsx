@@ -1,16 +1,22 @@
 import {
   centresFor,
+  colourLead,
   finishesFor,
   fixingsFor,
   glassesFor,
   glassMake,
   GLASS_TYPES,
+  heightsFor,
   HEIGHT_NOTES,
+  inStyle,
+  isMixed,
   isOther,
+  layout,
   LIFT_MM,
   liftOf,
   otherName,
-  styleById,
+  sidesIn,
+  stylesIn,
   surfacesFor,
   topMm,
   useOf,
@@ -34,15 +40,24 @@ const FixingArt = ({ side }: { side: boolean }) => (
 );
 
 const FinishStep = ({ design: d, change }: { design: BarrierDesign; change: (next: Partial<BarrierDesign>) => void }) => {
-  const style = styleById(d.style)!;
+  const styles = stylesIn(d);
+  // The colour is for the powder coated sides, where some are.
+  const style = colourLead(styles);
   const finishes = finishesFor(style);
   const other = isOther(d.colour);
-  const use = style.uses[useOf(d)]!;
-  const fixings = fixingsFor(use);
+  const heights = heightsFor(styles, useOf(d));
+  const fixings = fixingsFor(style.uses[useOf(d)]!);
   const stainless = style.finishes === 'stainless';
   const composite = style.finishes === 'composite';
-  const make = glassMake(d);
-  const glasses = glassesFor(d);
+  const glazed = styles.filter((s) => s.group === 'Glass');
+  const makes = glazed.map((s) => glassMake(inStyle(d, s)));
+  const make = makes.every((m) => m === makes[0]) ? makes[0] : undefined;
+  const glasses = GLASS_TYPES.filter((g) => glazed.every((s) => glassesFor(inStyle(d, s)).includes(g)));
+  const mixed = isMixed(d);
+  /** Kept in only some colours. */
+  const stocked = styles.filter((s) => s.finishes === 'powder' && s.stock && !s.stock.includes(d.colour));
+  /** What some sides have instead of the colour picked. */
+  const instead = styles.flatMap((s) => (inStyle(d, s).colour === d.colour ? [] : [`${s.name} doesn’t come in it, so that’s shown in ${inStyle(d, s).colour.toLowerCase()}.`]));
   const bare = style.rail === 'optional' && d.rail ? glassMake({ ...d, rail: false }) : undefined;
   const onDeck = d.project === 'balustrade' && d.place === 'deck';
   const ground = onDeck ? 'What is the deck made of?' : 'What is the ground made of?';
@@ -61,7 +76,7 @@ const FinishStep = ({ design: d, change }: { design: BarrierDesign; change: (nex
             ? 'The fixings that hold the glass.'
             : composite
               ? 'The colour goes right through the board. Colours on a screen are a guide only.'
-              : 'Powder coated aluminium. Colours on a screen are a guide only.'
+              : `Powder coated aluminium${mixed ? ', the same on every side that comes in it' : ''}. Colours on a screen are a guide only.`
         }
       >
         <div className="grid grid-cols-5 gap-x-2 gap-y-3">
@@ -99,15 +114,16 @@ const FinishStep = ({ design: d, change }: { design: BarrierDesign; change: (nex
             )}
           </>
         )}
-        {!composite && style.stock && !style.stock.includes(d.colour) && (
-          <p className="mt-2 text-sm text-muted-foreground">
-            {style.name} is kept in {style.stock.join(' and ')}. Other colours are made to order, so they take longer.
+        {stocked.map((s) => (
+          <p key={s.id} className="mt-2 text-sm text-muted-foreground">
+            {s.name} is kept in {s.stock!.join(' and ')}. Other colours are made to order, so they take longer.
           </p>
-        )}
+        ))}
+        {instead.length > 0 && <p className="mt-2 text-sm text-muted-foreground">{instead.join(' ')}</p>}
       </Section>
 
-      {style.group === 'Glass' && (
-        <Section title="Glass">
+      {glazed.length > 0 && (
+        <Section title="Glass" hint={glazed.length < styles.length ? `For ${sidesIn(layout(d), glazed)}.` : undefined}>
           <Pills label="Glass" hideLabel value={d.glass} options={GLASS_TYPES.map((g) => ({ value: g.id, name: g.name, disabled: !glasses.includes(g) }))} onPick={(glass) => change({ glass })} />
           {style.rail === 'optional' && (
             <div className="mt-4">
@@ -124,17 +140,17 @@ const FinishStep = ({ design: d, change }: { design: BarrierDesign; change: (nex
           )}
           {make && (
             <p className="mt-2 text-sm text-muted-foreground">
-              This one takes {make}
+              {mixed ? 'It is' : 'This one takes'} {make}
               {glasses.length < GLASS_TYPES.length && ', which we do in clear only'}.{bare && ` Without a rail it needs ${bare}.`}
             </p>
           )}
         </Section>
       )}
 
-      {use.heights.length > 1 && (
+      {heights.length > 1 && (
         <Section title="How high?" hint={d.project === 'balustrade' ? 'If you’re not sure, leave it. We check the height with you.' : undefined}>
           <div className="grid gap-2">
-            {use.heights.map((h) => (
+            {heights.map((h) => (
               <Choice key={h} name="height" checked={d.heightMm === h} onPick={() => change({ heightMm: h })} className="min-h-[48px] items-center gap-3 px-3 text-sm">
                 <span className="w-20 shrink-0 font-bold">{h} mm</span>
                 <span className="text-muted-foreground">{heightNote(h)}</span>
@@ -166,7 +182,7 @@ const FinishStep = ({ design: d, change }: { design: BarrierDesign; change: (nex
           hideLabel
           value={d.surface}
           options={surfacesFor(d)
-            .filter((s) => centresFor(style, { ...d, surface: s.id }) !== undefined)
+            .filter((s) => styles.every((x) => centresFor(x, { ...d, surface: s.id }) !== undefined))
             .map((s) => ({ value: s.id, name: s.name }))}
           onPick={(surface) => change({ surface })}
         />

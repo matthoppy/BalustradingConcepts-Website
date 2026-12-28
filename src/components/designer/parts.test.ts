@@ -18,7 +18,7 @@ describe('framed glass', () => {
     const l = layout(d);
     const [bay] = l.sides[0]!.bays;
     // Solids are in metres.
-    const [from, to] = reach(buildSide(l, l.sides[0]!, d).glass.slice(0, 1)).map((m) => m * 1000) as [number, number];
+    const [from, to] = reach(buildSide(l.sides[0]!, d).glass.slice(0, 1)).map((m) => m * 1000) as [number, number];
     return { centres: bay!.x1 - bay!.x0, from: from - bay!.x0, wide: to - from };
   };
   it('stops 20 off the posts on Avon, which holds it top and bottom only', () => {
@@ -40,7 +40,7 @@ describe('a pool fence in a balustrade range', () => {
     for (const at of ['start', 'middle', 'end'] as const) {
       const d = tidy({ ...newBarrierDesign('pool'), style, sides: [{ lengthMm: 4000, turn: 90, gate: { at, wideMm: 900 } }] });
       const l = layout(d);
-      const parts = buildSide(l, l.sides[0]!, d);
+      const parts = buildSide(l.sides[0]!, d);
       const boxes = [...parts.metal, ...parts.glass].map((g) => {
         g.computeBoundingBox();
         const { min, max } = g.boundingBox!;
