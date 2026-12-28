@@ -10,24 +10,17 @@ import ArticleBody from "@/components/articles/ArticleBody";
 import FactTiles from "@/components/articles/FactTiles";
 import { quoteLink } from "@/lib/quoteForm";
 import { codeGuide, codeGuidePath } from "@/content/articles/buildingCode";
-import { post, postPath } from "@/content/articles/blog";
 import { keepUnits, longDate, type Article } from "@/content/articles/types";
 
 const COMPANY = { "@type": "Organization", name: "Balustrading Concepts NZ Ltd", url: SITE_URL };
 
-const SECTIONS = {
-  guide: { name: "Building Code", home: "/building-code", find: codeGuide, path: codeGuidePath },
-  post: { name: "Blog", home: "/blog", find: post, path: postPath },
-} as const;
-
-const jsonLd = (article: Article, kind: keyof typeof SECTIONS) => {
-  const section = SECTIONS[kind];
-  const url = `${SITE_URL}${section.path(article.slug)}`;
+const jsonLd = (article: Article) => {
+  const url = `${SITE_URL}${codeGuidePath(article.slug)}`;
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": kind === "post" ? "BlogPosting" : "Article",
+        "@type": "Article",
         headline: article.h1,
         description: article.description,
         url,
@@ -44,7 +37,7 @@ const jsonLd = (article: Article, kind: keyof typeof SECTIONS) => {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: section.name, item: `${SITE_URL}${section.home}` },
+          { "@type": "ListItem", position: 2, name: "Building Code", item: `${SITE_URL}/building-code` },
           { "@type": "ListItem", position: 3, name: article.h1, item: url },
         ],
       },
@@ -64,33 +57,31 @@ const jsonLd = (article: Article, kind: keyof typeof SECTIONS) => {
   };
 };
 
-/** One Building Code guide (/building-code/<slug>) or one blog post (/blog/<slug>). */
-const ArticlePage = ({ kind }: { kind: keyof typeof SECTIONS }) => {
+/** One Building Code guide (/building-code/<slug>). */
+const ArticlePage = () => {
   const { slug = "" } = useParams();
-  const section = SECTIONS[kind];
-  const article = section.find(slug);
+  const article = codeGuide(slug);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug]);
 
-  if (!article) return <Navigate to={section.home} replace />;
+  if (!article) return <Navigate to="/building-code" replace />;
 
   return (
     <>
-      <Seo title={article.title} description={article.description} path={section.path(article.slug)} image={article.image.src} jsonLd={jsonLd(article, kind)} />
+      <Seo title={article.title} description={article.description} path={codeGuidePath(article.slug)} image={article.image.src} jsonLd={jsonLd(article)} />
       <Navigation />
       <FixedContactButtons />
       <main className="bg-background text-foreground">
         <article className="container mx-auto max-w-3xl px-6 pb-16 pt-32">
           <p className="mb-3 text-sm font-semibold text-primary">
-            <Link to={section.home} className="hover:underline">{section.name}</Link>
+            <Link to="/building-code" className="hover:underline">Building Code</Link>
           </p>
           <h1 className="mb-5 text-balance font-display text-4xl font-bold leading-tight md:text-5xl">{article.h1}</h1>
           <p className="mb-4 text-xl leading-relaxed">{keepUnits(article.answer)}</p>
           <p className="mb-8 text-sm text-muted-foreground">
-            {kind === "guide" ? `Rules checked ${longDate(article.updated)}` : longDate(article.published)}
-            {kind === "post" && article.updated !== article.published && `. Rules checked again ${longDate(article.updated)}`}
+            Rules checked {longDate(article.updated)}
           </p>
           <figure className="mb-8">
             <img src={article.image.src} alt={article.image.alt} className="aspect-[3/2] w-full object-cover" />

@@ -7,7 +7,6 @@ import FixedContactButtons from "@/components/FixedContactButtons";
 import Seo, { SITE_URL } from "@/components/Seo";
 import ArticleCard from "@/components/articles/ArticleCard";
 import { CODE_GUIDES, codeGuidePath } from "@/content/articles/buildingCode";
-import { POSTS, postPath } from "@/content/articles/blog";
 import { quoteLink } from "@/lib/quoteForm";
 import { keepUnits, longDate } from "@/content/articles/types";
 
@@ -125,17 +124,6 @@ const BuildingCode = () => {
                   <a {...quoteLink}>Send us an enquiry</a>
                 </Button>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="py-16">
-          <div className="container mx-auto px-6">
-            <h2 className="mb-8 font-display text-3xl font-bold">From the blog</h2>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {POSTS.slice(0, 3).map((p) => (
-                <ArticleCard key={p.slug} article={p} href={postPath(p.slug)} dated />
-              ))}
             </div>
           </div>
         </section>

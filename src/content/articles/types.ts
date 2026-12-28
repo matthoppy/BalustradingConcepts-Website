@@ -1,5 +1,5 @@
 /**
- * One shape for the Building Code guides (/building-code/<slug>) and the blog posts (/blog/<slug>).
+ * The shape of the Building Code guides (/building-code/<slug>).
  * Text may use **bold** and [links](/path or https://...). Everything is plain data, so a page is
  * added by adding an entry: the route, sitemap, prerender and index pages follow from the lists.
  */

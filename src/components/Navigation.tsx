@@ -49,7 +49,6 @@ const Navigation = () => {
     { label: "Home", href: "/" },
     { label: "About", href: "/#about" },
     { label: "Gallery", href: "/#gallery" },
-    { label: "Blog", href: "/blog" },
     { label: "Contact", href: "/#contact" },
     { label: "Design Yours", href: "/designer" },
   ];

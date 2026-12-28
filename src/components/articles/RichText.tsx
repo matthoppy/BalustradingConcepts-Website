@@ -4,7 +4,7 @@ import { keepUnits } from "@/content/articles/types";
 
 const TOKEN = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)]+)\)/g;
 
-/** Text with **bold** and [links](/path): the only markup the guides and posts use. */
+/** Text with **bold** and [links](/path): the only markup the guides use. */
 const RichText = ({ text: raw }: { text: string }) => {
   const text = keepUnits(raw);
   const parts: ReactNode[] = [];
