@@ -295,11 +295,22 @@ function EnquiryCard({ enquiry, onChange }: { enquiry: Enquiry; onChange: (e: En
   );
 }
 
+/** Only this site's own addresses are made into links: the rest of what a form sends is anyone's. */
+const isOwnLink = (value: string) => value.startsWith(`${window.location.origin}/`);
+
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-words">{value}</dd>
+      <dd className="min-w-0 whitespace-pre-wrap break-words">
+        {isOwnLink(value) ? (
+          <a href={value} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+            Open it
+          </a>
+        ) : (
+          value
+        )}
+      </dd>
     </>
   );
 }

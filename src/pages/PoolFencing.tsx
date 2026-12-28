@@ -4,6 +4,7 @@ import { quoteLink } from "@/lib/quoteForm";
 import { ArrowLeft, Waves, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
+import DesignerBanner from "@/components/DesignerBanner";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
 import Gallery from "@/components/Gallery";
@@ -130,6 +131,8 @@ const PoolFencing = () => {
             </div>
           </div>
         </section>
+
+        <DesignerBanner project="pool" className="bg-background pt-0 sm:pt-0" />
 
         {/* Pool fence styles, glass first */}
         <section className="py-16 bg-muted/40" id="styles">

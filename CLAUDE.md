@@ -7,6 +7,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - **Cloudflare Pages** — project name `balustradingconcepts-website`.
 - Production URL: `https://www.balustrading.co.nz`. Apex `balustrading.co.nz` 301-redirects to `www`.
 - Auto-deploys from the `main` branch on every push.
+- Cloudflare installs from `bun.lock` and CI from `package-lock.json`. After changing a dependency, update both (`bun install --lockfile-only`), or CI passes and the deploy fails.
 - The previous GitHub Pages workflow was removed (PR #17). The site is no longer served from GitHub Pages.
 
 ## Contact form architecture
@@ -14,6 +15,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
   - `src/components/Contact.tsx` (main contact section)
   - `src/components/QuoteFormModal.tsx` (CTA modal)
   - `src/components/HeatPumpQuoteForm.tsx` (heat pump covers page)
+  - `src/components/designer/steps/SendStep.tsx` (online designer, `source: "online-designer"`)
 - All POST JSON to `/api/submit-contact-form` (relative URL → same origin): the contact details, a plain-text `message`, `captchaToken`, plus `kind` (`balustrade` | `heatpump`), `source` and a `fields` object with every form field by name.
 - Backend: **Cloudflare Pages Function** at `functions/api/submit-contact-form.ts` (logic in `functions/_lib/enquiries.ts`).
   - Verifies Cloudflare Turnstile token via `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
@@ -27,6 +29,14 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Pages: Overview, Enquiries (status flow new → contacted → survey → quoted → won/lost/closed, notes, history), Projects (gallery + page pictures, commits to the repo as the signed-in user), Site (Cloudflare), Google profile.
 - Bindings in `wrangler.toml`: D1 `balustrading` as `DB`, KV `balustrading-files` as `FILES_KV`. Schema in `db/schema.sql`. Secrets listed in `docs/ADMIN_DASHBOARD.md`.
 - `/admin?mock=1` runs on sample data, no server needed.
+
+## Online designer (`/designer`)
+- Customers draw a balustrade, pool fence or boundary fence, see it in 3D and send it as an enquiry. Page `src/pages/Designer.tsx`, screens and 3D in `src/components/designer/`, rules in `src/barriers/` (no React or 3D in there).
+- It is a copy of the designer in the SetOut repo (`packages/barriers` and `apps/designer/src/barriers`, at d468ff4). `src/barriers/` is the same file for file, except that SetOut's price list part is left out: change a rule in SetOut and here together. The screens differ only in `DesignerApp.tsx`, `SendStep.tsx`, `enquiry.ts` and `photos.ts`.
+- `unex.ts`, `boundaryline.ts` and `urban.ts` hold the widest spacing for each range, height and fixing. They come from the Portal, so change them there first. `layout.ts` turns a design into posts, panes and gates; the 3D, the plan and the office's text all read that one layout.
+- It is a guide for a price, never a cutting list, and it shows no prices.
+- The whole design is in the link (`src/barriers/link.ts`), and those links are kept with enquiries, so old links must keep opening. The design is also sent as a document (`src/barriers/document.ts`), checked by the function and kept as `enquiries/<id>/design.json` beside the photo.
+- three.js loads only on this page.
 
 ## Website photos
 - All gallery and page pictures live under `public/images/site/` and are listed in `src/content/site-images.json` (read through `src/content/siteImages.ts`). `Gallery.tsx`, `Hero.tsx`, `About.tsx` and the page heroes read the manifest; do not import gallery photos from `src/assets` any more.

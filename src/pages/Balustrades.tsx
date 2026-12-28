@@ -4,6 +4,7 @@ import TopRailOptions from "@/components/TopRailOptions";
 import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
+import DesignerBanner from "@/components/DesignerBanner";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
 import Gallery from "@/components/Gallery";
@@ -126,6 +127,8 @@ const Balustrades = () => {
             </div>
           </div>
         </section>
+
+        <DesignerBanner project="balustrade" />
 
         {/* Residential Section */}
         <section id="residential" className="py-16 bg-background">

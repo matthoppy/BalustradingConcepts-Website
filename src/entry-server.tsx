@@ -17,6 +17,7 @@ export const STATIC_ROUTES = [
   "/heat-pump-covers",
   "/heat-pump-cover-guide",
   "/fencing",
+  "/designer",
   "/projects",
   "/privacy-policy",
   "/terms-of-trade",

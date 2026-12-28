@@ -4,6 +4,7 @@
  * (functions/api/submit-contact-form.ts) and the admin API.
  */
 
+import { upgradeBarrierDocument, type BarrierDocument } from '../../src/barriers/document';
 import type { D1Database, Env } from './bindings';
 import { fileStore } from './files';
 import { base64ToBytes, esc, parseJson } from './util';
@@ -63,6 +64,19 @@ export const FIELD_LABELS: Record<string, string> = {
   handrailChecks: 'Check first',
   handrailParts: 'Parts',
   handrailPrice: 'Price shown',
+  designFor: 'Designed online',
+  designStyle: 'Style',
+  designStairs: 'Stairs',
+  designHeight: 'Height',
+  designColour: 'Colour or finish',
+  designGlass: 'Glass',
+  designFixing: 'Fixed to',
+  designRest: 'Rest of the pool closed off by',
+  designOffGround: 'Drop to the ground',
+  designSizes: 'Sizes',
+  designSetOut: 'Set out (guide only)',
+  designChecks: 'Sort out first',
+  designLink: 'Open the design',
   otherNotes: 'Notes',
 };
 
@@ -87,6 +101,8 @@ export interface EnquiryInput {
   message: string;
   captchaToken: string;
   photo: EnquiryPhotoInput | null;
+  /** The whole design from the online designer, checked. */
+  design: BarrierDocument | null;
 }
 
 export interface EnquiryPhoto {
@@ -136,6 +152,17 @@ export function newEnquiryId(now = new Date()): string {
   return `BC-${day}-${tail}`;
 }
 
+/** A design is extra: one that can't be read is left out and the enquiry still goes through. */
+function readDesign(raw: unknown): BarrierDocument | null {
+  if (!raw) return null;
+  try {
+    return upgradeBarrierDocument(raw);
+  } catch (err) {
+    console.error('Could not read the design sent with an enquiry', String(err));
+    return null;
+  }
+}
+
 /**
  * The fields the forms send, tidied. The forms send the contact details and
  * a plain-text `message` (as they always have), plus `kind`, `source` and a
@@ -173,6 +200,7 @@ export function readEnquiry(body: unknown): EnquiryInput {
     message: text(b.message, 8000),
     captchaToken: text(b.captchaToken, 4000),
     photo,
+    design: readDesign(b.design),
   };
 }
 
@@ -214,6 +242,7 @@ export async function persistEnquiry(env: Env, q: EnquiryInput): Promise<string 
       await store.put(key, bytes, q.photo.type);
       photoRecord = { filename: safeName, key, bytes: bytes.length, type: q.photo.type };
     }
+    if (q.design && store) await store.put(`enquiries/${id}/design.json`, new TextEncoder().encode(JSON.stringify(q.design)), 'application/json');
     await env.DB.prepare(
       `INSERT INTO enquiries (id, created_at, kind, source, name, email, phone, company, site_address, suburb, postcode, fields_json, message, photo_json, status, emailed)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, 'new', 0)`

@@ -4,6 +4,7 @@ import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Services from "@/components/Services";
+import DesignerBanner from "@/components/DesignerBanner";
 import HomeProjects from "@/components/HomeProjects";
 import MobileActionBar from "@/components/MobileActionBar";
 import Contact from "@/components/Contact";
@@ -36,6 +37,7 @@ const Index = () => {
       <Navigation />
       <Hero />
       <Services />
+      <DesignerBanner project="balustrade" />
       <HomeProjects />
       <About />
       <Contact />
