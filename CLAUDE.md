@@ -20,7 +20,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Backend: **Cloudflare Pages Function** at `functions/api/submit-contact-form.ts` (logic in `functions/_lib/enquiries.ts`).
   - Verifies Cloudflare Turnstile token via `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
   - Keeps the enquiry in D1 (`DB` binding) with the photo in KV (`FILES_KV`) for the admin dashboard; never fatal if unbound.
-  - Emails the office via Resend (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement.
+  - Emails the office via Resend (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement. An online design goes to the Portal first, so the office gets one email with its job number and a link to the job.
 - **Supabase is not used.** The form used to call a Supabase Edge Function; that was removed in commit `00bd09c`.
 
 ## Admin dashboard (`/admin`)
@@ -40,7 +40,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - `facts.ts` is what customers read under the style they pick (glass thickness, how it is held, posts and rails), sized from the Portal and the Unex manuals. A style with no figures there shows none. Glass names follow Glasslines, the supplier. `glass.ts` holds the thickness each style needs, and only offers clear, grey tint or Etchlite where it comes that thick (green and bronze are left out on purpose, Matt, 28 Dec 2026).
 - It is a guide for a price, never a cutting list, and it shows no prices.
 - The whole design is in the link (`src/barriers/link.ts`), and those links are kept with enquiries, so old links must keep opening. The design is also sent as a document (`src/barriers/document.ts`), checked by the function and kept as `enquiries/<id>/design.json` beside the photo.
-- Each design also goes on to the Portal as a job (`functions/_lib/portal.ts`), after the enquiry is kept and emailed. Off until the `PORTAL_TOKEN` secret is set. The Portal's side is `src/http/designs.ts` there: change what is sent in both.
+- Each design also goes on to the Portal as a job (`functions/_lib/portal.ts`), after the enquiry is kept and before the office is emailed (the email waits 10 s for it at most). Off until the `PORTAL_TOKEN` secret is set. The Portal's side is `src/http/designs.ts` there: change what is sent in both.
 - three.js loads only on this page.
 
 ## Building Code guides (`/building-code`) and blog (`/blog`)
