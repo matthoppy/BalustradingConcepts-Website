@@ -37,6 +37,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - `unex.ts`, `boundaryline.ts` and `urban.ts` hold the widest spacing for each range, height and fixing. They come from the Portal, so change them there first. `layout.ts` turns a design into posts, panes and gates; the 3D, the plan and the office's text all read that one layout.
 - It is a guide for a price, never a cutting list, and it shows no prices.
 - The whole design is in the link (`src/barriers/link.ts`), and those links are kept with enquiries, so old links must keep opening. The design is also sent as a document (`src/barriers/document.ts`), checked by the function and kept as `enquiries/<id>/design.json` beside the photo.
+- Each design also goes on to the Portal as a job (`functions/_lib/portal.ts`), after the enquiry is kept and emailed. Off until the `PORTAL_TOKEN` secret is set. The Portal's side is `src/http/designs.ts` there: change what is sent in both.
 - three.js loads only on this page.
 
 ## Website photos

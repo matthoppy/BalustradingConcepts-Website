@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS enquiry_events (
   enquiry_id TEXT NOT NULL,
   at         TEXT NOT NULL,
   actor      TEXT,
-  kind       TEXT NOT NULL,                 -- received | status | note
+  kind       TEXT NOT NULL,                 -- received | status | note | portal_sent | portal_failed
   detail     TEXT
 );
 CREATE INDEX IF NOT EXISTS enquiry_events_enquiry ON enquiry_events (enquiry_id);
