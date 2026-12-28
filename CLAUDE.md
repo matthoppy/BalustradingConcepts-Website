@@ -42,6 +42,12 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Each design also goes on to the Portal as a job (`functions/_lib/portal.ts`), after the enquiry is kept and emailed. Off until the `PORTAL_TOKEN` secret is set. The Portal's side is `src/http/designs.ts` there: change what is sent in both.
 - three.js loads only on this page.
 
+## Building Code guides (`/building-code`)
+- Text lives in `src/content/articles/buildingCode.ts`: one guide per product, plus the number strip each product page shows (`CODE_NOTES`). Add an entry and the page, lists, prerender and sitemap follow. Also add it to `public/llms.txt`, and to `PAGE_PREFILL` in `quoteOptions.ts` if it is about one product.
+- Every rule comes from a document in `sources.ts` with its edition. Read the document, never write a rule from memory or copy another company's site. Check https://codehub.building.govt.nz/latest-updates for new editions, then re-read the pages that cite them and move `updated` on.
+- Drawings are our own, to scale, in `src/components/articles/CodeDiagrams.tsx`. Photos made for these pages are in `public/images/articles/`; don't show a pool fence with anything climbable beside it.
+- `articles.test.ts` checks titles, pictures, links and sources.
+
 ## Website photos
 - All gallery and page pictures live under `public/images/site/` and are listed in `src/content/site-images.json` (read through `src/content/siteImages.ts`). `Gallery.tsx`, `Hero.tsx`, `About.tsx` and the page heroes read the manifest; do not import gallery photos from `src/assets` any more.
 - The dashboard's Projects page edits the manifest and commits it; edit by hand only for bulk changes.

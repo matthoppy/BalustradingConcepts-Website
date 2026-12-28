@@ -19,6 +19,8 @@ import ThankYou from "./pages/ThankYou";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import ProductPage from "./pages/ProductPage";
+import ArticlePage from "./pages/ArticlePage";
+import BuildingCode from "./pages/BuildingCode";
 import { PRODUCT_PAGES } from "./content/productPages";
 import HolidayNoticeModal from "./components/HolidayNoticeModal";
 
@@ -60,6 +62,8 @@ export const AppRoutes = () => (
             <Route key={p.path} path={p.path} element={<ProductPage page={p} />} />
           ))}
           <Route path="/projects/:slug" element={<ProjectDetail />} />
+          <Route path="/building-code" element={<BuildingCode />} />
+          <Route path="/building-code/:slug" element={<ArticlePage />} />
           <Route
             path="/admin/*"
             element={

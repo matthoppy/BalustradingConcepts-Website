@@ -5,6 +5,7 @@ import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
 import DesignerBanner from "@/components/DesignerBanner";
+import BuildingCodeNote from "@/components/articles/BuildingCodeNote";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
 import Gallery from "@/components/Gallery";
@@ -235,6 +236,8 @@ const Balustrades = () => {
             </div>
           </div>
         </section>
+
+        <BuildingCodeNote path="/balustrades" className="bg-background pt-0" />
 
         <UnexRange />
 
