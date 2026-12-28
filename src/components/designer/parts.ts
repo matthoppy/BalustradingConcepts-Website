@@ -6,7 +6,7 @@
  * by eye from the photos.
  */
 import type { BufferGeometry } from 'three';
-import { AVON_POST_GAP_MM, evenBars, finCentres, heldBy, liftOf, pointsFor, punchedBars, stairEdge, topMm, type BarrierDesign, type FencePanel, type Gate, type Layout, type SideLayout, type Span } from '@/barriers';
+import { AVON_POST_GAP_MM, evenBars, finCentres, heldBy, liftOf, pointsFor, punchedBars, stairEdge, topMm, type BarrierDesign, type FencePanel, type Gate, type SideLayout, type Span } from '@/barriers';
 import { box, disc, fastener, plate, point, rail, rect, rod, sweep, taper } from './geometry';
 
 export interface Parts {
@@ -32,9 +32,10 @@ const GATE_CLEAR = 14;
 /** Glass thickness drawn, mm. */
 const GLASS = { framed: 8, channel: 13.5, points: 12, miniposts: 12 };
 
-export function buildSide(l: Layout, s: SideLayout, d: BarrierDesign): Parts {
+/** `d` is the design as this side's range has it. */
+export function buildSide(s: SideLayout, d: BarrierDesign): Parts {
   const out: Parts = { metal: [], onGlass: [], steel: [], rubber: [], concrete: [], board: [], glass: [], edge: [] };
-  const { style } = l;
+  const { style } = s;
   const HALF = style.postMm / 2;
   const extreme = style.postDeepMm !== undefined;
   /** Half a post, square to the rail. Only Extreme posts are deeper that way. */
@@ -77,8 +78,8 @@ export function buildSide(l: Layout, s: SideLayout, d: BarrierDesign): Parts {
    * butts into it.
    */
   const ends = (r: Span, half: number): [(q: number) => number, (q: number) => number] => {
-    const first = s.joined0 && r === s.rails[0];
-    const last = s.joined1 && r === s.rails[s.rails.length - 1];
+    const first = s.joined0 && !s.square0 && r === s.rails[0];
+    const last = s.joined1 && !s.square1 && r === s.rails[s.rails.length - 1];
     const over = { through: half, butts: -half };
     return [(q) => r.x0 - (!first ? 0 : side && s.meet0 ? over[s.meet0] : (q - z) * s.tan0), (q) => r.x1 + (!last ? 0 : side && s.meet1 ? over[s.meet1] : (q - z) * s.tan1)];
   };
@@ -370,7 +371,7 @@ export function buildSide(l: Layout, s: SideLayout, d: BarrierDesign): Parts {
       const base = side ? undefined : held.plate;
       if (base) line(rect(z - base.acrossMm / 2, z + base.acrossMm / 2, 10, 10 + base.thickMm));
       for (const b of s.bays) {
-        const fins = finCentres(l, b);
+        const fins = finCentres(s, b);
         for (const x of fins) upright(x, 12, 40, side ? -164 : 22, H - 20);
         if (!base) continue;
         // Held down in the first two gaps at each end, then every second one, or every third for the tallest.

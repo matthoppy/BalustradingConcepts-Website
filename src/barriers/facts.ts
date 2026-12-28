@@ -8,7 +8,7 @@
 
 import type { BarrierDesign } from './design';
 import { glassesFor, glassNeed } from './glass';
-import { layout, PANE_GAP_MM, type Layout } from './layout';
+import { layout, PANE_GAP_MM, panelMm, type Layout } from './layout';
 import { GLASS_TYPES, useOf } from './styles';
 import { supplierName, type BarrierStyle } from './types';
 
@@ -22,15 +22,15 @@ const AVON_THIN_FROM_MM = 800;
 
 /** Avon can be 6 mm, but one narrow pane puts the whole job in 8, as the Portal has it. */
 const avonMm = (d: Pick<BarrierDesign, 'heightMm'>, l: Layout): number => {
-  const panes = l.sides.flatMap((s) => [...s.bays, ...(s.far?.bays ?? [])]).map((b) => b.x1 - b.x0 - l.style.postMm - AVON_PANE_OFF_MM);
+  const panes = l.sides.filter((s) => s.style.id === 'avon').flatMap((s) => [...s.bays, ...(s.far?.bays ?? [])]).map((b) => panelMm(l.style, b) - AVON_PANE_OFF_MM);
   return d.heightMm <= 1000 && panes.every((mm) => mm >= AVON_THIN_FROM_MM) ? 6 : 8;
 };
 
-/** The glass this design takes, such as "8 mm toughened safety glass". Nothing where there is no figure for it. */
+/** The glass the design's own range takes, such as "8 mm toughened safety glass". Nothing where there is no figure for it. */
 export function glassMake(d: BarrierDesign, l: Layout = layout(d)): string | undefined {
-  const need = glassNeed({ style: l.style.id, heightMm: d.heightMm, rail: d.rail });
+  const need = glassNeed(d);
   if (!need) return undefined;
-  const mm = l.style.id === 'avon' ? avonMm(d, l) : need.mm;
+  const mm = d.style === 'avon' ? avonMm(d, l) : need.mm;
   return `${mm ? `${mm} mm ` : ''}${need.laminated ? LAMINATED : TOUGHENED}`;
 }
 

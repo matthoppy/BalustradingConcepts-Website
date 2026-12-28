@@ -13,6 +13,10 @@ interface Props {
   /** What each side's label says, by side key. */
   labels: Record<string, string>;
   active?: string;
+  /** The side a close-up is of, when it isn't left to the drawing. */
+  closeOn?: string;
+  /** The company's colour, for the side being changed. */
+  primary?: string;
   /** Down at the foot of a post, and not the whole job. */
   close?: boolean;
   onPickSide?: (key: string) => void;
@@ -21,7 +25,7 @@ interface Props {
 }
 
 /** Loaded only on the designer page: it brings the 3D library with it. */
-const Viewer3D = forwardRef<ViewerHandle, Props>(({ design, labels, active, close = false, onPickSide, onFail }, ref) => {
+const Viewer3D = forwardRef<ViewerHandle, Props>(({ design, labels, active, closeOn, primary = '#1f2326', close = false, onPickSide, onFail }, ref) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<DesignScene | null>(null);
   const [spots, setSpots] = useState<Label[]>([]);
@@ -49,6 +53,10 @@ const Viewer3D = forwardRef<ViewerHandle, Props>(({ design, labels, active, clos
   useEffect(() => {
     scene.current?.update(design);
   }, [design]);
+
+  useEffect(() => {
+    scene.current?.pick(close ? closeOn : active, primary);
+  }, [active, close, closeOn, primary]);
 
   useEffect(() => {
     scene.current?.closeUp(close);

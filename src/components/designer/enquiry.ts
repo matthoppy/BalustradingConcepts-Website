@@ -14,7 +14,7 @@ export function enquiryFields(d: BarrierDesign, link: string): Record<string, st
   const rows = Object.fromEntries(summaryRows(d, layout(d)));
   const all: Record<string, string | undefined> = {
     designFor: PROJECT_NAMES[d.project],
-    designStyle: rows.Style,
+    designStyle: rows.Style ?? rows.Styles,
     totalLinealMetres: String(Math.round(totalMm(d) / 10) / 100),
     designStairs: rows.Stairs,
     designHeight: rows.Height,

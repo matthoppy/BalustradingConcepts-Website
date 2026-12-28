@@ -11,7 +11,7 @@
  * send it again from the dashboard. No price goes with it.
  */
 
-import { computeBarrier, gatePieces, hasExampleSizes, layout, plateInsetMm, styleById, type BarrierDocument } from '../../src/barriers';
+import { computeBarrier, gatePieces, hasExampleSizes, isMixed, layout, lineOffset, plateInsetMm, type BarrierDocument } from '../../src/barriers';
 import { upgradeBarrierDocument } from '../../src/barriers/document';
 import type { Env } from './bindings';
 import type { Enquiry, EnquiryEvent, EnquiryInput } from './enquiries';
@@ -47,10 +47,11 @@ type Sender = Pick<Enquiry, 'name' | 'email' | 'phone' | 'siteAddress' | 'suburb
 export function portalPayload(id: string, from: Sender, document: BarrierDocument, dashboardUrl: string) {
   const { design } = document;
   const spec = computeBarrier(design);
-  const style = styleById(design.style);
   const set = layout(design);
   const level = set.sides.filter((side) => !side.stair);
   const drop = from.fields.designOffGround;
+  /** How far in from the measured line this range stands, as it is drawn. On the side of a deck it is only the plate's say, which is none. */
+  const lineInMm = (style: (typeof set)['style']) => (design.fixing === 'side' ? plateInsetMm(style, design) : -lineOffset(style, design));
   return {
     from: 'website',
     job: id,
@@ -70,10 +71,13 @@ export function portalPayload(id: string, from: Sender, document: BarrierDocumen
     document,
     figures: {
       mostMm: spec.mostMm,
-      ...(style ? { lineInMm: plateInsetMm(style, design) } : {}),
+      // Every side is drawn on the one line, set in as far as the range that needs the most.
+      lineInMm: Math.max(...set.styles.map(lineInMm)),
+      // Where the sides are in different styles, what each would have on its own.
+      ...(isMixed(design) ? { styles: level.map((side, i) => ({ side: i, style: side.style.id, name: side.style.name, mostMm: side.mostMm, lineInMm: lineInMm(side.style) })) } : {}),
       panels: level.map((side) => side.bays.length),
       gates: level.flatMap((side, i) => {
-        const pieces = gatePieces(set, side);
+        const pieces = gatePieces(side);
         return pieces ? [{ side: i, leftMm: pieces.left.mm, gateMm: pieces.gateMm, rightMm: pieces.right.mm }] : [];
       }),
     },

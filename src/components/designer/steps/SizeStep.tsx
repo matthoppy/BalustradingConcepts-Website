@@ -88,6 +88,8 @@ const SizeStep = ({ design: d, offered, change, switchProject, active, setActive
   const shapes = shapesFor(d.project);
   const setSide = (i: number, next: Partial<Side>) => change({ sides: d.sides.map((s, k) => (k === i ? { ...s, ...next } : s)) });
   const last = d.sides.length - 1;
+  /** Sides keep their styles when the shape changes, and one added on the end takes the style beside it. */
+  const sameStyle = (i: number): Pick<Side, 'style'> => (d.sides[i]?.style ? { style: d.sides[i].style } : {});
   const canStairs = l.style.stairs;
   const example = hasExampleSizes(d);
   const letter = (i: number) => String.fromCharCode(65 + i);
@@ -120,7 +122,7 @@ const SizeStep = ({ design: d, offered, change, switchProject, active, setActive
               key={id}
               name="shape"
               checked={shape === id}
-              onPick={() => change({ sides: SHAPES[id].sides(d.project), ...(id === 'round' ? { stairStart: undefined, stairEnd: undefined } : {}) })}
+              onPick={() => change({ sides: SHAPES[id].sides(d.project).map((s, i) => ({ ...s, ...sameStyle(i) })), ...(id === 'round' ? { stairStart: undefined, stairEnd: undefined } : {}) })}
               className="flex-col items-center px-1 py-2 text-center"
             >
               <ShapeArt shape={id} on={shape === id} />
@@ -156,8 +158,8 @@ const SizeStep = ({ design: d, offered, change, switchProject, active, setActive
                           key={d.project}
                           gate={s.gate}
                           lengthMm={s.lengthMm}
-                          pieces={gatePieces(l, set)}
-                          limits={gateLimits(l.style)}
+                          pieces={gatePieces(set)}
+                          limits={gateLimits(set.style)}
                           onChange={(gate) => setSide(i, { gate })}
                           onFocus={() => setActive(letter(i))}
                           onBlur={() => setActive(undefined)}
@@ -176,7 +178,7 @@ const SizeStep = ({ design: d, offered, change, switchProject, active, setActive
             );
           })}
         </ol>
-        {d.sides.length < MAX_SIDES && <AddSide on="right" onAdd={() => change({ sides: [...d.sides.slice(0, -1), { ...d.sides[last], turn: 90 }, { lengthMm: 2000, turn: 90 }] })} />}
+        {d.sides.length < MAX_SIDES && <AddSide on="right" onAdd={() => change({ sides: [...d.sides.slice(0, -1), { ...d.sides[last], turn: 90 }, { ...sameStyle(last), lengthMm: 2000, turn: 90 }] })} />}
         {l.missMm !== undefined && (
           <p role="status" className="mt-3 border-l-4 border-destructive bg-destructive/5 px-3 py-2 text-sm font-medium">
             This doesn’t join up. There’s a gap of {Math.round(l.missMm)} mm between the end of side {letter(last)} and the start of side A. Check the lengths, or tell us below what fills it.

@@ -17,7 +17,7 @@ import {
   type SurfaceId,
 } from './styles';
 import { glassesFor } from './glass';
-import type { BarrierStyle, Fixing, Project } from './types';
+import type { BarrierStyle, Fixing, Project, Use } from './types';
 
 /** The corner after a side, in degrees. Plus turns round an outside corner, minus round an inside one. */
 export type Turn = 90 | 45 | 0 | -45 | -90;
@@ -42,6 +42,8 @@ export interface Side {
   lengthMm: number;
   turn: Turn;
   gate?: SideGate;
+  /** The range on this side, where it is not the design's own, which is the first side's. */
+  style?: string;
 }
 
 /** The opening a gate starts at. */
@@ -151,6 +153,9 @@ export function newBarrierDesign(project: Project = 'balustrade', offered?: Offe
 const nearest = (heights: readonly number[], wanted: number): number =>
   heights.reduce((best, h) => (Math.abs(h - wanted) < Math.abs(best - wanted) || (Math.abs(h - wanted) === Math.abs(best - wanted) && h > best) ? h : best));
 
+/** The heights every one of these ranges comes in. Round a pool they all come in 1200, so there is always one. */
+export const heightsFor = (styles: readonly BarrierStyle[], use: Use): number[] => styles[0]!.uses[use]!.heights.filter((h) => styles.every((s) => s.uses[use]!.heights.includes(h)));
+
 /**
  * Everything the picked range can't do is moved to something it can, so a
  * design can always be set out.
@@ -165,33 +170,46 @@ export function tidy(d: BarrierDesign, offered?: Offered): BarrierDesign {
   const picked = styleById(d.style);
   const allowed = (s: BarrierStyle | undefined): s is BarrierStyle => s?.uses[use] !== undefined && (offered === undefined || isOffered(s, use, offered));
   // With nothing on offer there is still a design: the company sees it, and customers see that there is nothing to pick.
-  const style = allowed(picked) ? picked : (stylesFor({ project, place }, offered)[0] ?? stylesFor({ project, place })[0]!);
+  const whole = allowed(picked) ? picked : (stylesFor({ project, place }, offered)[0] ?? stylesFor({ project, place })[0]!);
+  // Each side's own range, where they can differ. The design's is always the first side's.
+  const each = d.sides.map((s) => {
+    const own = canMix(d) && s.style !== undefined ? styleById(s.style) : undefined;
+    return allowed(own) ? own : whole;
+  });
+  const style = each[0]!;
   const spec = style.uses[use]!;
+  const styles = [...new Set(each)];
 
   const fixings = fixingsFor(spec);
   const fixing = fixings.includes(d.fixing) ? d.fixing : fixings[0]!;
   const surfaces = surfacesFor({ project, place });
   let surface = surfaces.some((s) => s.id === d.surface) ? d.surface : surfaces[0]!.id;
   // Only the fences have figures for posts set in the ground.
-  if (centresFor(style, { project, place, fixing, surface }) === undefined) surface = 'concrete';
+  if (styles.some((s) => centresFor(s, { project, place, fixing, surface }) === undefined)) surface = 'concrete';
 
-  const heightMm = nearest(spec.heights, d.heightMm);
+  const heightMm = nearest(heightsFor(styles, use), d.heightMm);
   const rail = style.rail === 'optional' ? d.rail : style.rail === 'always';
-  const colours = finishesFor(style).map((f) => f.name);
-  const [narrow, wide] = gateLimits(style);
+  const lead = colourLead(styles);
+  const colours = finishesFor(lead).map((f) => f.name);
   // Any other colour name the customer typed is kept, except on boards, which only come in their own.
-  const known = colours.includes(d.colour) || (isOther(d.colour) && style.finishes !== 'composite');
+  const known = colours.includes(d.colour) || (isOther(d.colour) && lead.finishes !== 'composite');
+  const sized = (gate: SideGate, [narrow, wide]: readonly [number, number]): SideGate => ({ at: gate.at, wideMm: Math.min(wide, Math.max(narrow, gate.wideMm)) });
   return {
     project,
     place,
-    sides: d.sides.map((s) => (project === 'balustrade' || !s.gate ? { lengthMm: s.lengthMm, turn: s.turn } : { lengthMm: s.lengthMm, turn: s.turn, gate: { at: s.gate.at, wideMm: Math.min(wide, Math.max(narrow, s.gate.wideMm)) } })),
+    sides: d.sides.map((s, i) => ({
+      lengthMm: s.lengthMm,
+      turn: s.turn,
+      ...(project !== 'balustrade' && s.gate ? { gate: sized(s.gate, gateLimits(each[i]!)) } : {}),
+      ...(each[i] !== style ? { style: each[i]!.id } : {}),
+    })),
     ...(project === 'balustrade' && d.stairStart ? { stairStart: d.stairStart } : {}),
     ...(project === 'balustrade' && d.stairEnd ? { stairEnd: d.stairEnd } : {}),
     style: style.id,
     heightMm,
     fixing,
     rail,
-    glass: glassesFor({ style: style.id, heightMm, rail }).some((g) => g.id === d.glass) ? d.glass : 'clear',
+    glass: styles.every((s) => glassesFor({ style: s.id, heightMm, rail }).some((g) => g.id === d.glass)) ? d.glass : 'clear',
     colour: known ? d.colour : colours[0]!,
     surface,
     ...(project === 'pool' && d.rest ? { rest: d.rest } : {}),
@@ -241,3 +259,44 @@ export const metresText = (mm: number): string => `${Math.round(mm / 10) / 100} 
 /** Every colour a design can name, for reading one from outside. */
 export const isGlass = (v: unknown): v is GlassId => GLASS_TYPES.some((g) => g.id === v);
 export const FIRST_COLOUR = POWDER_FINISHES[0]!.name;
+
+// ---------------------------------------------------------------------------
+// A different range on each side
+// ---------------------------------------------------------------------------
+
+/** Pool fences only for now (Matt, 28 Dec 2026). */
+export const canMix = (d: Pick<BarrierDesign, 'project' | 'sides'>): boolean => d.project === 'pool' && d.sides.length > 1;
+export const isMixed = (d: Pick<BarrierDesign, 'sides'>): boolean => d.sides.some((s) => s.style !== undefined);
+/** Each side's range, in order. */
+export const sideStyles = (d: Pick<BarrierDesign, 'sides' | 'style'>): string[] => d.sides.map((s) => s.style ?? d.style);
+/** The ranges in a design, each once, in the order of its sides. */
+export function stylesIn(d: Pick<BarrierDesign, 'sides' | 'style'>): BarrierStyle[] {
+  return [...new Set(sideStyles(d))].map((id) => {
+    const style = styleById(id);
+    if (!style) throw new RangeError(`There is no range called "${id}".`);
+    return style;
+  });
+}
+
+/** What to change to put a range on one side, or on all of them. */
+export function withStyle(d: Pick<BarrierDesign, 'sides' | 'style'>, id: string, side?: number): Pick<BarrierDesign, 'style' | 'sides'> {
+  if (side === undefined) return { style: id, sides: d.sides.map(plain) };
+  const each = sideStyles(d);
+  return { style: d.style, sides: d.sides.map((s, i) => ({ ...s, style: i === side ? id : each[i]! })) };
+}
+const plain = ({ lengthMm, turn, gate }: Side): Side => ({ lengthMm, turn, ...(gate ? { gate } : {}) });
+
+/** The colour is picked for the powder coated range, where there is one. */
+export const colourLead = (styles: readonly BarrierStyle[]): BarrierStyle => styles.find((s) => s.finishes === 'powder') ?? styles[0]!;
+/** What a range in the design is finished in: the colour picked, or bare stainless or black boards where it doesn't come in that. */
+function colourIn(d: Pick<BarrierDesign, 'colour'>, style: BarrierStyle): string {
+  const names = finishesFor(style).map((f) => f.name);
+  if (names.includes(d.colour) || (isOther(d.colour) && style.finishes === 'powder')) return d.colour;
+  return style.finishes === 'stainless' ? 'Satin stainless' : names[0]!;
+}
+
+/** The design as it would be all in one of its ranges, to work out or draw the sides in that range. */
+export function inStyle(d: BarrierDesign, style: BarrierStyle): BarrierDesign {
+  if (!isMixed(d)) return d;
+  return { ...d, style: style.id, sides: d.sides.map(plain), rail: style.rail === 'optional' ? d.rail : style.rail === 'always', colour: colourIn(d, style) };
+}

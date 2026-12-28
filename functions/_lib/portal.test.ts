@@ -1,7 +1,7 @@
 // @vitest-environment node
 /** Online designs on their way to the Portal: what is sent, when, and what the office sees of it. */
 import { afterEach, describe, expect, it } from 'vitest';
-import { createBarrierDocument, newBarrierDesign, type BarrierDesign } from '../../src/barriers';
+import { createBarrierDocument, layout, newBarrierDesign, type BarrierDesign, tidy } from '../../src/barriers';
 import { enquiryFields } from '../../src/components/designer/enquiry';
 import { handleSubmit } from '../api/submit-contact-form';
 import { COOKIE, handleAdmin } from './admin';
@@ -111,6 +111,20 @@ describe('what the Portal is told', () => {
     expect(gate.leftMm + gate.gateMm + gate.rightMm).toBe(5000);
     expect(figures.panels).toHaveLength(2);
     expect(figures.mostMm).toBeGreaterThan(0);
+  });
+
+  it('says which style is on which side when they differ, and nothing of it when they don’t', () => {
+    expect(told(POOL).document.format).toBe(1);
+    expect(told(POOL).figures.styles).toBeUndefined();
+    const { figures, document } = told(tidy({ ...POOL, style: 'siena', sides: POOL.sides.map((side, i) => ({ ...side, style: ['siena', 'pool-glass'][i] })) }));
+    expect(document.format).toBe(2);
+    expect(figures.styles).toEqual([
+      { side: 0, style: 'siena', name: 'Siena', mostMm: figures.mostMm, lineInMm: expect.any(Number) },
+      { side: 1, style: 'pool-glass', name: 'Frameless pool glass', mostMm: expect.any(Number), lineInMm: expect.any(Number) },
+    ]);
+    // The line they all stand on is the one drawn.
+    expect(figures.lineInMm).toBe(Math.max(...figures.styles!.map((style) => style.lineInMm)));
+    expect(figures.lineInMm).toBe(-layout(document.design).sides[1].z);
   });
 
   it('says when the sizes are only our example ones, and how far the drop is', () => {
