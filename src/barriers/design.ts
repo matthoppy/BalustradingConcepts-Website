@@ -16,6 +16,7 @@ import {
   type Place,
   type SurfaceId,
 } from './styles';
+import { glassesFor } from './glass';
 import type { BarrierStyle, Fixing, Project } from './types';
 
 /** The corner after a side, in degrees. Plus turns round an outside corner, minus round an inside one. */
@@ -174,6 +175,8 @@ export function tidy(d: BarrierDesign, offered?: Offered): BarrierDesign {
   // Only the fences have figures for posts set in the ground.
   if (centresFor(style, { project, place, fixing, surface }) === undefined) surface = 'concrete';
 
+  const heightMm = nearest(spec.heights, d.heightMm);
+  const rail = style.rail === 'optional' ? d.rail : style.rail === 'always';
   const colours = finishesFor(style).map((f) => f.name);
   const [narrow, wide] = gateLimits(style);
   // Any other colour name the customer typed is kept, except on boards, which only come in their own.
@@ -185,10 +188,10 @@ export function tidy(d: BarrierDesign, offered?: Offered): BarrierDesign {
     ...(project === 'balustrade' && d.stairStart ? { stairStart: d.stairStart } : {}),
     ...(project === 'balustrade' && d.stairEnd ? { stairEnd: d.stairEnd } : {}),
     style: style.id,
-    heightMm: nearest(spec.heights, d.heightMm),
+    heightMm,
     fixing,
-    rail: style.rail === 'optional' ? d.rail : style.rail === 'always',
-    glass: d.glass,
+    rail,
+    glass: glassesFor({ style: style.id, heightMm, rail }).some((g) => g.id === d.glass) ? d.glass : 'clear',
     colour: known ? d.colour : colours[0]!,
     surface,
     ...(project === 'pool' && d.rest ? { rest: d.rest } : {}),

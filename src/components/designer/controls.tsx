@@ -49,14 +49,14 @@ export const Tick = () => (
 );
 
 /** A short row of words to pick from. */
-export function Pills<T extends string>({ label, value, options, onPick, hideLabel }: { label: string; value: T; options: { value: T; name: string }[]; onPick: (v: T) => void; hideLabel?: boolean }) {
+export function Pills<T extends string>({ label, value, options, onPick, hideLabel }: { label: string; value: T; options: { value: T; name: string; disabled?: boolean }[]; onPick: (v: T) => void; hideLabel?: boolean }) {
   const name = useId();
   return (
     <fieldset className="min-w-0">
       <legend className={hideLabel ? 'sr-only' : 'mb-1.5 text-sm font-semibold text-foreground'}>{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <Choice key={o.value} name={name} checked={value === o.value} onPick={() => onPick(o.value)} className="min-h-[44px] items-center px-3.5 text-sm font-medium">
+          <Choice key={o.value} name={name} checked={value === o.value} disabled={o.disabled} onPick={() => onPick(o.value)} className={`min-h-[44px] items-center px-3.5 text-sm font-medium ${o.disabled ? 'text-muted-foreground line-through' : ''}`}>
             {o.name}
           </Choice>
         ))}

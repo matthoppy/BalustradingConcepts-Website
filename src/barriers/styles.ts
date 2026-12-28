@@ -115,10 +115,15 @@ export const finishesFor = (style: BarrierStyle): readonly Finish[] => {
   return POWDER_FINISHES;
 };
 
+/**
+ * Named as Glasslines names them (glasslines.co.nz/glass-range). `words` is for the middle of a sentence.
+ * The thicknesses are the toughened balustrade glass on the Portal's price list, which has the
+ * laminated glass for frameless styles in clear only.
+ */
 export const GLASS_TYPES = [
-  { id: 'clear', name: 'Clear' },
-  { id: 'grey', name: 'Grey tint' },
-  { id: 'frosted', name: 'Frosted' },
+  { id: 'clear', name: 'Clear', words: 'clear', toughenedMm: [6, 8, 10, 12, 15], laminated: true },
+  { id: 'grey', name: 'Grey tint', words: 'grey tint', toughenedMm: [6, 8, 10, 12], laminated: false },
+  { id: 'frosted', name: 'Etchlite (frosted)', words: 'Etchlite frosted', toughenedMm: [6, 8, 10, 12], laminated: false },
 ] as const;
 export type GlassId = (typeof GLASS_TYPES)[number]['id'];
 

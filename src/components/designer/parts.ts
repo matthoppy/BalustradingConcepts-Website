@@ -6,7 +6,7 @@
  * by eye from the photos.
  */
 import type { BufferGeometry } from 'three';
-import { evenBars, finCentres, heldBy, liftOf, pointsFor, punchedBars, stairEdge, topMm, type BarrierDesign, type FencePanel, type Layout, type SideLayout, type Span } from '@/barriers';
+import { AVON_POST_GAP_MM, evenBars, finCentres, heldBy, liftOf, pointsFor, punchedBars, stairEdge, topMm, type BarrierDesign, type FencePanel, type Layout, type SideLayout, type Span } from '@/barriers';
 import { box, disc, fastener, plate, point, rail, rect, rod, sweep, taper } from './geometry';
 
 export interface Parts {
@@ -25,6 +25,8 @@ export interface Parts {
   edge: BufferGeometry[];
 }
 
+/** Avon glass is held in the rails only. It stops this far off each post: the gap, and half of the 2 clearance (Portal: glassSideGap and glassClearance). */
+const AVON_GAP = AVON_POST_GAP_MM + 1;
 /** Glass thickness drawn, mm. */
 const GLASS = { framed: 8, channel: 13.5, points: 12, miniposts: 12 };
 
@@ -223,10 +225,17 @@ export function buildSide(l: Layout, s: SideLayout, d: BarrierDesign): Parts {
       cap();
       if (!spectra) for (const b of s.bays) between(b, rect(z - 26, z + 26, H - 48, H - 36));
       for (const b of s.bays) {
-        if (avon) between(b, rect(z - 18, z + 18, 88, 116));
-        const [low, high] = [avon ? 109 : 88, spectra ? H - 37 - 90 : H - 40];
+        if (avon) {
+          between(b, rect(z - 18, z + 18, 88, 116));
+          const [x0, x1] = [b.x0 + HALF + AVON_GAP, b.x1 - HALF - AVON_GAP];
+          pane(x0, x1, 109, H - 41, GLASS.framed);
+          // The seals run along the rails, over the bottom one and under the top one.
+          for (const [y0, y1] of [[116, 120], [H - 52, H - 48]]) for (const q of [-GLASS.framed / 2 - 4, GLASS.framed / 2]) out.rubber.push(...bit(x0, x1, y0, y1, z + q, z + q + 4));
+          continue;
+        }
+        const [low, high] = [88, spectra ? H - 37 - 90 : H - 40];
         pane(b.x0 + HALF, b.x1 - HALF, low, high, GLASS.framed);
-        seals(b, avon ? 116 : low, high, GLASS.framed);
+        seals(b, low, high, GLASS.framed);
       }
       break;
     }

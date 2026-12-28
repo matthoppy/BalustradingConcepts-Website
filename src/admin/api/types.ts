@@ -44,12 +44,14 @@ export interface EnquiryEvent {
   id: number;
   at: string;
   actor: string | null;
-  kind: 'received' | 'status' | 'note' | string;
+  kind: 'received' | 'status' | 'note' | 'portal_sent' | 'portal_failed' | string;
   detail: string | null;
 }
 
 export interface EnquiryDetail extends Enquiry {
   events: EnquiryEvent[];
+  /** An online design's job in the Portal, and no url until it is there. Null for everything else, or when the Portal is not set up. */
+  portal: { url: string | null } | null;
 }
 
 export interface EnquiriesList {
@@ -189,6 +191,8 @@ export interface AdminApi {
   listEnquiries(params?: { status?: EnquiryStatus | null; kind?: EnquiryKind | null; q?: string }): Promise<EnquiriesList>;
   getEnquiry(id: string): Promise<EnquiryDetail>;
   updateEnquiry(id: string, patch: { status?: EnquiryStatus; notes?: string }): Promise<EnquiryDetail>;
+  /** Make a job in the Portal from the design the customer sent. */
+  sendToPortal(id: string): Promise<EnquiryDetail>;
   enquiryFileUrl(id: string, filename: string): string;
   sitePhotos(): Promise<SitePhotosState>;
   /** One shrunk JPEG, as base64, becomes a blob in the repository. */

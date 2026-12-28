@@ -2,6 +2,8 @@ import {
   centresFor,
   finishesFor,
   fixingsFor,
+  glassesFor,
+  glassMake,
   GLASS_TYPES,
   HEIGHT_NOTES,
   isOther,
@@ -39,6 +41,9 @@ const FinishStep = ({ design: d, change }: { design: BarrierDesign; change: (nex
   const fixings = fixingsFor(use);
   const stainless = style.finishes === 'stainless';
   const composite = style.finishes === 'composite';
+  const make = glassMake(d);
+  const glasses = glassesFor(d);
+  const bare = style.rail === 'optional' && d.rail ? glassMake({ ...d, rail: false }) : undefined;
   const onDeck = d.project === 'balustrade' && d.place === 'deck';
   const ground = onDeck ? 'What is the deck made of?' : 'What is the ground made of?';
   const heightNote = (h: number): string | undefined => {
@@ -103,7 +108,7 @@ const FinishStep = ({ design: d, change }: { design: BarrierDesign; change: (nex
 
       {style.group === 'Glass' && (
         <Section title="Glass">
-          <Pills label="Glass" hideLabel value={d.glass} options={GLASS_TYPES.map((g) => ({ value: g.id, name: g.name }))} onPick={(glass) => change({ glass })} />
+          <Pills label="Glass" hideLabel value={d.glass} options={GLASS_TYPES.map((g) => ({ value: g.id, name: g.name, disabled: !glasses.includes(g) }))} onPick={(glass) => change({ glass })} />
           {style.rail === 'optional' && (
             <div className="mt-4">
               <Pills
@@ -115,8 +120,13 @@ const FinishStep = ({ design: d, change }: { design: BarrierDesign; change: (nex
                 ]}
                 onPick={(v) => change({ rail: v === 'yes' })}
               />
-              <p className="mt-2 text-xs text-muted-foreground">Going without a rail needs a stronger type of glass. We’ll tell you which.</p>
             </div>
+          )}
+          {make && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              This one takes {make}
+              {glasses.length < GLASS_TYPES.length && ', which we do in clear only'}.{bare && ` Without a rail it needs ${bare}.`}
+            </p>
           )}
         </Section>
       )}

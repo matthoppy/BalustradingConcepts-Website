@@ -3,6 +3,8 @@ export * from './styles';
 export * from './design';
 export * from './fixings';
 export * from './layout';
+export * from './glass';
+export * from './facts';
 export * from './summary';
 export * from './spec';
 export * from './document';

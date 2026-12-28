@@ -45,9 +45,9 @@ const crowd = (top: [number, number], side: [number, number], load: string): Bar
 });
 
 export const UNEX: readonly BarrierStyle[] = [
-  unex({ id: 'siena', name: 'Siena', kind: 'Framed glass', look: 'Framed glass that runs up into the top rail.', group: 'Glass', build: 'framedglass', uses: anywhere(RECESSED, ON_STUDS), stairs: true, rail: 'always' }),
+  unex({ id: 'siena', name: 'Siena', kind: 'Framed glass, no bottom rail', look: 'Framed glass that runs up into the top rail.', group: 'Glass', build: 'framedglass', uses: anywhere(RECESSED, ON_STUDS), stairs: true, rail: 'always' }),
   unex({ id: 'spectra', name: 'Spectra', kind: 'Framed glass, gap at the top', look: 'Framed glass in the posts, with a gap under the top rail.', group: 'Glass', build: 'framedglass', uses: anywhere(RECESSED, ON_STUDS), stairs: true, rail: 'always' }),
-  unex({ id: 'avon', name: 'Avon', kind: 'Framed glass, rail at the bottom', look: 'Framed glass on a bottom rail between the posts.', group: 'Glass', build: 'framedglass', uses: anywhere(HOLLOW, ON_STUDS), stairs: true, rail: 'always' }),
+  unex({ id: 'avon', name: 'Avon', kind: 'Framed glass, rail at the bottom', look: 'Framed glass between a top and bottom rail, with a slim gap beside each post.', group: 'Glass', build: 'framedglass', uses: anywhere(HOLLOW, ON_STUDS), stairs: true, rail: 'always' }),
   unex({
     id: 'vetro',
     name: 'Vetro',
@@ -61,16 +61,16 @@ export const UNEX: readonly BarrierStyle[] = [
     rail: 'never',
   }),
   // Panes run 1200 to 2000 with no rail, and up to 1900 under a slim link rail.
-  unex({ id: 'panorama', name: 'Panorama', kind: 'Frameless glass in a channel', look: 'Postless glass in a side-fixed channel.', group: 'Glass', build: 'channel', uses: anywhere({ side: at(1900, 1900, 1900) }), stairs: false, rail: 'optional' }),
+  unex({ id: 'panorama', name: 'Panorama', kind: 'Frameless glass in a channel', look: 'Frameless glass standing in a channel, with no posts.', group: 'Glass', build: 'channel', uses: anywhere({ side: at(1900, 1900, 1900) }), stairs: false, rail: 'optional' }),
   // The pane width is our figure.
-  unex({ id: 'arena', name: 'Arena Points', kind: 'Frameless glass on round fixings', look: 'Postless glass face-fixed on 50 mm Arena Points standoffs.', group: 'Glass', build: 'points', uses: anywhere({ side: at(1200, 1200, 1200) }), stairs: false, rail: 'optional', finishes: 'stainless' }),
+  unex({ id: 'arena', name: 'Arena Points', kind: 'Frameless glass on round fixings', look: 'Frameless glass held off the edge by round fixings, with no posts.', group: 'Glass', build: 'points', uses: anywhere({ side: at(1200, 1200, 1200) }), stairs: false, rail: 'optional', finishes: 'stainless' }),
   unex({ id: 'ascot', name: 'Ascot', kind: 'Square balusters', look: 'Classic square balusters between posts.', group: 'Aluminium', build: 'balusters', uses: anywhere(HOLLOW, ON_STUDS), stairs: true, rail: 'always' }),
   unex({ id: 'windsor', name: 'Windsor', kind: 'Balusters, double top rail', look: 'Balusters under a double top rail.', group: 'Aluminium', build: 'balusters', uses: anywhere(HOLLOW, ON_STUDS), stairs: true, rail: 'always' }),
-  unex({ id: 'keston', name: 'Keston', kind: 'Flat fins between posts', look: '40 x 16 mm fins between posts.', group: 'Aluminium', build: 'flatfins', uses: anywhere(HOLLOW, ON_STUDS), stairs: true, rail: 'always' }),
+  unex({ id: 'keston', name: 'Keston', kind: 'Flat fins between posts', look: 'Flat fins set edge on between posts, for a modern upright look.', group: 'Aluminium', build: 'flatfins', uses: anywhere(HOLLOW, ON_STUDS), stairs: true, rail: 'always' }),
   // Slats go on a hollow post, so side fixed it is held to the same figures.
   unex({ id: 'safa-slat', name: 'Safa-Slat', kind: 'Horizontal slats', look: 'Horizontal aluminium slats between posts.', group: 'Aluminium', build: 'slats', uses: anywhere({ top: at(1280, 1150, 1040), side: HOLLOW.side }, ON_STUDS), stairs: false, rail: 'always' }),
-  unex({ id: 'finline', name: 'Finline', kind: 'Fins with no posts, side fixed', look: 'Postless fins on a side-fixed channel.', group: 'Aluminium', build: 'fins', uses: anywhere({ side: at(110, 100, 75) }), stairs: false, rail: 'always' }),
-  unex({ id: 'topline', name: 'Topline', kind: 'Fins with no posts, top fixed', look: 'Postless fins on a top-fixed rail.', group: 'Aluminium', build: 'fins', uses: anywhere({ top: at(110, 100, 75) }), stairs: false, rail: 'always' }),
+  unex({ id: 'finline', name: 'Finline', kind: 'Fins with no posts, side fixed', look: 'Upright fins with no posts, fixed to the outside edge.', group: 'Aluminium', build: 'fins', uses: anywhere({ side: at(110, 100, 75) }), stairs: false, rail: 'always' }),
+  unex({ id: 'topline', name: 'Topline', kind: 'Fins with no posts, top fixed', look: 'Upright fins with no posts, fixed down on top.', group: 'Aluminium', build: 'fins', uses: anywhere({ top: at(110, 100, 75) }), stairs: false, rail: 'always' }),
   // Extreme: the heaviest load each post is made for, so the centres hold for the lighter ones too.
   // A top fixed X1500 on balusters is really 50 along the rail, not 60.
   unex({ id: 'x1500', name: 'Extreme X1500', kind: 'Heavy balusters for crowds', look: 'Heavy square balusters and posts, made for places people crowd up against the rail.', group: 'Aluminium', build: 'balusters', postMm: 60, postDeepMm: 70, uses: crowd([950, 870], [1310, 1210], '1.5 kN/m'), stairs: false, rail: 'always' }),

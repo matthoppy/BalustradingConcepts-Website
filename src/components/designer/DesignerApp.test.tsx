@@ -116,6 +116,41 @@ describe("DesignerApp", () => {
     expect(screen.getByTestId("where")).toHaveTextContent("/designer");
   });
 
+  const styles = () => screen.getAllByRole("radio").map((r) => r.closest("label")!.textContent);
+  const kind = (name: string) => userEvent.click(within(screen.getByRole("group", { name: "Kind of balustrade" })).getByRole("button", { name }));
+  it("has only Unex for balustrades, by category, and every range for fences", async () => {
+    open("?step=2");
+    expect(styles()).toHaveLength(11);
+    expect(screen.queryByRole("group", { name: "Made by" })).not.toBeInTheDocument();
+    const names: [string, RegExp[]][] = [
+      ["Framed glass", [/^Siena/, /^Spectra/, /^Avon/]],
+      ["Frameless glass", [/^Panorama/, /^Arena Points/]],
+      ["Framed aluminium", [/^Ascot/, /^Windsor/, /^Keston/, /^Safa-Slat/]],
+      ["Postless aluminium", [/^Finline/, /^Topline/]],
+    ];
+    for (const [name, wanted] of names) {
+      await kind(name);
+      expect(styles()).toEqual(wanted.map((w) => expect.stringMatching(w)));
+    }
+  });
+  it("keeps every maker for a pool fence", async () => {
+    open("?for=pool");
+    await step(/style/i);
+    const makers = within(screen.getByRole("group", { name: "Made by" }));
+    for (const name of ["Boundaryline", "Urban Group"]) expect(makers.getByRole("button", { name })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Kind of balustrade" })).not.toBeInTheDocument();
+  });
+  it("still opens a mini post balustrade that was sent in before, but doesn't offer one", async () => {
+    const mini = "for=balustrade&sides=4200o-3600o&style=mini-post&high=1000&fix=top&on=timber";
+    const { unmount } = open(link(mini));
+    await step(/style/i);
+    expect(screen.getByRole("radio", { name: /mini post/i })).toBeChecked();
+    unmount();
+    window.localStorage.setItem("bcl-designer", mini);
+    open("?step=2");
+    expect(screen.queryByRole("radio", { name: /mini post/i })).not.toBeInTheDocument();
+  });
+
   it("opens the kind of job the page it came from is about, and sends a boundary fence as fencing", async () => {
     open("?for=boundary");
     expect(screen.getByRole("radio", { name: /boundary fence/i })).toBeChecked();
