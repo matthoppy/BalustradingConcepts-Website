@@ -73,8 +73,8 @@ export function portalPayload(id: string, from: Sender, document: BarrierDocumen
       mostMm: spec.mostMm,
       // Every side is drawn on the one line, set in as far as the range that needs the most.
       lineInMm: Math.max(...set.styles.map(lineInMm)),
-      // Where the sides are in different styles, what each would have on its own.
-      ...(isMixed(design) ? { styles: level.map((side, i) => ({ side: i, style: side.style.id, name: side.style.name, mostMm: side.mostMm, lineInMm: lineInMm(side.style) })) } : {}),
+      // Where the sides are in different styles, what each would have on its own, and how wide its posts are.
+      ...(isMixed(design) ? { styles: level.map((side, i) => ({ side: i, style: side.style.id, name: side.style.name, postMm: side.style.postMm, mostMm: side.mostMm, lineInMm: lineInMm(side.style) })) } : {}),
       panels: level.map((side) => side.bays.length),
       gates: level.flatMap((side, i) => {
         const pieces = gatePieces(side);
