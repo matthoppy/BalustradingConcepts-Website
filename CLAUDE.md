@@ -7,6 +7,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - **Cloudflare Pages** — project name `balustradingconcepts-website`.
 - Production URL: `https://www.balustrading.co.nz`. Apex `balustrading.co.nz` 301-redirects to `www`.
 - Auto-deploys from the `main` branch on every push.
+- Cloudflare installs from `bun.lock` and CI from `package-lock.json`. After changing a dependency, update both (`bun install --lockfile-only`), or CI passes and the deploy fails.
 - The previous GitHub Pages workflow was removed (PR #17). The site is no longer served from GitHub Pages.
 
 ## Contact form architecture
