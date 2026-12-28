@@ -115,10 +115,11 @@ export const finishesFor = (style: BarrierStyle): readonly Finish[] => {
   return POWDER_FINISHES;
 };
 
+/** Named as Glasslines names them (glasslines.co.nz/glass-range). `words` is for the middle of a sentence. */
 export const GLASS_TYPES = [
-  { id: 'clear', name: 'Clear' },
-  { id: 'grey', name: 'Grey tint' },
-  { id: 'frosted', name: 'Frosted' },
+  { id: 'clear', name: 'Clear', words: 'clear' },
+  { id: 'grey', name: 'Grey tint', words: 'grey tint' },
+  { id: 'frosted', name: 'Etchlite (frosted)', words: 'Etchlite frosted' },
 ] as const;
 export type GlassId = (typeof GLASS_TYPES)[number]['id'];
 

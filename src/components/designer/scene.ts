@@ -111,7 +111,7 @@ function slant(g: BufferGeometry) {
 const GLASS_LOOK = {
   clear: { color: '#e3efed', opacity: 0.38, roughness: 0.03, edge: '#6fa79b', edgeOpacity: 0.75 },
   grey: { color: '#3b4247', opacity: 0.5, roughness: 0.04, edge: '#2f3a3c', edgeOpacity: 0.85 },
-  frosted: { color: '#eef4f3', opacity: 0.82, roughness: 0.85, edge: '#a9c9c1', edgeOpacity: 0.9 },
+  frosted: { color: '#eef4f3', opacity: 0.93, roughness: 0.85, edge: '#a9c9c1', edgeOpacity: 0.9 },
 } as const;
 
 function free(o: Object3D) {

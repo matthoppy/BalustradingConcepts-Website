@@ -1,6 +1,7 @@
 /** The design in words: the customer's summary, and what the office reads with it. Never a price. */
 
 import { metresText, type BarrierDesign, type Stair, type Turn } from './design';
+import { glassMake } from './facts';
 import { describeSide, gatePieces, layout, postCount, type Layout } from './layout';
 import { GLASS_TYPES, liftOf, surfacesFor, topMm } from './styles';
 import type { Project } from './types';
@@ -47,7 +48,10 @@ export function summaryRows(d: BarrierDesign, l: Layout = layout(d)): SummaryRow
   if (d.project === 'boundary') rows.push([gateRow, gates.join('; ') || 'None']);
   rows.push(['Height', liftOf(d) ? `${topMm(d)} mm (a ${d.heightMm} panel set ${liftOf(d)} up)` : `${d.heightMm} mm`]);
   rows.push(['Colour', d.colour]);
-  if (hasGlass(l)) rows.push(['Glass', GLASS_TYPES.find((g) => g.id === d.glass)!.name]);
+  if (hasGlass(l)) {
+    const make = glassMake(d, l);
+    rows.push(['Glass', `${GLASS_TYPES.find((g) => g.id === d.glass)!.name}${make ? `, ${make}` : ''}`]);
+  }
   if (l.style.rail === 'optional') rows.push(['Top rail', d.rail ? 'Slim rail on the glass' : 'No rail']);
   if (d.project === 'balustrade' && d.place === 'path') rows.push(['For', 'A retaining wall or path']);
   rows.push([groundName(d), surfacesFor(d).find((s) => s.id === d.surface)!.name]);
