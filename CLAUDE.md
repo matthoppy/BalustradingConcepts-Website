@@ -32,7 +32,8 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 
 ## Online designer (`/designer`)
 - Customers draw a balustrade, pool fence or boundary fence, see it in 3D and send it as an enquiry. Page `src/pages/Designer.tsx`, screens and 3D in `src/components/designer/`, rules in `src/barriers/` (no React or 3D in there).
-- It is a copy of the designer in the SetOut repo (`packages/barriers` and `apps/designer/src/barriers`, at d468ff4). `src/barriers/` is the same file for file, except that SetOut's price list part is left out: change a rule in SetOut and here together. The screens differ only in `DesignerApp.tsx`, `SendStep.tsx`, `enquiry.ts` and `photos.ts`.
+- It is a copy of the designer in the SetOut repo (`packages/barriers` and `apps/designer/src/barriers`, at d468ff4 and SetOut PR 69). `src/barriers/` is the same file for file, except that SetOut's price list part is left out: change a rule in SetOut and here together. The screens differ only in `DesignerApp.tsx`, `StyleStep.tsx`, `SendStep.tsx`, `enquiry.ts` and `photos.ts`.
+- Balustrades are Unex only for now (Matt, 28 Dec 2026), grouped as in `src/data/unexRange.ts`. `OFFERED` in `DesignerApp.tsx` hides the rest; designs already sent with them still open. Pool and boundary fences show every range.
 - `unex.ts`, `boundaryline.ts` and `urban.ts` hold the widest spacing for each range, height and fixing. They come from the Portal, so change them there first. `layout.ts` turns a design into posts, panes and gates; the 3D, the plan and the office's text all read that one layout.
 - It is a guide for a price, never a cutting list, and it shows no prices.
 - The whole design is in the link (`src/barriers/link.ts`), and those links are kept with enquiries, so old links must keep opening. The design is also sent as a document (`src/barriers/document.ts`), checked by the function and kept as `enquiries/<id>/design.json` beside the photo.
