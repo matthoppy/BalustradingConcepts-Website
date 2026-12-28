@@ -141,6 +141,7 @@ export const CODE_GUIDES: Article[] = [
     sources: [F4_AS1, B1_AS1, BPS, BARRIER_GUIDE],
     product: { href: "/balustrades", label: "Balustrades" },
     related: [
+      { href: "/blog/replace-balustrade-consent", label: "Replacing an old balustrade: do I need consent?" },
       { href: "/building-code/handrails", label: "Stair handrail rules" },
       { href: "/designer?for=balustrade", label: "Design your balustrade in 3D" },
     ],

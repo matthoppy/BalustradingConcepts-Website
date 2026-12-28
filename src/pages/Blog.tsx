@@ -55,7 +55,8 @@ const Blog = () => {
             of your own?{" "}
             <a {...quoteLink} className="font-semibold text-primary underline underline-offset-2 hover:no-underline">Ask us</a>.
           </p>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Two across when three would leave the last post on its own. */}
+          <div className={`grid gap-6 sm:grid-cols-2 ${POSTS.length % 3 === 1 ? "" : "lg:grid-cols-3"}`}>
             {POSTS.map((p) => (
               <ArticleCard key={p.slug} article={p} href={postPath(p.slug)} dated />
             ))}
