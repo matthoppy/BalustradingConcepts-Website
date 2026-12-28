@@ -1,5 +1,5 @@
 /** What the picked style is made of, in the row under its picture. */
-import { styleFacts, type BarrierDesign, type BarrierStyle } from '@/barriers';
+import { fenceFacts, styleFacts, type BarrierDesign, type BarrierStyle } from '@/barriers';
 import { flushSync } from 'react-dom';
 
 const StyleFacts = ({ design, style }: { design: BarrierDesign; style: BarrierStyle }) => (
@@ -8,7 +8,7 @@ const StyleFacts = ({ design, style }: { design: BarrierDesign; style: BarrierSt
       <strong>{style.name}.</strong> {style.look}
     </p>
     <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-0.5 empty:hidden">
-      {styleFacts(design).map(([label, value]) => (
+      {[...styleFacts(design), ...fenceFacts(design, style)].map(([label, value]) => (
         <div key={label} className="contents">
           <dt className="text-muted-foreground">{label}</dt>
           <dd className="font-medium text-foreground">{value}</dd>

@@ -68,7 +68,7 @@ export interface SideLayout {
   gate?: Gate;
   /** The gate that was asked for doesn't fit. This is how long the side would have to be. */
   gateNeedsMm?: number;
-  /** Where the top rail runs. A gate breaks it. */
+  /** Where the top rail runs. A gate breaks it, just past the post each side. */
   rails: Span[];
   /** The matching rail on the other side of a stair, set out on its own: nothing joins it at the top. */
   far?: SideLayout;
@@ -93,6 +93,8 @@ export interface Layout {
 /** Rail past the outside of the last post. */
 export const CAP_PAST_POST_MM = 25;
 const endPostMm = (style: BarrierStyle) => (style.build === 'fence' ? 0 : CAP_PAST_POST_MM) + style.postMm / 2;
+/** The top rail is this much wider than the posts, each side, and runs past a gate post by the same. */
+const CAP_PAST_GATE_POST_MM = 7;
 /** On a deck the end post stands 50 off the house to its edge, so the cap still runs past it and stops short of the wall. */
 const HOUSE_GAP_MM = 50;
 /** How far back onto the deck the far stair rail starts, so its top post is clear of the first step. */
@@ -276,7 +278,15 @@ function setOut(s: SideLayout, style: BarrierStyle, d: BarrierDesign, max: numbe
   if (s.gate) for (const x of [s.gate.x0 - half, s.gate.x1 + half]) posts.set(Math.round(x * 10), { x, kind: 'gate' });
   s.posts = [...posts.values()].sort((p, q) => p.x - q.x);
   if (sharedStart && s.posts.length) s.posts[0].shared = true;
-  if (s.gate) s.rails = runs;
+  // A fence's top rail is part of its panels, so it stops at the posts.
+  if (s.gate)
+    s.rails =
+      style.build === 'fence'
+        ? runs
+        : [
+            { x0: start, x1: s.gate.x0 + CAP_PAST_GATE_POST_MM },
+            { x0: s.gate.x1 - CAP_PAST_GATE_POST_MM, x1: end },
+          ];
 }
 
 export function layout(d: BarrierDesign): Layout {
@@ -489,8 +499,10 @@ export function postCount(l: Layout): number {
 /** Hinged off the longer run beside it, or on the right when they match. */
 const opening = (x0: number, wide: number, a: number, b: number): Gate => ({ x0, x1: x0 + wide, hinge: x0 - a > b - (x0 + wide) + 1 ? 'start' : 'end' });
 
+/** Glass and fins that stand up on their own. */
+const NO_POSTS: readonly BarrierStyle['build'][] = ['channel', 'points', 'miniposts', 'fins'];
 /** How wide a panel is to look at: the glass itself, or what is between two posts. */
-export const panelMm = (l: Pick<Layout, 'style'>, b: Span): number => b.x1 - b.x0 - (l.style.build === 'fence' ? l.style.postMm : 0);
+export const panelMm = (l: Pick<Layout, 'style'>, b: Span): number => b.x1 - b.x0 - (NO_POSTS.includes(l.style.build) ? 0 : l.style.postMm);
 
 export interface BesideGate {
   mm: number;

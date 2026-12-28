@@ -381,7 +381,8 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
       }
       model.add(group);
       group.updateMatrixWorld(true);
-      const mid = s.lengthMm / 2;
+      // Clear of a gate: over the run before it, unless that is the short one.
+      const mid = !s.gate ? s.lengthMm / 2 : s.gate.x0 > (s.lengthMm - s.gate.x1) / 2 ? s.gate.x0 / 2 : (s.gate.x1 + s.lengthMm) / 2;
       // Over a fence, or on the deck face under a balustrade.
       const tag = (x: number, y: number, out: number) => new Vector3(x * M, (y + s.slope * x) * M, out).applyMatrix4(group.matrixWorld);
       // How long each side is, and no more: the sizes each side of a gate are in its boxes and on the plan.
@@ -390,7 +391,7 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
         // On the ground in front of the bottom step, clear of the posts.
         const down = s.slope < 0;
         labels.push({ key: s.key, at: new Vector3((down ? s.lengthMm + 600 : -600) * M, (down ? -s.stair.steps * s.stair.riseMm : -s.stair.riseMm) * M, (-s.stair.widthMm / 2) * M).applyMatrix4(group.matrixWorld) });
-      } else labels.push({ key: s.key, at: fence ? tag(mid, high + (s.gate ? 340 : 170), 0) : tag(mid, -330, 0.12), ...(fence ? {} : { back: { at: tag(mid, high + 150, 0), out: new Vector3(0, 0, 1).transformDirection(group.matrixWorld) } }) });
+      } else labels.push({ key: s.key, at: fence ? tag(mid, high + 340, 0) : tag(mid, -330, 0.12), ...(fence ? {} : { back: { at: tag(mid, high + 150, 0), out: new Vector3(0, 0, 1).transformDirection(group.matrixWorld) } }) });
       if (s === l.sides[l.sides.length - 1] && l.missMm) {
         const [a, b] = [s.to, l.sides[0].from];
         const bar = new Mesh(new BoxGeometry(l.missMm * M, 0.05, 0.08), new MeshBasicMaterial({ color: '#c4281b' }));

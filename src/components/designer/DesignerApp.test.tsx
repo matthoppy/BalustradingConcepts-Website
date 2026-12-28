@@ -62,6 +62,7 @@ describe("DesignerApp", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Side A length in metres" }), { target: { value: "4.25" } });
     expect(screen.queryByText(/lengths below are examples/i)).not.toBeInTheDocument();
     await step(/style/i);
+    await look("Framed aluminium");
     await userEvent.click(screen.getByRole("radio", { name: /ascot/i }));
     await step(/finish/i);
     await userEvent.click(screen.getByRole("radio", { name: /karaka/i }));
@@ -116,29 +117,37 @@ describe("DesignerApp", () => {
     expect(screen.getByTestId("where")).toHaveTextContent("/designer");
   });
 
-  const styles = () => screen.getAllByRole("radio").map((r) => r.closest("label")!.textContent);
-  const kind = (name: string) => userEvent.click(within(screen.getByRole("group", { name: "Kind of balustrade" })).getByRole("button", { name }));
-  it("has only Unex for balustrades, by category, and every range for fences", async () => {
+  /** The words on every card in a group of choices. */
+  const cards = (group: string) => within(screen.getByRole("radiogroup", { name: group })).getAllByRole("radio").map((r) => r.closest("label")!.textContent);
+  const look = (name: string) => userEvent.click(within(screen.getByRole("radiogroup", { name: "Look" })).getByRole("radio", { name: new RegExp(`^${name}`) }));
+  const starts = (names: string[]) => names.map((n) => expect.stringMatching(new RegExp(`^${n}`)));
+  it("has only Unex for balustrades, a kind at a time", async () => {
     open("?step=2");
-    expect(styles()).toHaveLength(11);
-    expect(screen.queryByRole("group", { name: "Made by" })).not.toBeInTheDocument();
-    const names: [string, RegExp[]][] = [
-      ["Framed glass", [/^Siena/, /^Spectra/, /^Avon/]],
-      ["Frameless glass", [/^Panorama/, /^Arena Points/]],
-      ["Framed aluminium", [/^Ascot/, /^Windsor/, /^Keston/, /^Safa-Slat/]],
-      ["Postless aluminium", [/^Finline/, /^Topline/]],
+    const kinds: [string, string[]][] = [
+      ["Framed glass", ["Siena", "Spectra", "Avon"]],
+      ["Frameless glass", ["Panorama", "Arena Points"]],
+      ["Framed aluminium", ["Ascot", "Windsor", "Keston", "Safa-Slat"]],
+      ["Postless aluminium", ["Finline", "Topline"]],
     ];
-    for (const [name, wanted] of names) {
-      await kind(name);
-      expect(styles()).toEqual(wanted.map((w) => expect.stringMatching(w)));
+    expect(cards("Look")).toEqual(starts(kinds.map(([name]) => name)));
+    for (const [name, wanted] of kinds) {
+      await look(name);
+      expect(cards(name)).toEqual(starts(wanted));
+      expect(screen.getByRole("radio", { name: new RegExp(`^${wanted[0]}`) })).toBeChecked();
     }
   });
-  it("keeps every maker for a pool fence", async () => {
+  it("has every maker for a pool fence, by what they look like, and goes back to what was picked", async () => {
     open("?for=pool");
     await step(/style/i);
-    const makers = within(screen.getByRole("group", { name: "Made by" }));
-    for (const name of ["Boundaryline", "Urban Group"]) expect(makers.getByRole("button", { name })).toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: "Kind of balustrade" })).not.toBeInTheDocument();
+    expect(cards("Framed glass")).toEqual(starts(["Siena", "Spectra", "Avon"]));
+    await look("Bars, flat top");
+    expect(cards("Bars, flat top")).toEqual(starts(["Ascot", "DuraPanel Delta", "DuraPanel Delta 35", "Premier", "Maximus"]));
+    await userEvent.click(screen.getByRole("radio", { name: /^Premier/ }));
+    expect(screen.getByText("Urban Group")).toBeInTheDocument();
+    await look("Frameless glass");
+    expect(screen.queryByText("Made by")).not.toBeInTheDocument();
+    await look("Bars, flat top");
+    expect(screen.getByRole("radio", { name: /^Premier/ })).toBeChecked();
   });
   it("still opens a mini post balustrade that was sent in before, but doesn't offer one", async () => {
     const mini = "for=balustrade&sides=4200o-3600o&style=mini-post&high=1000&fix=top&on=timber";
@@ -148,6 +157,7 @@ describe("DesignerApp", () => {
     unmount();
     window.localStorage.setItem("bcl-designer", mini);
     open("?step=2");
+    await look("Frameless glass");
     expect(screen.queryByRole("radio", { name: /mini post/i })).not.toBeInTheDocument();
   });
 

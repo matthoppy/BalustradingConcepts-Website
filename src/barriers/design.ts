@@ -46,8 +46,8 @@ export interface Side {
 
 /** The opening a gate starts at. */
 export const GATE_MM = 800;
-/** How narrow and wide a gate can be. A glass one is a single pane on two hinges, so it stops sooner. Our figures. */
-export const gateLimits = (style: Pick<BarrierStyle, 'build'>): readonly [number, number] => (style.build === 'miniposts' ? [600, 1000] : [600, 1300]);
+/** How narrow and wide a gate can be. A glass one is heavy on its hinges, so it stops sooner. Our figures. */
+export const gateLimits = (style: Pick<BarrierStyle, 'build'>): readonly [number, number] => (style.build === 'miniposts' || style.build === 'framedglass' ? [600, 1000] : [600, 1300]);
 
 export interface Stair {
   /** Every step up counted, the last one onto the deck included. */

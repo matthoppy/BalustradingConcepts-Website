@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import portal from './portal-figures.json';
-import { STYLES, USES, isOffered, offerKey, readOffered, styleById, stylesFor, type ByHeight, type Use } from '..';
+import { STYLES, USES, isOffered, looksOf, offerKey, readOffered, styleById, stylesFor, type ByHeight, type Use } from '..';
 
 type Table = Record<string, number>;
 const same = (a: ByHeight | undefined, b: Table | undefined) => expect(a ?? null).toEqual(b ?? null);
@@ -42,6 +42,12 @@ describe('the spacing is the Portal’s', () => {
       same(use.concrete?.side, figures.concrete?.side);
       expect(use.centres.ground).toBeUndefined();
     }
+    // Round a pool it is the deck's figure at 1200, stood on top.
+    const { pool } = styleById(id)!.uses;
+    if (!pool) return;
+    expect(pool.heights).toEqual([1200]);
+    expect(pool.centres).toEqual({ top: { 1200: figures.top!['1200'] } });
+    expect(pool.concrete).toEqual({ top: { 1200: figures.concrete!.top!['1200'] } });
   });
 });
 
@@ -66,6 +72,11 @@ describe('what is offered', () => {
     for (const s of STYLES) for (const h of s.uses.pool?.heights ?? []) expect(h).toBeGreaterThanOrEqual(1200);
     for (const id of ['titan', 'atlas', 'swslat', 'ug-secura', 'ug-assure-hd']) expect(styleById(id)!.uses.pool).toBeUndefined();
   });
+  it('has Unex round a pool only where there are posts to hang a gate on and nothing to climb', () => {
+    const unex = STYLES.filter((s) => s.supplier === 'unex' && !s.id.startsWith('x'));
+    expect(unex.filter((s) => s.uses.pool).map((s) => s.id)).toEqual(['siena', 'spectra', 'avon', 'ascot', 'windsor', 'keston']);
+    for (const s of unex) expect(Boolean(s.not?.pool), s.id).toBe(!s.uses.pool);
+  });
   it('holds back what is not confirmed until the company turns it on', () => {
     const held = (id: string, use: Use) => !isOffered(styleById(id)!, use);
     for (const id of ['titan', 'arc', 'atlas', 'juno', 'opus', 'rondo', 'forte', 'ug-stabifence', 'ug-fresno', 'vetro', 'x3000']) expect(held(id, 'deck'), id).toBe(true);
@@ -83,5 +94,27 @@ describe('what is offered', () => {
   it('gives every price a key the quotes will take', () => {
     for (const s of STYLES) expect(`barrier:${s.priceCode}-1200-stairs-m`).toMatch(/^[a-z0-9][a-z0-9:._-]{0,99}$/);
     expect(new Set(STYLES.map((s) => s.id)).size).toBe(STYLES.length);
+  });
+});
+
+describe('looks', () => {
+  it('has every range in one look, and only one', () => {
+    const placed = looksOf(STYLES).flatMap((l) => l.styles.map((s) => s.id));
+    expect([...placed].sort()).toEqual(STYLES.map((s) => s.id).sort());
+  });
+  it('never leaves more than six styles to choose from at once, or more than seven looks', () => {
+    for (const project of ['balustrade', 'pool', 'boundary'] as const) {
+      const looks = looksOf(stylesFor({ project, place: 'deck' }, {}));
+      expect(looks.length, project).toBeLessThanOrEqual(7);
+      for (const l of looks) expect(l.styles.length, `${project} ${l.name}`).toBeLessThanOrEqual(6);
+    }
+    expect(looksOf(stylesFor({ project: 'pool', place: 'deck' }, {})).map((l) => `${l.name} ${l.styles.length}`)).toEqual([
+      'Framed glass 3',
+      'Frameless glass 1',
+      'Bars, flat top 5',
+      'Bars, feature top 5',
+      'Fins and battens 4',
+      'Slats and boards 2',
+    ]);
   });
 });

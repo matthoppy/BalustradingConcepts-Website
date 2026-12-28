@@ -10,7 +10,7 @@ import type { BarrierDesign } from './design';
 import { glassesFor, glassNeed } from './glass';
 import { layout, PANE_GAP_MM, type Layout } from './layout';
 import { GLASS_TYPES, useOf } from './styles';
-import type { BarrierStyle } from './types';
+import { supplierName, type BarrierStyle } from './types';
 
 const TOUGHENED = 'toughened safety glass';
 const LAMINATED = 'toughened laminated safety glass';
@@ -33,6 +33,9 @@ export function glassMake(d: BarrierDesign, l: Layout = layout(d)): string | und
   const mm = l.style.id === 'avon' ? avonMm(d, l) : need.mm;
   return `${mm ? `${mm} mm ` : ''}${need.laminated ? LAMINATED : TOUGHENED}`;
 }
+
+/** Just the thickness, such as "8 mm", where there is a figure for it. */
+export const glassThick = (d: BarrierDesign): string | undefined => /^[\d.]+ mm/.exec(glassMake(d) ?? '')?.[0];
 
 export type Fact = [label: string, value: string];
 
@@ -113,4 +116,13 @@ export function styleFacts(d: BarrierDesign, l: Layout = layout(d)): Fact[] {
     default:
       return [];
   }
+}
+
+/** What every fence can say, whatever else is known about it. Glass on mini posts has no maker's name on it. */
+export function fenceFacts(d: Pick<BarrierDesign, 'project' | 'place'>, { supplier, uses }: BarrierStyle): Fact[] {
+  if (d.project === 'balustrade') return [];
+  const { heights } = uses[useOf(d)]!;
+  const list = heights.length > 1 ? `${heights.slice(0, -1).join(', ')} or ${heights[heights.length - 1]}` : heights[0];
+  const height: Fact = ['Height', `${list} mm`];
+  return supplier === 'mini-post' ? [height] : [height, ['Made by', supplierName(supplier)]];
 }
