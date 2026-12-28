@@ -1,6 +1,6 @@
 /** What customers are told each style is made of. The figures are the Portal's (checks.ts, panorama.ts) and Unex's own tables. */
 import { describe, expect, it } from 'vitest';
-import { glassMake, layout, newBarrierDesign, styleFacts, summaryRows, STYLES, tidy, type BarrierDesign } from '..';
+import { glassesFor, glassMake, layout, newBarrierDesign, styleFacts, summaryRows, STYLES, tidy, type BarrierDesign } from '..';
 
 const design = (style: string, more: Partial<BarrierDesign> = {}): BarrierDesign => tidy({ ...newBarrierDesign('balustrade'), style, sides: [{ lengthMm: 3600, turn: 90 }], ...more });
 const fact = (d: BarrierDesign, label: string) => styleFacts(d).find(([l]) => l === label)?.[1];
@@ -36,6 +36,39 @@ describe('glass thickness', () => {
   it('reads with the kind of glass in the summary', () => {
     const rows = Object.fromEntries(summaryRows(design('siena', { glass: 'frosted' })));
     expect(rows.Glass).toBe('Etchlite (frosted), 8 mm toughened safety glass');
+  });
+});
+
+describe('kinds of glass', () => {
+  const all = ['clear', 'grey', 'frosted'];
+  it.each([
+    ['avon', 1000, true, all],
+    ['avon', 1200, true, all],
+    ['siena', 1200, true, all],
+    ['spectra', 1100, true, all],
+    // 12 mm comes in every kind, 15 mm and laminated in clear only.
+    ['panorama', 1100, true, all],
+    ['panorama', 1200, true, ['clear']],
+    ['panorama', 1000, false, ['clear']],
+    ['arena', 1000, true, all],
+    ['arena', 1100, true, ['clear']],
+    ['arena', 1000, false, ['clear']],
+  ])('%s at %i, rail %s', (style, heightMm, rail, ids) => {
+    expect(glassesFor({ style, heightMm, rail }).map((g) => g.id)).toEqual(ids);
+  });
+  it('goes to clear when the height, the rail or the style changes to one the glass is not made for', () => {
+    const grey = design('panorama', { heightMm: 1100, rail: true, glass: 'grey' });
+    expect(grey.glass).toBe('grey');
+    expect(tidy({ ...grey, heightMm: 1200 }).glass).toBe('clear');
+    expect(tidy({ ...grey, rail: false }).glass).toBe('clear');
+    expect(tidy({ ...grey, style: 'arena' }).glass).toBe('clear');
+    expect(tidy({ ...grey, style: 'siena', heightMm: 1200 }).glass).toBe('grey');
+  });
+  it('says so in the facts', () => {
+    expect(fact(design('avon'), 'Comes in')).toBe('Clear, grey tint or Etchlite');
+    expect(fact(design('panorama', { rail: true }), 'Comes in')).toBe('Clear. Also grey tint or Etchlite up to 1100 mm high');
+    expect(fact(design('arena', { rail: true }), 'Comes in')).toBe('Clear. Also grey tint or Etchlite up to 1000 mm high');
+    expect(fact(design('panorama', { rail: false }), 'Comes in')).toBe('Clear only without a rail');
   });
 });
 
