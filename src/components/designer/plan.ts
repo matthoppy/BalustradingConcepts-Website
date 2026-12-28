@@ -1,4 +1,4 @@
-import type { Pt } from "@/data/designer/layout";
+import type { Pt } from '@/barriers';
 
 export const boundsOf = (pts: Pt[]) => ({
   x0: Math.min(...pts.map((p) => p.x)),

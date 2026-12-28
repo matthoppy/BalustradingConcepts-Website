@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { handleSubmit } from '../api/submit-contact-form';
 import type { D1Database, Env } from './bindings';
 import { readEnquiry } from './enquiries';
+import { createBarrierDocument, newBarrierDesign } from '../../src/barriers';
+import { enquiryFields } from '../../src/components/designer/enquiry';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -125,23 +127,24 @@ describe('handleSubmit', () => {
     expect(String(emails[1].html)).toContain('Thanks, Daniel');
   });
 
-  it('puts every part of an online design in the office email, under a plain name', async () => {
+  it('puts every part of an online design in the office email, under a plain name, and keeps the design itself', async () => {
     const calls = mockFetch((url) => (url.includes('siteverify') ? { body: { success: true } } : { body: { id: 'e1' } }));
-    const fields = {
-      designFor: 'Pool fence',
-      designStyle: 'Delta, aluminium fence',
-      designHeight: '1200 mm',
-      designColour: 'Black',
-      designRest: 'Another fence',
-      designOffGround: '1 m to 3 m',
-      designSetOut: 'Side A: 5000 mm\nSide B: 8000 mm',
-      designSizes: 'Typed by the customer',
-      designLink: 'https://www.balustrading.co.nz/designer?for=pool',
-    };
-    await handleSubmit(post({ ...GOOD, source: 'online-designer', fields }), { TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r' });
+    const design = createBarrierDocument({ ...newBarrierDesign('pool'), sides: [{ lengthMm: 5000, turn: 90, gate: { at: 2100, wideMm: 800 } }] });
+    const fields = enquiryFields(design.design, 'https://www.balustrading.co.nz/designer?design=x');
+    const files: Record<string, string> = {};
+    const kv = { put: async (key: string, value: Uint8Array) => void (files[key] = new TextDecoder().decode(value)) };
+    const { db } = fakeDb();
+    const res = await handleSubmit(post({ ...GOOD, source: 'online-designer', fields, design }), { DB: db, FILES_KV: kv, TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r' } as unknown as Env);
+    const { enquiryId } = (await res.json()) as { enquiryId: string };
+    expect(JSON.parse(files[`enquiries/${enquiryId}/design.json`])).toEqual(design);
     const office = calls.filter((c) => c.url.includes('resend.com')).map((c) => (c.body as { html: string }).html)[0];
-    for (const value of Object.values(fields)) expect(office).toContain(value);
+    expect(office).toContain('800 mm wide on side A, with 2100 mm to its left and 2100 mm to its right');
     for (const key of Object.keys(fields)) expect(office).not.toContain(key);
+  });
+
+  it('takes an enquiry whose design it cannot read, without the design', () => {
+    expect(readEnquiry({ ...GOOD, design: { format: 1, kind: 'barrier', design: { style: 'nonsense' } } })).toMatchObject({ name: 'Daniel Reeves', design: null });
+    expect(readEnquiry(GOOD).design).toBeNull();
   });
 
   it('still answers success when there is no database, as long as the email went', async () => {

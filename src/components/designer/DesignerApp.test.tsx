@@ -65,14 +65,15 @@ describe("DesignerApp", () => {
     await step(/finish/i);
     await userEvent.click(screen.getByRole("radio", { name: /karaka/i }));
     await step(/send/i);
-    await userEvent.selectOptions(screen.getByLabelText(/off the ground/i), "1 m to 3 m");
+    await userEvent.selectOptions(screen.getByLabelText(/drop to the ground/i), "1 m to 3 m");
     await fillAndSend();
     await waitFor(() => expect(screen.getByTestId("where")).toHaveTextContent("/thank-you"));
     expect(mockFetch.mock.calls[0][0]).toBe("/api/submit-contact-form");
     expect(sent()).toMatchObject({ name: "Daniel Reeves", kind: "balustrade", source: "online-designer", captchaToken: "test-token" });
     expect(sent().fields).toMatchObject({ designFor: "Balustrade", designColour: "Karaka", designOffGround: "1 m to 3 m", totalLinealMetres: "7.25", designSizes: "Typed by the customer" });
     expect(sent().fields.designStyle).toMatch(/^Ascot/);
-    expect(sent().fields.designLink).toContain("sides=4250o-3000o");
+    expect(decodeURIComponent(sent().fields.designLink)).toContain("sides=4250o-3000o");
+    expect(sent().design).toMatchObject({ format: 1, kind: "barrier", design: { style: "ascot", colour: "Karaka", sides: [{ lengthMm: 4250 }, { lengthMm: 3000 }] } });
   });
 
   it("tells the office when the sizes are still the examples", async () => {
@@ -93,18 +94,28 @@ describe("DesignerApp", () => {
     expect(screen.getByTestId("where")).toHaveTextContent("/designer");
   });
 
+  const link = (design: string) => `?design=${encodeURIComponent(design)}`;
+
   it("warns on the size and send steps when a pool fence doesn't join up", async () => {
-    open("?for=pool&sides=9000om-5500o-9000o-5000o&style=pool-delta");
+    open(link("for=pool&sides=9000om-5500o-9000o-5000o&style=delta&high=1200&fix=top&on=concrete"));
     expect(screen.getByText(/gap of 500 mm/i)).toBeInTheDocument();
     await step(/send/i);
     expect(screen.getByText(/gap of 500 mm/i)).toBeInTheDocument();
   });
 
-  it("opens a design from a link, stairs and all", () => {
-    open("?for=balustrade&sides=4200o-3600o&style=panorama&stairs2=7x180x280xoutx2x1200");
+  it("opens a design from a link, stairs and all, and takes it out of the address", () => {
+    open(link("for=balustrade&sides=4200o-3600o&style=siena&high=1000&fix=top&on=timber&stairs2=7x180x280xoutx2x1200"));
     expect(screen.getByRole("textbox", { name: "Side B length in metres" })).toHaveValue("3.6");
-    expect(screen.getByText("At the end of side B")).toBeInTheDocument();
-    expect(screen.getByText("1200 mm")).toBeInTheDocument();
-    expect(screen.getByText(/isn't drawn in this style/i)).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Both sides" })).toBeChecked();
+    expect(screen.getByTestId("where")).toHaveTextContent("/designer");
+  });
+
+  it("opens the kind of job the page it came from is about, and sends a boundary fence as fencing", async () => {
+    open("?for=boundary");
+    expect(screen.getByRole("radio", { name: /boundary fence/i })).toBeChecked();
+    await step(/send/i);
+    await fillAndSend();
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled());
+    expect(sent()).toMatchObject({ kind: "fencing", fields: { designFor: "Boundary fence" } });
   });
 });

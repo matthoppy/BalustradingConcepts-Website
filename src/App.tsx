@@ -12,6 +12,7 @@ import PoolFencing from "./pages/PoolFencing";
 import HeatPumpCovers from "./pages/HeatPumpCovers";
 import HeatPumpCoverGuide from "./pages/HeatPumpCoverGuide";
 import Fencing from "./pages/Fencing";
+import Designer from "./pages/Designer";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfTrade from "./pages/TermsOfTrade";
 import ThankYou from "./pages/ThankYou";
@@ -23,9 +24,6 @@ import HolidayNoticeModal from "./components/HolidayNoticeModal";
 
 // The admin dashboard is its own bundle: customers never download it.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
-
-// The online designer brings a 3D library with it, so it is its own bundle too.
-const Designer = lazy(() => import("./pages/Designer"));
 
 const queryClient = new QueryClient();
 
@@ -50,14 +48,7 @@ export const AppRoutes = () => (
           <Route path="/heat-pump-covers" element={<HeatPumpCovers />} />
           <Route path="/heat-pump-cover-guide" element={<HeatPumpCoverGuide />} />
           <Route path="/fencing" element={<Fencing />} />
-          <Route
-            path="/designer"
-            element={
-              <Suspense fallback={<div className="p-8 text-sm text-muted-foreground">Loading the designer</div>}>
-                <Designer />
-              </Suspense>
-            }
-          />
+          <Route path="/designer" element={<Designer />} />
           {/* Old service URLs now redirect to the combined Balustrades page */}
           <Route path="/residential-balustrading" element={<Navigate to="/balustrades" replace />} />
           <Route path="/commercial-projects" element={<Navigate to="/balustrades" replace />} />

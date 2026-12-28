@@ -1,20 +1,18 @@
+import { lazy, Suspense } from "react";
 import { Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import logo from "@/assets/logo.png";
-import DesignerApp from "@/components/designer/DesignerApp";
 import Seo from "@/components/Seo";
 
-/**
- * Not launched yet: noindex, and left out of the menu, the sitemap and the prerender
- * (STATIC_ROUTES in src/entry-server.tsx) until Matt says so.
- */
+// The designer is its own bundle: nobody else on the site downloads it.
+const DesignerApp = lazy(() => import("@/components/designer/DesignerApp"));
+
 const Designer = () => (
   <>
     <Seo
-      title="Design your balustrade or pool fence | Balustrading Concepts NZ"
-      description="Draw your deck, stairs or pool, pick a style and colour, see it in 3D and send it to us for a price."
+      title="Design Your Balustrade, Pool Fence or Fence Online | Balustrading Concepts NZ"
+      description="Draw your deck, stairs, pool or boundary, pick a balustrade or fence style and colour, see it in 3D and send it to us for a price."
       path="/designer"
-      noindex
     />
     {/* A slim bar instead of the full menu, so a phone screen is left for the drawing. */}
     <header className="sticky top-0 z-40 border-b border-border bg-background">
@@ -30,7 +28,20 @@ const Designer = () => (
       </div>
     </header>
     <main>
-      <DesignerApp />
+      {/* This is also what search engines read, as the designer itself only runs in a browser. */}
+      <Suspense
+        fallback={
+          <div className="max-w-2xl p-6 text-muted-foreground">
+            <p className="font-semibold text-foreground">Loading the designer</p>
+            <p className="mt-3">
+              Draw your balustrade, pool fence or boundary fence in four steps. Put in your lengths, stairs and gates, pick a glass or aluminium style and a
+              powder coat colour, and see it in 3D. Then send it to us for a price. We measure on site before anything is made.
+            </p>
+          </div>
+        }
+      >
+        <DesignerApp />
+      </Suspense>
     </main>
   </>
 );

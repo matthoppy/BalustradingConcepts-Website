@@ -31,11 +31,12 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - `/admin?mock=1` runs on sample data, no server needed.
 
 ## Online designer (`/designer`)
-- Customers draw a balustrade or pool fence, see it in 3D and send it as an enquiry. Page `src/pages/Designer.tsx`, screens and 3D in `src/components/designer/`, rules in `src/data/designer/` (no React or 3D in there).
-- `styles.ts` holds the widest spacing for each style, height and fixing. They are taken from the Portal, so change them there first. `layout.ts` turns a design into posts, panes and gates; the 3D, the plan and the office's text all read that one layout.
+- Customers draw a balustrade, pool fence or boundary fence, see it in 3D and send it as an enquiry. Page `src/pages/Designer.tsx`, screens and 3D in `src/components/designer/`, rules in `src/barriers/` (no React or 3D in there).
+- It is a copy of the designer in the SetOut repo (`packages/barriers` and `apps/designer/src/barriers`, at d468ff4). `src/barriers/` is the same file for file, except that SetOut's price list part is left out: change a rule in SetOut and here together. The screens differ only in `DesignerApp.tsx`, `SendStep.tsx`, `enquiry.ts` and `photos.ts`.
+- `unex.ts`, `boundaryline.ts` and `urban.ts` hold the widest spacing for each range, height and fixing. They come from the Portal, so change them there first. `layout.ts` turns a design into posts, panes and gates; the 3D, the plan and the office's text all read that one layout.
 - It is a guide for a price, never a cutting list, and it shows no prices.
-- The whole design is in the link (`toQuery`/`fromQuery` in `design.ts`), and those links are kept with enquiries, so old links must keep opening.
-- three.js loads only on this page. Not launched while it is `noindex` and missing from the menu, `src/content/services.ts`, the sitemap and `STATIC_ROUTES`.
+- The whole design is in the link (`src/barriers/link.ts`), and those links are kept with enquiries, so old links must keep opening. The design is also sent as a document (`src/barriers/document.ts`), checked by the function and kept as `enquiries/<id>/design.json` beside the photo.
+- three.js loads only on this page.
 
 ## Website photos
 - All gallery and page pictures live under `public/images/site/` and are listed in `src/content/site-images.json` (read through `src/content/siteImages.ts`). `Gallery.tsx`, `Hero.tsx`, `About.tsx` and the page heroes read the manifest; do not import gallery photos from `src/assets` any more.

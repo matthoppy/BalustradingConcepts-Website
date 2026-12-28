@@ -26,15 +26,17 @@ export const FIELD_LABELS: Record<string, string> = {
   knownSize: 'Cover size',
   designFor: 'Designed online',
   designStyle: 'Style',
+  designStairs: 'Stairs',
   designHeight: 'Height',
   designColour: 'Colour or finish',
   designGlass: 'Glass',
   gates: 'Gates',
   designFixing: 'Fixed to',
   designRest: 'Rest of the pool closed off by',
-  designOffGround: 'Height off the ground',
+  designOffGround: 'Drop to the ground',
   designSizes: 'Sizes',
   designSetOut: 'Set out (guide only)',
+  designChecks: 'Sort out first',
   designLink: 'Open the design',
 };
 
@@ -72,7 +74,7 @@ export function mapsUrl(e: Enquiry): string | null {
 
 /** The one-line summary under the name in the list. */
 export function headline(e: Enquiry): string {
-  if (e.kind === 'fencing') {
+  if (e.kind === 'fencing' && !e.fields.designFor) {
     const parts = [e.fields.fenceRange || 'Fencing'];
     if (e.fields.totalLinealMetres) parts.push(e.fields.totalLinealMetres.replace(/\s*m$/i, '') + ' m');
     if (e.fields.fenceHeight) parts.push(`${e.fields.fenceHeight} high`);
