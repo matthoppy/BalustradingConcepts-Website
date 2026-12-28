@@ -94,8 +94,23 @@ describe("handrail price", () => {
     expect(PRICE.tube["51"]).toBe(Math.round(25.5 * 1.6));
     const d = design({ tube: "38", risers: 13, rise: 175, going: 280 });
     const q = quote(d, geometry(d));
-    expect(q.ex).toBeCloseTo(4.292 * 31 + 6 * 32 + 2 * 14 + (16 / 60) * 65, 2);
-    expect(Math.round(q.total)).toBe(426);
+    expect(q.ex).toBeCloseTo(4.292 * 31 + 6 * 32 + 2 * 7.9 + (16 / 60) * 65, 2);
+    expect(Math.round(q.total)).toBe(412);
+  });
+
+  it("prices the stainless parts under Handrail Fittings, and leaves the aluminium ones alone", () => {
+    const over = { place: "flat", flat: 7000 } as const; // over one length, so it needs a joiner
+    expect(line(design({ ...over, tube: "38" }), /^End cap/)?.amount).toBeCloseTo(2 * 7.9, 6);
+    expect(line(design({ ...over, tube: "51" }), /^End cap/)?.amount).toBeCloseTo(2 * 8.8, 6);
+    expect(line(design({ ...over, tube: "51" }), /^Rail joiner/)?.amount).toBe(12.5);
+    expect(line(design({ ...over, tube: "44" }), /^End cap/)?.amount).toBe(2 * 14);
+    expect(line(design({ ...over, tube: "44" }), /^Rail joiner/)?.amount).toBe(7);
+    // Their list, excl. GST, read 28 Dec 2026.
+    expect(PRICE.elbow).toBeLessThan(23.95);
+    expect(PRICE.angleJoint).toBeLessThan(38.85);
+    expect(PRICE.endStainless["38"]).toBeLessThan(8.8);
+    expect(PRICE.endStainless["51"]).toBeLessThan(9.8);
+    expect(PRICE.joinerStainless).toBeLessThan(13.95);
   });
 
   it("turns corners in stainless tube with elbows and angle joints, and bends the aluminium", () => {
@@ -114,7 +129,7 @@ describe("handrail price", () => {
   it("adds the elbow and its fitting time to a stainless rail, and nothing else", () => {
     const ex = (over: Partial<HandrailDesign>) => quote(design({ tube: "38", ...over }), geometry(design({ tube: "38", ...over }))).ex;
     expect(ex({ start: "return" }) - ex({})).toBeCloseTo(PRICE.elbow + (RULES.jointMin / 60) * PRICE.prepPerHour, 6);
-    expect(ex({ start: "return", end: "return" }) - ex({})).toBeCloseTo(2 * 25 + (20 / 60) * 65, 6);
+    expect(ex({ start: "return", end: "return" }) - ex({})).toBeCloseTo(2 * 21.5 + (20 / 60) * 65, 6);
   });
 
   it("charges for bends only where the tube bends", () => {

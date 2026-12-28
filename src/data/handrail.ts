@@ -127,20 +127,26 @@ export const PRICE = {
   post: 101,
   bracket: 32,
   bracketVre: 56,
+  /** End cap for the round aluminium rails. */
   endRound: 14,
+  /** Knock-in end cap for stainless tube. Handrail Fittings list $8.80 and $9.80. */
+  endStainless: { "38": 7.9, "51": 8.8 },
   endVre: 9,
   /** Unex stock bend for the 44.5 mm rail on posts, each. */
   bend: 91,
   /**
-   * 90° elbow for a return in stainless tube, each. It costs about NZ$7.70 landed (ABLinox, US$4.20
-   * ex works). Matt agreed $25, 24 Dec 2026.
+   * 90° elbow for a return in stainless tube, each. Priced under Handrail Fittings' $23.95 (Matt,
+   * 28 Dec 2026: "compete with them on price"). About $10.70 landed from China, an estimate until
+   * ABLinox quote for 38.1 and 50.8 mm tube.
    */
-  elbow: 25,
-  /** Angle joint where a stainless stair rail turns level, each. Same price; no supplier cost yet. */
+  elbow: 21.5,
+  /** Adjustable joint where a stainless stair rail turns level, each. Theirs is $38.85; ours is about $13 landed, also an estimate. */
   angleJoint: 25,
   wallRound: 56,
   wallVre: 12,
   joiner: 7,
+  /** Joiner for stainless tube. Handrail Fittings list $13.95. */
+  joinerStainless: 12.5,
   base: 44,
   topFlat: 56,
   topSlope: 53,
@@ -373,12 +379,13 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
     add(count("cap") + count("return"), "End cap", PRICE.endVre);
     add(count("wall"), "Wall plate", PRICE.wallVre);
   } else {
-    add(count("cap") + count("return"), "End cap", PRICE.endRound);
+    const stainless = isStainless(d);
+    add(count("cap") + count("return"), "End cap", stainless ? PRICE.endStainless[d.tube as "38" | "51"] : PRICE.endRound);
     // Corners in stainless tube are fitted elbows and angle joints. The stainless elbows do not
     // suit aluminium tube, so that goes to the bender, who charges less per bend the more there
     // are in the job (Matt, 24 Dec 2026). The Unex rail on posts takes Unex stock bends.
     const levelBends = g.ext ? 2 : 0;
-    if (isStainless(d)) {
+    if (stainless) {
       joints = levelBends + count("return");
       add(levelBends, "Angle joint for a level end", PRICE.angleJoint);
       add(count("return"), "90° elbow for a return", PRICE.elbow);
@@ -390,7 +397,7 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
         lines.push({ qty: "", name: "Tube taken to the bender and back", amount: (RULES.bendRunMin / 60) * PRICE.prepPerHour });
     }
     add(count("wall"), "Wall connector", PRICE.wallRound);
-    add(pieces - 1, "Rail joiner", PRICE.joiner);
+    add(pieces - 1, "Rail joiner", stainless ? PRICE.joinerStainless : PRICE.joiner);
   }
   const prepMin = (pieces + posts) * RULES.cutMin + g.supports * RULES.drillMin + joints * RULES.jointMin;
   lines.push({ qty: "", name: "Cut to size and drilled, ready to fit", amount: (prepMin / 60) * PRICE.prepPerHour });
