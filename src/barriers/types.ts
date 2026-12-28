@@ -89,6 +89,8 @@ export interface StyleUse {
   heights: readonly number[];
   /** By how the posts are held. A way that is missing has no figure, so it is never set out that way. */
   centres: Partial<Record<Mount, ByHeight>>;
+  /** Closer centres for posts held in concrete, or in the concrete under tiles, where the fixing there is the weaker one. */
+  concrete?: Partial<Record<Fixing, ByHeight>>;
   /**
    * Why customers are not offered it for this until the company says so.
    * Staff can always pick it.

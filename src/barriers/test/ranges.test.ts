@@ -34,10 +34,12 @@ describe('the spacing is the Portal’s', () => {
     if (style.supplier === 'urban') expect(style.gateCode).toBe(`ug-${(theirs.gateCode ?? theirs.code).toLowerCase()}`);
   });
 
-  it.each(Object.entries(portal.unex as unknown as Record<string, { top?: Table; side?: Table }>))('%s', (id, figures) => {
+  it.each(Object.entries(portal.unex as unknown as Record<string, { top?: Table; side?: Table; concrete?: { top?: Table; side?: Table } }>))('%s', (id, figures) => {
     for (const use of [styleById(id)!.uses.deck!, styleById(id)!.uses.path].filter((u) => u !== undefined)) {
       same(use.centres.top, figures.top);
       same(use.centres.side, figures.side);
+      same(use.concrete?.top, figures.concrete?.top);
+      same(use.concrete?.side, figures.concrete?.side);
       expect(use.centres.ground).toBeUndefined();
     }
   });

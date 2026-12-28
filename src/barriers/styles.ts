@@ -22,11 +22,15 @@ export type SurfaceId = 'timber' | 'concrete' | 'tiles' | 'lawn' | 'unsure';
 
 export const useOf = (d: Pick<Setting, 'project' | 'place'>): Use => (d.project === 'balustrade' ? d.place : d.project);
 
-/** How the posts are held. A surface the customer is not sure of is taken as a base plate, which is never the wider figure. */
+/** How the posts are held. A surface the customer is not sure of is taken as a base plate, which is never wider than posts in the ground. */
 export const mountOf = (d: Pick<Setting, 'fixing' | 'surface'>): Mount => (d.fixing === 'side' ? 'side' : d.surface === 'lawn' ? 'ground' : 'top');
 
 /** The spacing for a style as it is used and held here, by height, or undefined where there is none. */
-export const centresFor = (style: BarrierStyle, d: Setting): ByHeight | undefined => style.uses[useOf(d)]?.centres[mountOf(d)];
+export const centresFor = (style: BarrierStyle, d: Setting): ByHeight | undefined => {
+  const use = style.uses[useOf(d)];
+  const inConcrete = d.surface === 'concrete' || d.surface === 'tiles';
+  return (inConcrete ? use?.concrete?.[d.fixing] : undefined) ?? use?.centres[mountOf(d)];
+};
 
 /** The fixings a style has figures for, in one use. */
 export const fixingsFor = (use: StyleUse): ('top' | 'side')[] => (['top', 'side'] as const).filter((f) => use.centres[f] ?? (f === 'top' ? use.centres.ground : undefined));

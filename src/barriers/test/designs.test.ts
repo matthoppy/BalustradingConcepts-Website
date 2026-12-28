@@ -100,6 +100,13 @@ describe('spacing', () => {
     expect(at('lawn', 'path')).toBe(1200);
     expect(at('timber', 'deck')).toBe(700);
   });
+  it('puts posts closer where two studs in concrete hold less than screws in timber', () => {
+    const at = (style: string, surface: BarrierDesign['surface'], fixing: 'top' | 'side' = 'top') => layout(make(style, line(5200), { heightMm: 1100, fixing, surface })).mostMm;
+    expect([at('ascot', 'timber'), at('ascot', 'unsure'), at('ascot', 'concrete'), at('ascot', 'tiles')]).toEqual([1130, 1130, 1000, 1000]);
+    expect([at('ascot', 'timber', 'side'), at('ascot', 'concrete', 'side')]).toEqual([950, 950]);
+    // The Extreme figures are for concrete already.
+    expect([at('x3000', 'timber'), at('x3000', 'concrete')]).toEqual([1100, 1100]);
+  });
   it('moves a Unex balustrade off the lawn, which it has no figure for', () => {
     expect(make('ascot', line(4000), { surface: 'lawn' }, 'path').surface).toBe('concrete');
     expect(make('delta', line(4000), { surface: 'lawn' }, 'path').surface).toBe('lawn');

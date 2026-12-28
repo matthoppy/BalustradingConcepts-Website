@@ -1,5 +1,5 @@
 {
- "about": "Balustrading Concepts' Portal at 9577282 (28 Dec 2026): maxCentresMm in src/fence/engine.ts for every aluminium and composite fence, and the span and fixing tables in src/designer for the balustrades. Steel ranges are left out on purpose.",
+ "about": "Balustrading Concepts' Portal at 9577282 (28 Dec 2026): maxCentresMm in src/fence/engine.ts for every aluminium and composite fence, and the span and fixing tables in src/designer for the balustrades. Steel ranges are left out on purpose. A balustrade's concrete figures are what the Portal sets a customer's own design out to on concrete or tiles, where they are closer: two M10 studs a post on top, and the edge of a 190 slab.",
  "fences": {
   "delta": {
    "code": "DELTA",
@@ -1177,6 +1177,13 @@
     "1000": 1150,
     "1100": 1120,
     "1200": 1000
+   },
+   "concrete": {
+    "top": {
+     "1000": 1100,
+     "1100": 1000,
+     "1200": 920
+    }
    }
   },
   "spectra": {
@@ -1189,6 +1196,13 @@
     "1000": 1150,
     "1100": 1120,
     "1200": 1000
+   },
+   "concrete": {
+    "top": {
+     "1000": 1100,
+     "1100": 1000,
+     "1200": 920
+    }
    }
   },
   "avon": {
@@ -1201,6 +1215,13 @@
     "1000": 1040,
     "1100": 950,
     "1200": 900
+   },
+   "concrete": {
+    "top": {
+     "1000": 1100,
+     "1100": 1000,
+     "1200": 920
+    }
    }
   },
   "panorama": {
@@ -1227,6 +1248,13 @@
     "1000": 1040,
     "1100": 950,
     "1200": 900
+   },
+   "concrete": {
+    "top": {
+     "1000": 1100,
+     "1100": 1000,
+     "1200": 920
+    }
    }
   },
   "windsor": {
@@ -1239,6 +1267,13 @@
     "1000": 1040,
     "1100": 950,
     "1200": 900
+   },
+   "concrete": {
+    "top": {
+     "1000": 1100,
+     "1100": 1000,
+     "1200": 920
+    }
    }
   },
   "keston": {
@@ -1251,6 +1286,13 @@
     "1000": 1040,
     "1100": 950,
     "1200": 900
+   },
+   "concrete": {
+    "top": {
+     "1000": 1100,
+     "1100": 1000,
+     "1200": 920
+    }
    }
   },
   "safa-slat": {
@@ -1260,9 +1302,16 @@
     "1200": 1040
    },
    "side": {
-    "1000": 1220,
-    "1100": 1120,
-    "1200": 1000
+    "1000": 1040,
+    "1100": 950,
+    "1200": 900
+   },
+   "concrete": {
+    "top": {
+     "1000": 1100,
+     "1100": 1000,
+     "1200": 920
+    }
    }
   },
   "finline": {
@@ -1284,6 +1333,13 @@
     "1000": 1260,
     "1100": 1200,
     "1200": 1020
+   },
+   "concrete": {
+    "side": {
+     "1000": 1220,
+     "1100": 1120,
+     "1200": 1000
+    }
    }
   },
   "x1500": {
