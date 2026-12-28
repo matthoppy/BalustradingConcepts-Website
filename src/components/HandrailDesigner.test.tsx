@@ -130,7 +130,7 @@ describe("the handrail designer", () => {
     const sent = JSON.parse(fetched.mock.calls[0][1].body);
     expect(sent).toMatchObject({ kind: "handrail", captchaToken: "token", name: "Test Person" });
     expect(sent.fields).toMatchObject({ handrailMeasured: "13 steps, 175 mm rise, 280 mm going", handrailRail: "38 mm stainless rail, satin", siteAddress: "1 Test Street" });
-    expect(sent.fields.handrailPrice).toMatch(/^\$412 incl\. GST/);
+    expect(sent.fields.handrailPrice).toMatch(/^\$322 incl\. GST/);
     expect(localStorage.length).toBe(0);
   });
 

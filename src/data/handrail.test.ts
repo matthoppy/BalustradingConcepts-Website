@@ -78,15 +78,15 @@ describe("handrail price", () => {
     const brackets = line(design(), /^Wall bracket with fixings/);
     expect(brackets?.qty).toBe(6);
     expect(brackets?.amount).toBe(6 * PRICE.bracket);
-    expect(PRICE.bracket).toBe(32);
+    expect(PRICE.bracket).toBe(19);
   });
 
   it("adds up the default stair", () => {
     const d = design();
     const q = quote(d, geometry(d));
-    expect(q.ex).toBeCloseTo(4.292 * 29 + 6 * 32 + 2 * 14 + (16 / 60) * 65, 2);
+    expect(q.ex).toBeCloseTo(4.292 * 29 + 6 * 19 + 2 * 14 + (16 / 60) * 65, 2);
     expect(q.total).toBeCloseTo(q.ex * 1.15, 6);
-    expect(Math.round(q.total)).toBe(416);
+    expect(Math.round(q.total)).toBe(326);
   });
 
   it("prices stainless tube from the supplier's list at the 1.6 markup", () => {
@@ -94,8 +94,8 @@ describe("handrail price", () => {
     expect(PRICE.tube["51"]).toBe(Math.round(25.5 * 1.6));
     const d = design({ tube: "38", risers: 13, rise: 175, going: 280 });
     const q = quote(d, geometry(d));
-    expect(q.ex).toBeCloseTo(4.292 * 31 + 6 * 32 + 2 * 7.9 + (16 / 60) * 65, 2);
-    expect(Math.round(q.total)).toBe(412);
+    expect(q.ex).toBeCloseTo(4.292 * 31 + 6 * 19 + 2 * 7.9 + (16 / 60) * 65, 2);
+    expect(Math.round(q.total)).toBe(322);
   });
 
   it("prices the stainless parts under Handrail Fittings, and leaves the aluminium ones alone", () => {
@@ -208,7 +208,7 @@ describe("handrail choices", () => {
     expect(f.handrailColour).toBe("Satin stainless");
     expect(f.handrailSupports).toBe("6 wall brackets");
     expect(f.handrailFitting).toBe("Supply only");
-    expect(f.handrailParts).toMatch(/6 × Wall bracket with fixings: \$221/);
+    expect(f.handrailParts).toMatch(/6 × Wall bracket with fixings: \$131/);
     expect(f.handrailPrice).toMatch(/incl\. GST/);
   });
 });

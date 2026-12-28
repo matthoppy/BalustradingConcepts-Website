@@ -125,7 +125,8 @@ export const PRICE = {
   lrr: 36,
   vre: 68,
   post: 101,
-  bracket: 32,
+  /** Matt, 28 Dec 2026: "maybe between 14 and 24". This is the middle. It costs about $7.40 landed. */
+  bracket: 19,
   bracketVre: 56,
   /** End cap for the round aluminium rails. */
   endRound: 14,
