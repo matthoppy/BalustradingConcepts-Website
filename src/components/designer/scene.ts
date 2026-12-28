@@ -32,7 +32,6 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { finishesFor, isOther, layout, topMm, type BarrierDesign, type Layout, type SideLayout } from '@/barriers';
-import { box } from './geometry';
 import { buildSide } from './parts';
 import { buildScenery, place, type Scenery } from './scenery';
 
@@ -161,12 +160,8 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
   let scenery: Scenery | null = null;
   /** `back` is where a label goes instead when its side is seen from behind: over the rail, clear of whatever is in front. */
   let labels: { key: string; at: Vector3; back?: { at: Vector3; out: Vector3 } }[] = [];
-  /** The sizes each side of a gate. Left out where there is no room for them. */
-  let sizes: { key: string; at: Vector3 }[] = [];
   /** What has to be in view: the ends of every rail, the feet of the posts and the labels. */
   let points: Vector3[] = [];
-  /** Only for the screen: a picture has no words beside them. */
-  let measures: Mesh[] = [];
   /** The foot of a post on the side facing out, for the close-up, and which way is straight out from it. */
   let foot = { at: new Vector3(), out: new Vector3(0, 0, 1) };
   let close = false;
@@ -206,15 +201,13 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
     // A wall that is hidden to see past it still says it's there.
     const hidden = (scenery?.walls ?? []).flatMap((w, i) => (w.object.visible ? [] : [{ key: `wall-${i}`, at: w.at }]));
     const turned = labels.map(({ key, at, back }) => ({ key, at: back && camera.position.clone().sub(at).dot(back.out) < 0 ? back.at : at }));
-    for (const { key, at } of [...turned, ...hidden, ...sizes]) {
+    for (const { key, at } of [...turned, ...hidden]) {
       const p = at.clone().project(camera);
       if (p.z > 1 || Math.abs(p.x) > 0.98 || Math.abs(p.y) > 0.98) continue;
       // Held in from the edges so the words are never cut off.
       const label = { key, x: Math.min(w - 50, Math.max(50, ((p.x + 1) / 2) * w)), y: ((1 - p.y) / 2) * h };
-      const small = sizes.some((o) => o.key === key);
-      const over = (o: Label) => Math.abs(o.x - label.x) < (small ? 56 : 70) && Math.abs(o.y - label.y) < 25;
-      // Two sides can line up from some angles. Stack their labels, and leave out the small ones.
-      if (small && shown.some(over)) continue;
+      const over = (o: Label) => Math.abs(o.x - label.x) < 70 && Math.abs(o.y - label.y) < 25;
+      // Two sides can line up from some angles. Stack their labels.
       while (shown.some(over)) label.y += 26;
       shown.push(label);
     }
@@ -340,19 +333,8 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
     return mesh;
   }
 
-  /** Measured lengths in a row over the fence, with a tick at each end and thin lines up to it from `from`. */
-  function measure(spans: [number, number][], y: number, from: number): Mesh {
-    const t = 7;
-    const up = (x: number) => box(x - 2.5, x + 2.5, from, y, -2.5, 2.5);
-    const bits = spans.flatMap(([a, b]) => [box(a, b, y - t, y + t, -t, t), box(a, a + 2 * t, y - 60, y + 60, -t, t), box(b - 2 * t, b, y - 60, y + 60, -t, t), up(a), up(b)]);
-    const mesh = new Mesh(mergeGeometries(bits), new MeshBasicMaterial({ color: '#12263a' }));
-    bits.forEach((g) => g.dispose());
-    return mesh;
-  }
-
   function build(d: BarrierDesign) {
     const l = layout(d);
-    measures = [];
     if (model) {
       scene.remove(model);
       free(model);
@@ -386,7 +368,6 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
     const high = topMm(d);
     const fence = d.project !== 'balustrade';
     labels = [];
-    sizes = [];
     for (const s of l.sides) {
       const group = new Group();
       place(group, s.from, s.angle, s.y0);
@@ -403,29 +384,13 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
       const mid = s.lengthMm / 2;
       // Over a fence, or on the deck face under a balustrade.
       const tag = (x: number, y: number, out: number) => new Vector3(x * M, (y + s.slope * x) * M, out).applyMatrix4(group.matrixWorld);
-      if (s.gate) {
-        // As a drawing has it: each piece over the fence, and the whole side in a row over those.
-        const { x0, x1 } = s.gate;
-        group.add(swing(s.gate, s.z));
-        const low = high + 200;
-        // Far enough up for its label to clear the ones below it, however far back you have to stand.
-        const total = low + Math.min(700, Math.max(240, s.lengthMm * (size().w < 500 ? 0.1 : 0.075)));
-        const lines = [measure([[0, x0], [x0, x1], [x1, s.lengthMm]], low, high + 40), measure([[0, s.lengthMm]], total, low)];
-        // Over the fence itself, not the line it was measured on, so the marks sit on the posts.
-        lines.forEach((m) => (m.position.z = s.z * M));
-        group.add(...lines);
-        measures.push(...lines);
-        points.push(tag(0, total + 60, 0), tag(s.lengthMm, total + 60, 0));
-        labels.push({ key: s.key, at: tag(mid, total, s.z * M) }, { key: `${s.key}-gate`, at: tag((x0 + x1) / 2, low, s.z * M) });
-        // On a phone the panel sizes sit further out, so the gate's own label doesn't hide them.
-        const inner = size().w < 500 ? 0.7 : 0.5;
-        if (x0 > 300) sizes.push({ key: `${s.key}-left`, at: tag(x0 * (1 - inner), low, s.z * M) });
-        if (s.lengthMm - x1 > 300) sizes.push({ key: `${s.key}-right`, at: tag(x1 + (s.lengthMm - x1) * inner, low, s.z * M) });
-      } else if (s.stair) {
+      // How long each side is, and no more: the sizes each side of a gate are in its boxes and on the plan.
+      if (s.gate) group.add(swing(s.gate, s.z));
+      if (s.stair) {
         // On the ground in front of the bottom step, clear of the posts.
         const down = s.slope < 0;
         labels.push({ key: s.key, at: new Vector3((down ? s.lengthMm + 600 : -600) * M, (down ? -s.stair.steps * s.stair.riseMm : -s.stair.riseMm) * M, (-s.stair.widthMm / 2) * M).applyMatrix4(group.matrixWorld) });
-      } else labels.push({ key: s.key, at: fence ? tag(mid, high + 170, 0) : tag(mid, -330, 0.12), ...(fence ? {} : { back: { at: tag(mid, high + 150, 0), out: new Vector3(0, 0, 1).transformDirection(group.matrixWorld) } }) });
+      } else labels.push({ key: s.key, at: fence ? tag(mid, high + (s.gate ? 340 : 170), 0) : tag(mid, -330, 0.12), ...(fence ? {} : { back: { at: tag(mid, high + 150, 0), out: new Vector3(0, 0, 1).transformDirection(group.matrixWorld) } }) });
       if (s === l.sides[l.sides.length - 1] && l.missMm) {
         const [a, b] = [s.to, l.sides[0].from];
         const bar = new Mesh(new BoxGeometry(l.missMm * M, 0.05, 0.08), new MeshBasicMaterial({ color: '#c4281b' }));
@@ -443,7 +408,7 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
     }
     scene.add(model);
 
-    points.push(...[...labels, ...sizes].map((x) => x.at));
+    points.push(...labels.map((x) => x.at));
     lightAll();
 
     // The longest side that faces the first view, and the post nearest the middle of it. With no posts, just the middle.
@@ -488,7 +453,6 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
       const fixing = JSON.stringify([d.style, d.fixing, d.surface, d.sides, d.project, d.place]);
       scenery?.fine.forEach((o) => (o.visible = close));
       if (close) {
-        measures.forEach((m) => (m.visible = false));
         if (fixing !== fixed) lookClose(d);
         else light(controls.target, 1.3);
       } else if (sides !== shape) fit(direction(startView(d)));
@@ -502,7 +466,6 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
       if (on === close) return;
       close = on;
       scenery?.fine.forEach((o) => (o.visible = on));
-      measures.forEach((m) => (m.visible = !on));
       if (!last) return;
       if (on) lookClose(last);
       else {
@@ -534,7 +497,6 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
     capture(w, h) {
       const keep = { ratio: renderer.getPixelRatio(), aspect: camera.aspect, near: camera.near, far: camera.far, at: camera.position.clone(), target: controls.target.clone(), min: controls.minDistance, max: controls.maxDistance };
       const { w: cw, h: ch } = size();
-      measures.forEach((m) => (m.visible = false));
       scenery?.fine.forEach((o) => (o.visible = false));
       renderer.setPixelRatio(1);
       renderer.setSize(w, h, false);
@@ -559,7 +521,6 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
       if (close) light(controls.target, 1.3);
       camera.updateProjectionMatrix();
       controls.update();
-      measures.forEach((m) => (m.visible = !close));
       scenery?.fine.forEach((o) => (o.visible = close));
       render();
       return out;
