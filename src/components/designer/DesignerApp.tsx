@@ -1,6 +1,6 @@
 /** The balustrade and fence designer: the drawing, and four steps beside it. */
 
-import { PROJECTS, fromQuery, gatePieces, hasExampleSizes, heldBy, layout, metresText, newBarrierDesign, tidy, toQuery, totalMm, type BarrierDesign, type Offered, type Project } from '@/barriers';
+import { PROJECTS, STYLES, fromQuery, gatePieces, hasExampleSizes, heldBy, layout, metresText, newBarrierDesign, offerKey, tidy, toQuery, totalMm, type BarrierDesign, type Offered, type Project } from '@/barriers';
 import { ArrowLeft, ArrowRight, Minus, Plus, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -19,14 +19,21 @@ const Viewer3D = lazy(() => import('./Viewer3D'));
 /** The site's own blue, for the plan and the picture that is sent. */
 const PRIMARY = '#1364cd';
 const KEPT = 'bcl-designer';
-/** Which ranges customers may pick. Nothing is switched by hand here, so each follows its own rule in src/barriers. */
-const OFFERED: Offered = {};
+/** Which ranges customers may pick. Balustrades are Unex only for now (Matt, 28 Dec 2026). The rest follow their own rule in src/barriers. */
+const OFFERED: Offered = Object.fromEntries(
+  STYLES.filter((s) => s.supplier !== 'unex').flatMap((s) => (['deck', 'path'] as const).map((use) => [offerKey(s.id, use), false]))
+);
+/** A design that was sent in with a range customers can't pick any more still opens as it was drawn. */
+function offeredWith(link: string): Offered {
+  const sent = fromQuery(link, {});
+  return sent?.project === 'balustrade' ? { ...OFFERED, [offerKey(sent.style, sent.place)]: true } : OFFERED;
+}
 const STEPS = ['Size', 'Style', 'Finish', 'Send'];
 const stepFrom = (text: string | null) => Math.min(STEPS.length, Math.max(1, Math.round(Number(text)) || 1));
 
 /** From the link it was opened with, or as it was left on this device, or a new one. */
-function firstDesign(params: URLSearchParams): BarrierDesign {
-  const linked = fromQuery(params.get('design') ?? '', OFFERED);
+function firstDesign(params: URLSearchParams, offered: Offered): BarrierDesign {
+  const linked = fromQuery(params.get('design') ?? '', offered);
   if (linked) return linked;
   const wanted = PROJECTS.find((p) => p === params.get('for'));
   try {
@@ -41,7 +48,8 @@ function firstDesign(params: URLSearchParams): BarrierDesign {
 
 const DesignerApp = () => {
   const [params, setParams] = useSearchParams();
-  const [design, setDesign] = useState(() => firstDesign(params));
+  const [offered] = useState(() => offeredWith(params.get('design') ?? ''));
+  const [design, setDesign] = useState(() => firstDesign(params, offered));
   const [view, setView] = useState<'all' | 'close' | 'plan'>('all');
   const [no3d, setNo3d] = useState(false);
   /** Whether they have touched the drawing yet: the phone's hint goes once they have. */
@@ -87,11 +95,11 @@ const DesignerApp = () => {
     }
   }, [design]);
 
-  const change = useCallback((next: Partial<BarrierDesign>) => setDesign((d) => tidy({ ...d, ...next }, OFFERED)), []);
+  const change = useCallback((next: Partial<BarrierDesign>) => setDesign((d) => tidy({ ...d, ...next }, offered)), [offered]);
   const switchProject = (p: Project) => {
     if (p === design.project) return;
     setOthers((all) => ({ ...all, [design.project]: design }));
-    setDesign(others[p] ?? newBarrierDesign(p, OFFERED));
+    setDesign(others[p] ?? newBarrierDesign(p, offered));
   };
 
   const l = useMemo(() => layout(design), [design]);
@@ -239,8 +247,8 @@ const DesignerApp = () => {
           </nav>
 
           <div className="relative min-h-0 flex-1 pb-24 lg:overflow-y-auto lg:pb-0">
-            {step === 1 && <SizeStep design={design} offered={OFFERED} change={change} switchProject={switchProject} active={active} setActive={setActive} />}
-            {step === 2 && <StyleStep design={design} offered={OFFERED} change={change} />}
+            {step === 1 && <SizeStep design={design} offered={offered} change={change} switchProject={switchProject} active={active} setActive={setActive} />}
+            {step === 2 && <StyleStep design={design} offered={offered} change={change} />}
             {step === 3 && <FinishStep design={design} change={change} />}
             {step === 4 && <SendStep design={design} picture={picture} goTo={goTo} />}
           </div>
