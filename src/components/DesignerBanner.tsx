@@ -19,7 +19,7 @@ const DesignerBanner = ({ project, className = "bg-background" }: { project: key
         <div className="grid overflow-hidden bg-primary text-primary-foreground md:grid-cols-2">
           <img src={picture} alt={alt} width={640} height={384} loading="lazy" decoding="async" className="h-full max-h-80 w-full object-cover" />
           <div className="flex flex-col items-start justify-center p-6 sm:p-10">
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">{title}</h2>
+            <h2 className="text-balance font-display text-2xl font-bold sm:text-3xl">{title}</h2>
             <p className="mt-3 max-w-md leading-relaxed text-primary-foreground/95">{words}</p>
             <Link
               to={`/designer?for=${project}`}
