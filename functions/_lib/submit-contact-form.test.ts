@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { handleSubmit } from '../api/submit-contact-form';
 import type { D1Database, Env } from './bindings';
 import { readEnquiry } from './enquiries';
+import { createBarrierDocument, newBarrierDesign } from '../../src/barriers';
+import { enquiryFields } from '../../src/components/designer/enquiry';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -123,6 +125,26 @@ describe('handleSubmit', () => {
     expect((emails[0].attachments as { filename: string }[])[0].filename).toBe('deck photo.jpg');
     expect(emails[1].to).toEqual(['daniel@example.com']);
     expect(String(emails[1].html)).toContain('Thanks, Daniel');
+  });
+
+  it('puts every part of an online design in the office email, under a plain name, and keeps the design itself', async () => {
+    const calls = mockFetch((url) => (url.includes('siteverify') ? { body: { success: true } } : { body: { id: 'e1' } }));
+    const design = createBarrierDocument({ ...newBarrierDesign('pool'), sides: [{ lengthMm: 5000, turn: 90, gate: { at: 2100, wideMm: 800 } }] });
+    const fields = enquiryFields(design.design, 'https://www.balustrading.co.nz/designer?design=x');
+    const files: Record<string, string> = {};
+    const kv = { put: async (key: string, value: Uint8Array) => void (files[key] = new TextDecoder().decode(value)) };
+    const { db } = fakeDb();
+    const res = await handleSubmit(post({ ...GOOD, source: 'online-designer', fields, design }), { DB: db, FILES_KV: kv, TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r' } as unknown as Env);
+    const { enquiryId } = (await res.json()) as { enquiryId: string };
+    expect(JSON.parse(files[`enquiries/${enquiryId}/design.json`])).toEqual(design);
+    const office = calls.filter((c) => c.url.includes('resend.com')).map((c) => (c.body as { html: string }).html)[0];
+    expect(office).toContain('800 mm wide on side A, with 2100 mm to its left and 2100 mm to its right');
+    for (const key of Object.keys(fields)) expect(office).not.toContain(key);
+  });
+
+  it('takes an enquiry whose design it cannot read, without the design', () => {
+    expect(readEnquiry({ ...GOOD, design: { format: 1, kind: 'barrier', design: { style: 'nonsense' } } })).toMatchObject({ name: 'Daniel Reeves', design: null });
+    expect(readEnquiry(GOOD).design).toBeNull();
   });
 
   it('still answers success when there is no database, as long as the email went', async () => {

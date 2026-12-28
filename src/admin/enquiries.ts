@@ -24,6 +24,20 @@ export const FIELD_LABELS: Record<string, string> = {
   unitDepth: 'Unit depth',
   unitHeight: 'Unit height',
   knownSize: 'Cover size',
+  designFor: 'Designed online',
+  designStyle: 'Style',
+  designStairs: 'Stairs',
+  designHeight: 'Height',
+  designColour: 'Colour or finish',
+  designGlass: 'Glass',
+  gates: 'Gates',
+  designFixing: 'Fixed to',
+  designRest: 'Rest of the pool closed off by',
+  designOffGround: 'Drop to the ground',
+  designSizes: 'Sizes',
+  designSetOut: 'Set out (guide only)',
+  designChecks: 'Sort out first',
+  designLink: 'Open the design',
 };
 
 /** Fields shown elsewhere on the card, not in the field list. */
@@ -60,7 +74,7 @@ export function mapsUrl(e: Enquiry): string | null {
 
 /** The one-line summary under the name in the list. */
 export function headline(e: Enquiry): string {
-  if (e.kind === 'fencing') {
+  if (e.kind === 'fencing' && !e.fields.designFor) {
     const parts = [e.fields.fenceRange || 'Fencing'];
     if (e.fields.totalLinealMetres) parts.push(e.fields.totalLinealMetres.replace(/\s*m$/i, '') + ' m');
     if (e.fields.fenceHeight) parts.push(`${e.fields.fenceHeight} high`);
@@ -74,11 +88,13 @@ export function headline(e: Enquiry): string {
     return parts.join(' ');
   }
   const parts: string[] = [];
+  if (e.fields.designFor) parts.push(e.fields.designFor, e.fields.designStyle || '');
   if (e.fields.buildingType) parts.push(e.fields.buildingType);
   if (e.fields.location) parts.push(e.fields.location.toLowerCase());
   if (e.fields.totalLinealMetres) parts.push(e.fields.totalLinealMetres.replace(/\s*m$/i, '') + ' m');
-  if (e.fields.balustradeHeight) parts.push(`${e.fields.balustradeHeight} high`);
-  return parts.join(' · ') || 'Balustrade enquiry';
+  const high = e.fields.designHeight || e.fields.balustradeHeight;
+  if (high) parts.push(`${high} high`);
+  return parts.filter(Boolean).join(' · ') || 'Balustrade enquiry';
 }
 
 /** True when the customer said the balustrade stops a fall: it then has to meet the Building Code (F4). */
@@ -108,6 +124,8 @@ export function sourceName(source: string | null): string {
       return 'heat pump covers page';
     case 'fencing-form':
       return 'fencing page';
+    case 'online-designer':
+      return 'online designer';
     default:
       return source || 'the website';
   }

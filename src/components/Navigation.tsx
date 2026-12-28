@@ -49,6 +49,7 @@ const Navigation = () => {
     { label: "About", href: "/#about" },
     { label: "Gallery", href: "/#gallery" },
     { label: "Contact", href: "/#contact" },
+    { label: "Design Yours", href: "/designer" },
   ];
 
   const serviceItems = SERVICES;
