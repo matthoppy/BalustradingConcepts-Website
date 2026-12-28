@@ -47,6 +47,8 @@ const PAGE_PREFILL: Record<string, QuotePrefill> = {
   "/building-code/pool-fences": { service: "Pool fence" },
   "/building-code/fences": { service: "Fencing" },
   "/building-code/heat-pump-covers": { service: "Heat pump cover" },
+  "/blog/pool-fence-inspection-checklist": { service: "Pool fence" },
+  "/blog/frameless-glass-balustrade-top-rail": { service: "Glass balustrade" },
 };
 
 /** Pages with their own quote form: "Request a quote" goes there instead of the pop-up. */

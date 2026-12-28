@@ -41,7 +41,7 @@ const internalLinks = (a: Article) => [
   ...a.related.map((r) => r.href),
 ];
 
-describe("Building Code guides", () => {
+describe("Building Code guides and blog posts", () => {
   it("have one address, title and description each", () => {
     for (const values of [ARTICLES.map((a) => a.path), ARTICLES.map((a) => a.article.title), ARTICLES.map((a) => a.article.description)]) {
       expect(new Set(values).size).toBe(values.length);

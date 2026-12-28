@@ -67,6 +67,9 @@ const Footer = () => {
                 <Link to="/building-code" className="hover:text-primary transition-colors duration-300">
                   Building Code
                 </Link>
+                <Link to="/blog" className="hover:text-primary transition-colors duration-300">
+                  Blog
+                </Link>
                 <button
                   onClick={() => setPrivacyOpen(true)}
                   className="hover:text-primary transition-colors duration-300"
