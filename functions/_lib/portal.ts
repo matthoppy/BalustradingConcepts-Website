@@ -93,6 +93,26 @@ export function portalPayload(id: string, from: Sender, document: BarrierDocumen
 
 export type PortalOutcome = { ok: true; number: string; url: string } | { ok: false; reason: string };
 
+/** What the office's email can say about a design: its job, why there is none, or that the Portal is still busy. */
+export type PortalNews = PortalOutcome | 'waiting';
+
+/** How long the office's email waits for the Portal, which leaves time to send it before the function is stopped. */
+const EMAIL_WAIT_MS = 10_000;
+
+/** What came of a design by the time its email has to go. Never throws. */
+export async function portalNews(sending: Promise<PortalOutcome>): Promise<PortalNews> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const waiting = new Promise<PortalNews>((resolve) => (timer = setTimeout(() => resolve('waiting'), EMAIL_WAIT_MS)));
+  try {
+    return await Promise.race([sending, waiting]);
+  } catch (err) {
+    console.error('Could not send a design to the Portal', String(err));
+    return { ok: false, reason: 'The design could not be sent.' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function post(portal: Portal, body: FormData, signal: AbortSignal): Promise<PortalOutcome & { again?: boolean }> {
   try {
     const response = await fetch(`${portal.origin}/api/designs`, {
@@ -142,12 +162,16 @@ async function send(env: Env, portal: Portal, id: string, from: Sender, document
   return outcome;
 }
 
-/** Send on a design that has just come in. Never throws: the enquiry is already kept, and the customer never waits on this. */
-export async function sendNewDesign(env: Env, id: string, q: EnquiryInput): Promise<void> {
+/** Send on a design that has just come in, or null when it goes nowhere. The enquiry is already kept, and the customer never waits on this. */
+export function sendNewDesign(env: Env, id: string, q: EnquiryInput): Promise<PortalOutcome> | null {
   const portal = portalFor(env);
-  if (!portal || !q.design) return;
+  if (!portal || !q.design) return null;
+  return sendWithPicture(env, portal, id, q, q.design);
+}
+
+async function sendWithPicture(env: Env, portal: Portal, id: string, q: EnquiryInput, document: BarrierDocument): Promise<PortalOutcome> {
   const picture = q.photo && !q.photo.tooBig ? new File([base64ToBytes(q.photo.data)], q.photo.name, { type: q.photo.type }) : null;
-  await send(env, portal, id, q, q.design, picture, null);
+  return send(env, portal, id, q, document, picture, null);
 }
 
 /** Send a kept enquiry's design, for the button on the dashboard. */
