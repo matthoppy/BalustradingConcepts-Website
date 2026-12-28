@@ -1,7 +1,8 @@
 import { stylesFor, SUPPLIERS, type BarrierDesign, type Offered, type StyleGroup, type SupplierId } from '@/barriers';
-import { useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { UNEX_SYSTEMS, type UnexGroup } from '@/data/unexRange';
 import { chipClass, Choice, Section, stylePicture, Tick } from '../controls';
+import StyleFacts, { pickInPlace } from '../StyleFacts';
 
 /** The kinds of balustrade, as the Unex range is grouped on the balustrades page. */
 const CATEGORIES: readonly { id: UnexGroup; name: string }[] = [
@@ -31,7 +32,14 @@ const StyleStep = ({ design: d, offered, change }: Props) => {
   // A supplier may have none of the kind last asked for.
   const kind = group !== 'all' && groups.includes(group) ? group : 'all';
   const shown = balustrade ? all.filter((s) => category === 'all' || categoryOf(s.id) === category) : theirs.filter((s) => kind === 'all' || s.group === kind);
-  const picked = all.find((s) => s.id === d.style);
+  const picked = shown.findIndex((s) => s.id === d.style);
+  // The facts go under the picked one's row, and there are two to a row.
+  const factsAfter = picked < 0 ? -1 : Math.min(picked | 1, shown.length - 1);
+  const grid = useRef<HTMLDivElement>(null);
+  const pick = (i: number) => {
+    const card = grid.current?.querySelectorAll('label')[i];
+    if (card) pickInPlace(card, () => change({ style: shown[i]!.id }));
+  };
 
   if (!all.length) return <p className="p-6 text-sm text-muted-foreground">There are no styles to pick for this yet. Go back and choose something else to build.</p>;
   return (
@@ -68,22 +76,20 @@ const StyleStep = ({ design: d, offered, change }: Props) => {
           ))}
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3">
-        {shown.map((s) => (
-          <Choice key={s.id} name="style" checked={s.id === d.style} onPick={() => change({ style: s.id })} className="flex-col">
-            <img src={stylePicture(s.id, d.project)} alt="" width={480} height={288} loading="lazy" className="aspect-[5/3] w-full bg-muted object-cover" />
-            {s.id === d.style && <Tick />}
-            <span className="px-2.5 pt-2 text-sm font-bold leading-tight">{s.name}</span>
-            <span className="px-2.5 pb-2.5 pt-0.5 text-xs leading-snug text-muted-foreground">{s.kind}</span>
-            {stairs && !s.stairs && <span className="-mt-1.5 px-2.5 pb-2.5 text-xs font-medium leading-snug text-primary">We’ll work out the stairs with you</span>}
-          </Choice>
+      <div ref={grid} className="grid grid-cols-2 gap-3 [overflow-anchor:none]">
+        {shown.map((s, i) => (
+          <Fragment key={s.id}>
+            <Choice name="style" checked={s.id === d.style} onPick={() => pick(i)} className="flex-col">
+              <img src={stylePicture(s.id, d.project)} alt="" width={480} height={288} loading="lazy" className="aspect-[5/3] w-full bg-muted object-cover" />
+              {s.id === d.style && <Tick />}
+              <span className="px-2.5 pt-2 text-sm font-bold leading-tight">{s.name}</span>
+              <span className="px-2.5 pb-2.5 pt-0.5 text-xs leading-snug text-muted-foreground">{s.kind}</span>
+              {stairs && !s.stairs && <span className="-mt-1.5 px-2.5 pb-2.5 text-xs font-medium leading-snug text-primary">We’ll work out the stairs with you</span>}
+            </Choice>
+            {i === factsAfter && <StyleFacts design={d} style={shown[picked]!} />}
+          </Fragment>
         ))}
       </div>
-      {picked && (
-        <p className="mt-4 text-sm" aria-live="polite">
-          <strong>{picked.name}.</strong> {picked.look}
-        </p>
-      )}
     </Section>
   );
 };

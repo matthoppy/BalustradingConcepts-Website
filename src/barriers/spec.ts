@@ -94,7 +94,7 @@ function priceLines(d: BarrierDesign, l: Layout): BarrierLine[] {
   const h = d.heightMm;
   // Read by the customer on a quote, so each says the whole thing: what it is, how high, what glass, what colour.
   const name = barrierName(style, d.project);
-  const glass = hasGlass(l) ? `, ${GLASS_TYPES.find((g) => g.id === d.glass)!.name.toLowerCase()} glass` : '';
+  const glass = hasGlass(l) ? `, ${GLASS_TYPES.find((g) => g.id === d.glass)!.words} glass` : '';
   const made = `${h} mm high${glass}, ${d.colour}${glass && ` ${GLASS_HELD_BY[style.build] ?? 'frame'}`}`;
   const level = l.sides.filter((s) => !s.stair);
   const code = style.codes?.[h];

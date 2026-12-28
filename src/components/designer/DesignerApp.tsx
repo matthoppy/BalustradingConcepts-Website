@@ -1,6 +1,6 @@
 /** The balustrade and fence designer: the drawing, and four steps beside it. */
 
-import { PROJECTS, STYLES, fromQuery, gatePieces, hasExampleSizes, heldBy, layout, metresText, newBarrierDesign, offerKey, tidy, toQuery, totalMm, type BarrierDesign, type Offered, type Project } from '@/barriers';
+import { AVON_POST_GAP_MM, PROJECTS, STYLES, fromQuery, gatePieces, hasExampleSizes, heldBy, layout, metresText, newBarrierDesign, offerKey, tidy, toQuery, totalMm, type BarrierDesign, type Offered, type Project } from '@/barriers';
 import { ArrowLeft, ArrowRight, Minus, Plus, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -211,6 +211,7 @@ const DesignerApp = () => {
             {close && (
               <p className="pointer-events-none absolute left-2 right-2 top-2 mx-auto w-fit bg-white/90 px-2.5 py-1 text-xs text-foreground lg:left-5 lg:right-5 lg:top-5 lg:mx-0 lg:max-w-xl lg:text-sm" aria-live="polite">
                 {heldBy(l.style, design).words}
+                {design.style === 'avon' && ` The glass stops ${AVON_POST_GAP_MM} mm off each post.`}
                 {design.surface === 'unsure' && ' Shown on timber.'}
               </p>
             )}
