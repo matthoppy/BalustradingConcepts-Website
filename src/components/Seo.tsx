@@ -3,6 +3,8 @@ import { useLocation } from "react-router-dom";
 
 export const SITE_URL = "https://www.balustrading.co.nz";
 const SITE_NAME = "Balustrading Concepts NZ";
+/** Shared-link picture for pages without their own, as in index.html. */
+const DEFAULT_IMAGE = "https://balustrading.co.nz/logo.png";
 
 interface SeoProps {
   title: string;
@@ -10,6 +12,8 @@ interface SeoProps {
   /** Path for the canonical URL, e.g. "/balustrades". Defaults to current path. */
   path?: string;
   noindex?: boolean;
+  /** Site path of the picture shown when the link is shared, e.g. "/images/site/hero.jpg". */
+  image?: string;
   /** Optional page-specific JSON-LD structured data */
   jsonLd?: object;
 }
@@ -29,17 +33,19 @@ export interface SeoHead {
   description: string;
   canonicalUrl: string;
   noindex?: boolean;
+  imageUrl?: string;
   jsonLd?: object;
 }
 
 /** Set only by the build-time prerender: collects the page's head tags while it renders to HTML. */
 export const SeoCollectorContext = createContext<((head: SeoHead) => void) | null>(null);
 
-const Seo = ({ title, description, path, noindex, jsonLd }: SeoProps) => {
+const Seo = ({ title, description, path, noindex, image, jsonLd }: SeoProps) => {
   const location = useLocation();
   const canonicalUrl = `${SITE_URL}${path ?? location.pathname}`;
+  const imageUrl = image && `${SITE_URL}${image}`;
   const collect = useContext(SeoCollectorContext);
-  if (collect) collect({ title, description, canonicalUrl, noindex, jsonLd });
+  if (collect) collect({ title, description, canonicalUrl, noindex, imageUrl, jsonLd });
 
   useEffect(() => {
     document.title = title;
@@ -50,6 +56,8 @@ const Seo = ({ title, description, path, noindex, jsonLd }: SeoProps) => {
     upsertMeta("property", "og:site_name", SITE_NAME);
     upsertMeta("name", "twitter:title", title);
     upsertMeta("name", "twitter:description", description);
+    upsertMeta("property", "og:image", imageUrl ?? DEFAULT_IMAGE);
+    upsertMeta("name", "twitter:image", imageUrl ?? DEFAULT_IMAGE);
     upsertMeta("name", "robots", noindex ? "noindex, nofollow" : "index, follow");
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -74,7 +82,7 @@ const Seo = ({ title, description, path, noindex, jsonLd }: SeoProps) => {
       script?.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, description, canonicalUrl, noindex, JSON.stringify(jsonLd)]);
+  }, [title, description, canonicalUrl, noindex, imageUrl, JSON.stringify(jsonLd)]);
 
   return null;
 };

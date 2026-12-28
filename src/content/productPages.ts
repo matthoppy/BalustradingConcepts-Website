@@ -80,7 +80,7 @@ export const PRODUCT_PAGES: ProductPageContent[] = [
     ],
     systemsHeading: "Glass balustrade systems we install",
     topRails: ["VRR", "VRE", "ART", "VRT", "LRS", "ARN", "Q25", "Q40"],
-    topRailsIntro: "Framed glass takes an aluminium cap that clips over a glazing rail. Frameless glass can go without a rail, or take a round, slim aluminium or stainless cap pushed onto the glass.",
+    topRailsIntro: "Framed glass takes an aluminium cap that clips over a glazing rail. Frameless glass takes a round, slim aluminium or stainless cap pushed onto the glass. It can go without a rail where the glass is laminated and tested for it, or the drop is under 1 metre.",
     systems: unex(["framed-glass", "frameless", "mini-post"]),
     faqs: [
       {
