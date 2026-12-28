@@ -119,9 +119,10 @@ describe('what the Portal is told', () => {
     const { figures, document } = told(tidy({ ...POOL, style: 'siena', sides: POOL.sides.map((side, i) => ({ ...side, style: ['siena', 'pool-glass'][i] })) }));
     expect(document.format).toBe(2);
     expect(figures.styles).toEqual([
-      { side: 0, style: 'siena', name: 'Siena', mostMm: figures.mostMm, lineInMm: expect.any(Number) },
-      { side: 1, style: 'pool-glass', name: 'Frameless pool glass', mostMm: expect.any(Number), lineInMm: expect.any(Number) },
+      { side: 0, style: 'siena', name: 'Siena', postMm: expect.any(Number), mostMm: figures.mostMm, lineInMm: expect.any(Number) },
+      { side: 1, style: 'pool-glass', name: 'Frameless pool glass', postMm: expect.any(Number), mostMm: expect.any(Number), lineInMm: expect.any(Number) },
     ]);
+    expect(figures.styles!.map((style) => style.postMm)).toEqual(layout(document.design).sides.map((side) => side.style.postMm));
     // The line they all stand on is the one drawn.
     expect(figures.lineInMm).toBe(Math.max(...figures.styles!.map((style) => style.lineInMm)));
     expect(figures.lineInMm).toBe(-layout(document.design).sides[1].z);
