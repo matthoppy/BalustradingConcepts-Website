@@ -20,6 +20,7 @@ import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import ProductPage from "./pages/ProductPage";
 import ArticlePage from "./pages/ArticlePage";
+import Blog from "./pages/Blog";
 import BuildingCode from "./pages/BuildingCode";
 import { PRODUCT_PAGES } from "./content/productPages";
 import HolidayNoticeModal from "./components/HolidayNoticeModal";
@@ -63,7 +64,9 @@ export const AppRoutes = () => (
           ))}
           <Route path="/projects/:slug" element={<ProjectDetail />} />
           <Route path="/building-code" element={<BuildingCode />} />
-          <Route path="/building-code/:slug" element={<ArticlePage />} />
+          <Route path="/building-code/:slug" element={<ArticlePage kind="guide" />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<ArticlePage kind="post" />} />
           <Route
             path="/admin/*"
             element={

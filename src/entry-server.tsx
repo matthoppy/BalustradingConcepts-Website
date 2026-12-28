@@ -21,6 +21,7 @@ export const STATIC_ROUTES = [
   "/designer",
   "/projects",
   "/building-code",
+  "/blog",
   "/privacy-policy",
   "/terms-of-trade",
   "/thank-you",

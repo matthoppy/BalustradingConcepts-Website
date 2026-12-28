@@ -6,7 +6,7 @@ import type { Plugin } from "vite";
 import { projectPages } from "./src/content/siteImages";
 import { ARTICLES } from "./src/content/articles";
 
-/** Adds every gallery project and Building Code guide to the built sitemap, so it follows the manifest and the content files. */
+/** Adds every gallery project, Building Code guide and blog post to the built sitemap, so it follows the manifest and the content files. */
 let isSsrBuild = false;
 const projectSitemap = (): Plugin => ({
   configResolved(config) {
