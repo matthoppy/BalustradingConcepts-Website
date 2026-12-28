@@ -11,6 +11,7 @@ import HandrailDesigner from "@/components/HandrailDesigner";
  * Not launched yet: it is left out of the menu, the sitemap and the prerender, and asks search
  * engines not to index it. Launching means adding it to src/content/services.ts and
  * STATIC_ROUTES in src/entry-server.tsx, and dropping `noindex` here.
+ * Then point the handrail guide's `product` in src/content/articles/buildingCode.ts at /handrails.
  */
 const Handrails = () => {
   useEffect(() => {

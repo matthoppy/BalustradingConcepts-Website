@@ -658,7 +658,16 @@ const HandrailDesigner = () => {
               <span>900 mm</span>
               <span>1000 mm</span>
             </div>
-            <p className="hint">{stairs ? "Straight up from the front edge of a step to the top of the rail." : "From the floor to the top of the rail."} 950 mm is our usual height.</p>
+            <p className="hint">{stairs ? "Straight up from the front edge of a step to the top of the rail." : "From the floor to the top of the rail."} 950 mm is our usual height.
+              {stairs && (
+                <>
+                  {" "}
+                  <a href="/building-code/handrails" target="_blank" rel="noopener">
+                    Building Code rules for stair handrails (opens in a new tab)
+                  </a>
+                </>
+              )}
+            </p>
           </section>
         )}
 
