@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { THANK_YOU_PATH } from '@/pages/ThankYou';
 import { fieldClass, Section } from '../controls';
-import { enquiryFields, enquiryMessage } from '../enquiry';
+import { answerBy, enquiryFields, enquiryMessage } from '../enquiry';
 import { onOneSheet, openPhoto } from '../photos';
 
 const TURNSTILE_SITE_KEY = '0x4AAAAAADOAJJhmHWvuf7PX';
@@ -144,7 +144,7 @@ const SendStep = ({ design: d, picture, goTo }: Props) => {
         </div>
       </Section>
 
-      <Section title="Send it to us for a price" hint="We’ll look it over and get back to you, usually within one business day. We measure on site before anything is made.">
+      <Section title="Send it to us for a price" hint={`We’ll look it over and get back to you ${answerBy()}. We measure on site before anything is made.`}>
         <form id="send-form" onSubmit={submit} className="scroll-mt-4 space-y-3">
           <Field name="name" label="Name" required autoComplete="name" />
           <Field name="phone" label="Phone" required type="tel" autoComplete="tel" />

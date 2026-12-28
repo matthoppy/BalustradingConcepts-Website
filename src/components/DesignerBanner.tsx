@@ -5,7 +5,7 @@ import boundary from "@/components/designer/samples/for-boundary.webp";
 import pool from "@/components/designer/samples/for-pool.webp";
 
 const FOR = {
-  balustrade: { picture: balustrade, title: "Design your balustrade in 3D", words: "Put in your deck and stairs, pick a style and colour, and see it before you ask for a price.", alt: "Framed glass balustrade on a timber deck, drawn in the online designer" },
+  balustrade: { picture: balustrade, title: "Design your balustrade in 3D", words: "Put in your deck and stairs, pick a style and colour, and see it before you ask for a price. It draws pool fences and boundary fences too.", alt: "Framed glass balustrade on a timber deck, drawn in the online designer" },
   pool: { picture: pool, title: "Design your pool fence in 3D", words: "Put in your lengths and gate, pick glass or aluminium, and see it before you ask for a price.", alt: "Frameless glass pool fence with a gate, drawn in the online designer" },
   boundary: { picture: boundary, title: "Design your fence in 3D", words: "Put in your lengths and gate, pick a style and colour, and see it before you ask for a price.", alt: "Black aluminium boundary fence with a gate, drawn in the online designer" },
 } as const;
