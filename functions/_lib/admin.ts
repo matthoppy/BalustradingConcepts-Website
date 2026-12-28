@@ -24,6 +24,8 @@
  *   CF_PAGES_PROJECT       optional — default balustradingconcepts-website
  *   GOOGLE_CLIENT_ID       optional — Google OAuth client for Business Profile
  *   GOOGLE_CLIENT_SECRET   optional
+ *   PORTAL_TOKEN           optional — the Portal's DESIGN_INTAKE_TOKEN, to send it online designs
+ *   PORTAL_URL             optional — default https://portal.balustrading.co.nz
  *
  * Bindings (wrangler.toml, or the project's Settings → Bindings):
  *   DB         D1 database  "balustrading"        — required
@@ -37,6 +39,7 @@ import { getEnquiry, listEnquiries, patchEnquiry } from './enquiries';
 import { fileStore } from './files';
 import { GOOGLE_SCOPE, getSetting, googleLocation, googleSummary, putSetting } from './google';
 import { MANIFEST_PATH, MAX_IMAGE_BYTES, decodeContent, github, normaliseManifest, publishChange, validateChange } from './photos';
+import { portalJob, sendKeptDesign } from './portal';
 import { HttpError, isAllowedLogin, json, matchPath, parseJson, randomId, readCookie, redirect, safeReturnPath, setting, signState, verifyState } from './util';
 
 export const API_VERSION = 'v1';
@@ -234,12 +237,20 @@ export async function handleAdmin(request: Request, env: Env): Promise<Response>
     if (path === '/enquiries' && method === 'GET') return json(await listEnquiries(db, url));
     if ((m = matchPath('/enquiries/:id', path)) && method === 'GET') {
       const e = await getEnquiry(db, m.id);
-      return e ? json(e) : json({ error: 'No such enquiry.' }, 404);
+      return e ? json({ ...e, portal: portalJob(env, e) }) : json({ error: 'No such enquiry.' }, 404);
     }
     if ((m = matchPath('/enquiries/:id', path)) && method === 'PATCH') {
       const body = (await request.json().catch(() => ({}))) as { status?: unknown; notes?: unknown };
       const e = await patchEnquiry(db, m.id, body, session.login);
-      return e ? json(e) : json({ error: 'No such enquiry.' }, 404);
+      return e ? json({ ...e, portal: portalJob(env, e) }) : json({ error: 'No such enquiry.' }, 404);
+    }
+    if ((m = matchPath('/enquiries/:id/portal', path)) && method === 'POST') {
+      const e = await getEnquiry(db, m.id);
+      if (!e) return json({ error: 'No such enquiry.' }, 404);
+      const outcome = await sendKeptDesign(env, e, session.login);
+      if (outcome.ok === false) return json({ error: outcome.reason }, 502);
+      const now = (await getEnquiry(db, m.id)) ?? e;
+      return json({ ...now, portal: { url: outcome.url } });
     }
     if ((m = matchPath('/enquiries/:id/files/:name', path)) && method === 'GET') {
       const row = await db.prepare('SELECT photo_json FROM enquiries WHERE id = ?1').bind(m.id).first<{ photo_json: string | null }>();

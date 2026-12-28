@@ -12,7 +12,7 @@ const ME = { login: 'matthoppy', name: 'Matt Hopkinson' };
 function enquiry(
   id: string,
   createdAt: string,
-  base: Omit<EnquiryDetail, 'id' | 'createdAt' | 'updatedAt' | 'events' | 'emailed' | 'notes' | 'status'> & { status?: EnquiryDetail['status']; notes?: string },
+  base: Omit<EnquiryDetail, 'id' | 'createdAt' | 'updatedAt' | 'events' | 'emailed' | 'notes' | 'status' | 'portal'> & { status?: EnquiryDetail['status']; notes?: string; portal?: EnquiryDetail['portal'] },
   events: EnquiryEvent[] = []
 ): EnquiryDetail {
   return {
@@ -21,6 +21,7 @@ function enquiry(
     updatedAt: null,
     emailed: true,
     notes: base.notes || '',
+    portal: null,
     ...base,
     status: base.status || 'new',
     events: [{ id: 1, at: createdAt, actor: 'customer', kind: 'received', detail: `Sent from the website (${base.source})` }, ...events],
@@ -56,6 +57,32 @@ function buildEnquiries(): EnquiryDetail[] {
       message: 'Company Name: N/A\nName: Daniel Reeves\n…',
       photo: { filename: 'deck.jpg', key: 'enquiries/BC-20261103-H2JK/deck.jpg', bytes: 310000, type: 'image/jpeg' },
     }),
+    enquiry('BC-20261102-W4DG', at(0.9), {
+      kind: 'balustrade',
+      source: 'online-designer',
+      name: 'Aroha Tamihana',
+      email: 'aroha@example.com',
+      phone: '027 555 0142',
+      company: null,
+      siteAddress: '5 Rata Street, New Lynn',
+      suburb: null,
+      postcode: null,
+      fields: {
+        siteAddress: '5 Rata Street, New Lynn',
+        designFor: 'Balustrade',
+        designStyle: 'Ascot, square balusters',
+        totalLinealMetres: '9.2',
+        designHeight: '1000 mm',
+        designColour: 'Matt black',
+        designFixing: 'Timber deck, On top',
+        designSizes: 'Typed by the customer',
+        designOffGround: '1 m to 3 m',
+        otherNotes: 'Deck is finished in February.',
+      },
+      message: 'ONLINE DESIGNER\n…',
+      photo: { filename: 'design.jpg', key: 'enquiries/BC-20261102-W4DG/design.jpg', bytes: 260000, type: 'image/jpeg' },
+      portal: { url: null },
+    }, [{ id: 2, at: at(0.9), actor: null, kind: 'portal_failed', detail: 'Not in the Portal. The Portal could not be reached.' }]),
     enquiry('BC-20261102-F8RT', at(1.3), {
       kind: 'heatpump',
       source: 'heatpump-form',
@@ -297,6 +324,15 @@ export function createMockApi(): AdminApi {
         e.events.push({ id: nextEvent++, at, actor: ME.login, kind: 'note', detail: patch.notes });
       }
       e.updatedAt = at;
+      return structuredClone(e);
+    },
+    sendToPortal: async (id) => {
+      await wait(600);
+      const e = enquiries.find((x) => x.id === id);
+      if (!e) throw new Error('No such enquiry.');
+      const url = 'https://portal.balustrading.co.nz/app/jobs/1';
+      e.portal = { url };
+      e.events.push({ id: nextEvent++, at: new Date().toISOString(), actor: ME.login, kind: 'portal_sent', detail: `In the Portal as job BC-0001: ${url}` });
       return structuredClone(e);
     },
     enquiryFileUrl: () => '/images/site/gallery-6.jpg',

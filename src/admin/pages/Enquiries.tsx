@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { AlertTriangle, ExternalLink, Mail, MapPin, Phone, Ruler } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAdmin } from '../auth';
@@ -129,12 +129,15 @@ function EnquiryRow({ enquiry, open, onToggle, onChange }: { enquiry: Enquiry; o
   );
 }
 
+/** The two parts of the card that talk to the server. Each says for itself when it is busy or something went wrong. */
+type Part = 'office' | 'portal';
+
 function EnquiryCard({ enquiry, onChange }: { enquiry: Enquiry; onChange: (e: Enquiry) => void }) {
   const { api } = useAdmin();
   const [detail, setDetail] = useState<EnquiryDetail | null>(null);
   const [notes, setNotes] = useState(enquiry.notes || '');
-  const [saving, setSaving] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [saving, setSaving] = useState<Part | null>(null);
+  const [problem, setProblem] = useState<{ part: Part; message: string } | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -147,19 +150,21 @@ function EnquiryCard({ enquiry, onChange }: { enquiry: Enquiry; onChange: (e: En
     };
   }, [api, enquiry.id]);
 
-  const update = async (patch: { status?: EnquiryStatus; notes?: string }) => {
-    setSaving(true);
+  const save = async (part: Part, change: () => Promise<EnquiryDetail>) => {
+    setSaving(part);
     setProblem(null);
     try {
-      const next = await api.updateEnquiry(enquiry.id, patch);
+      const next = await change();
       setDetail(next);
       onChange(next);
     } catch (e) {
-      setProblem((e as Error).message);
+      setProblem({ part, message: (e as Error).message });
     } finally {
-      setSaving(false);
+      setSaving(null);
     }
   };
+
+  const update = (patch: { status?: EnquiryStatus; notes?: string }) => save('office', () => api.updateEnquiry(enquiry.id, patch));
 
   const rows = fieldRows(enquiry);
   const notesFromCustomer = customerNotes(enquiry);
@@ -186,7 +191,19 @@ function EnquiryCard({ enquiry, onChange }: { enquiry: Enquiry; onChange: (e: En
               <MapPin className="h-3.5 w-3.5" /> Map
             </a>
           )}
+          {detail?.portal?.url ? (
+            <a href={detail.portal.url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded border bg-background px-3 text-sm font-medium hover:bg-muted">
+              <Ruler className="h-3.5 w-3.5" /> Job in the Portal
+            </a>
+          ) : (
+            detail?.portal && (
+              <button type="button" disabled={!!saving} onClick={() => save('portal', () => api.sendToPortal(enquiry.id))} className="inline-flex h-9 items-center gap-1.5 rounded border bg-background px-3 text-sm font-medium hover:bg-muted disabled:opacity-60">
+                <Ruler className="h-3.5 w-3.5" /> {saving === 'portal' ? 'Sending…' : 'Send to the Portal'}
+              </button>
+            )
+          )}
         </div>
+        {problem?.part === 'portal' && <ErrorNote message={problem.message} />}
 
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
           {enquiry.email && (
@@ -262,6 +279,9 @@ function EnquiryCard({ enquiry, onChange }: { enquiry: Enquiry; onChange: (e: En
                         <>
                           {ev.actor || 'someone'} wrote: <span className="text-muted-foreground">{ev.detail}</span>
                         </>
+                      ) : ev.kind === 'portal_sent' ? (
+                        // The button above opens it.
+                        ev.detail?.replace(/: https?:\/\/\S+$/, '')
                       ) : (
                         ev.detail
                       )}
@@ -276,7 +296,7 @@ function EnquiryCard({ enquiry, onChange }: { enquiry: Enquiry; onChange: (e: En
       <div className="space-y-3">
         <label className="block text-xs">
           <span className="text-muted-foreground">Status</span>
-          <select value={enquiry.status} disabled={saving} onChange={(e) => update({ status: e.target.value as EnquiryStatus })} className="mt-1 h-9 w-full rounded border bg-background px-2 text-sm">
+          <select value={enquiry.status} disabled={!!saving} onChange={(e) => update({ status: e.target.value as EnquiryStatus })} className="mt-1 h-9 w-full rounded border bg-background px-2 text-sm">
             {ENQUIRY_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {ENQUIRY_STATUS_LABEL[s]}
@@ -289,7 +309,7 @@ function EnquiryCard({ enquiry, onChange }: { enquiry: Enquiry; onChange: (e: En
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== (enquiry.notes || '') && update({ notes })} rows={4} className="mt-1 text-sm" placeholder="Who you spoke to, what was agreed, when to chase…" />
           <span className="mt-1 block text-[11px] text-muted-foreground">Saved when you tap away.</span>
         </label>
-        {problem && <ErrorNote message={problem} />}
+        {problem?.part === 'office' && <ErrorNote message={problem.message} />}
       </div>
     </div>
   );

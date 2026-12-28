@@ -4,7 +4,8 @@
  * The home page form, the "Request a quote" modal and the heat pump cover
  * form all post here. The function verifies the Turnstile token, keeps the
  * enquiry for the admin dashboard (D1, with the photo in the file store),
- * then emails the office and the customer through Resend.
+ * then emails the office and the customer through Resend. A design from the
+ * online designer also goes on to the Portal, once the customer has their answer.
  *
  * Received means kept or emailed. The dashboard copy never blocks the email
  * and the email never blocks the dashboard copy; only when neither happened
@@ -15,11 +16,13 @@
  *   TURNSTILE_SECRET_KEY  required in production; skipped if unset (local dev)
  *   BUSINESS_EMAIL        optional, defaults to admin@balustrading.co.nz
  *   FROM_EMAIL            optional, defaults to Balustrading Concepts NZ <noreply@balustrading.co.nz>
+ *   PORTAL_TOKEN          optional, sends online designs to the Portal (functions/_lib/portal.ts)
  * Bindings: DB (D1), FILES (R2) or FILES_KV (KV) — see functions/_lib/admin.ts.
  */
 
 import type { Env, PagesContext } from '../_lib/bindings';
 import { businessHtml, customerHtml, markEmailed, persistEnquiry, readEnquiry, sendEmail } from '../_lib/enquiries';
+import { sendNewDesign } from '../_lib/portal';
 import { setting } from '../_lib/util';
 
 const corsHeaders = {
@@ -43,7 +46,8 @@ async function verifyTurnstile(token: string, secret: string): Promise<boolean> 
   return !!data.success;
 }
 
-export async function handleSubmit(request: Request, env: Env): Promise<Response> {
+/** `later` keeps the function going for work the customer doesn't wait on. */
+export async function handleSubmit(request: Request, env: Env, later: PagesContext['waitUntil'] = () => {}): Promise<Response> {
   let body: unknown;
   try {
     body = await request.json();
@@ -106,7 +110,8 @@ export async function handleSubmit(request: Request, env: Env): Promise<Response
   if (!enquiryId && !emailed) {
     return jsonResponse(502, { error: 'Failed to send email' });
   }
+  if (enquiryId) later(sendNewDesign(env, enquiryId, q));
   return jsonResponse(200, { success: true, enquiryId, message: 'Form submitted successfully' });
 }
 
-export const onRequestPost = async ({ request, env }: PagesContext<Env>) => handleSubmit(request, env);
+export const onRequestPost = async (context: PagesContext<Env>) => handleSubmit(context.request, context.env, (work) => context.waitUntil(work));

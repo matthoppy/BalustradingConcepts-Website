@@ -59,6 +59,7 @@ export function createApi(baseUrl: string = ADMIN_API_URL): AdminApi {
     listEnquiries: (params = {}) => call<EnquiriesList>(`/enquiries${query({ status: params.status, kind: params.kind, q: params.q })}`),
     getEnquiry: (id) => call<EnquiryDetail>(`/enquiries/${encodeURIComponent(id)}`),
     updateEnquiry: (id, patch) => call<EnquiryDetail>(`/enquiries/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+    sendToPortal: (id) => call<EnquiryDetail>(`/enquiries/${encodeURIComponent(id)}/portal`, { method: 'POST' }),
     enquiryFileUrl: (id, filename) => `${baseUrl}/enquiries/${encodeURIComponent(id)}/files/${encodeURIComponent(filename)}`,
     sitePhotos: () => call<SitePhotosState>('/site/photos'),
     uploadPhoto: (contentBase64) => call<{ sha: string; bytes: number }>('/site/photos/upload', { method: 'POST', body: JSON.stringify({ contentBase64 }) }),
