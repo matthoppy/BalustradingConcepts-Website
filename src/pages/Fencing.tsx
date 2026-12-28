@@ -6,6 +6,7 @@ import Navigation from "@/components/Navigation";
 import DesignerBanner from "@/components/DesignerBanner";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
+import BuildingCodeNote from "@/components/articles/BuildingCodeNote";
 import FencingQuoteForm from "@/components/FencingQuoteForm";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import StyleSwitcher from "@/components/StyleSwitcher";
@@ -432,6 +433,8 @@ const Fencing = () => {
             </Button>
           </div>
         </section>
+
+        <BuildingCodeNote path="/fencing" className="bg-background pb-0" />
 
         <section className="py-16 bg-background" id="faq">
           <div className="container mx-auto px-6 max-w-3xl">

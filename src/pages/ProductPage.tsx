@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { quoteLink } from "@/lib/quoteForm";
 import TopRailOptions from "@/components/TopRailOptions";
 import SystemCards from "@/components/SystemCards";
+import BuildingCodeNote from "@/components/articles/BuildingCodeNote";
 import { Link, useLocation } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -138,6 +139,8 @@ const ProductPage = ({ page }: { page: ProductPageContent }) => {
         {page.topRails && page.topRails.length > 0 && (
           <TopRailOptions codes={page.topRails} intro={page.topRailsIntro} />
         )}
+
+        <BuildingCodeNote path={page.path} />
 
         {examples.length > 0 && (
           <section className="py-16 bg-muted/40">

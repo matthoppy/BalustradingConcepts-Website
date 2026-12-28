@@ -32,14 +32,21 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 
 ## Online designer (`/designer`)
 - Customers draw a balustrade, pool fence or boundary fence, see it in 3D and send it as an enquiry. Page `src/pages/Designer.tsx`, screens and 3D in `src/components/designer/`, rules in `src/barriers/` (no React or 3D in there).
-- It is a copy of the designer in the SetOut repo (`packages/barriers` and `apps/designer/src/barriers`, at d468ff4 and SetOut PR 69). `src/barriers/` is the same file for file, except that SetOut's price list part is left out: change a rule in SetOut and here together. The screens differ only in `DesignerApp.tsx`, `StyleStep.tsx`, `SendStep.tsx`, `enquiry.ts` and `photos.ts`.
-- Balustrades are Unex only for now (Matt, 28 Dec 2026), grouped as in `src/data/unexRange.ts`. `OFFERED` in `DesignerApp.tsx` hides the rest; designs already sent with them still open. Pool and boundary fences show every range.
+- It is a copy of the designer in the SetOut repo (`packages/barriers` and `apps/designer/src/barriers`, at d468ff4, SetOut PR 69 and PR 72). `src/barriers/` is the same file for file, except that SetOut's price list part is left out: change a rule in SetOut and here together. The screens differ only in `DesignerApp.tsx`, `StyleStep.tsx`, `SendStep.tsx`, `enquiry.ts` and `photos.ts`.
+- Balustrades are Unex only for now (Matt, 28 Dec 2026), grouped as in `src/data/unexRange.ts`. `OFFERED` in `DesignerApp.tsx` hides the rest; designs already sent with them still open. Pool and boundary fences show every range, by look (`looks.ts`): pictures of the looks first, then only the styles in that look.
+- Six Unex styles also go round a pool at 1200 (Matt, 28 Dec 2026: "unex can be pool fences aswell"): Siena, Spectra, Avon, Ascot, Windsor and Keston. The rest say why not in `unex.ts` (`not.pool`). Unex has no gate drawing for them, so the gate is drawn by eye and the office is told.
 - `unex.ts`, `boundaryline.ts` and `urban.ts` hold the widest spacing for each range, height and fixing. They come from the Portal, so change them there first. `layout.ts` turns a design into posts, panes and gates; the 3D, the plan and the office's text all read that one layout.
 - `facts.ts` is what customers read under the style they pick (glass thickness, how it is held, posts and rails), sized from the Portal and the Unex manuals. A style with no figures there shows none. Glass names follow Glasslines, the supplier. `glass.ts` holds the thickness each style needs, and only offers clear, grey tint or Etchlite where it comes that thick (green and bronze are left out on purpose, Matt, 28 Dec 2026).
 - It is a guide for a price, never a cutting list, and it shows no prices.
 - The whole design is in the link (`src/barriers/link.ts`), and those links are kept with enquiries, so old links must keep opening. The design is also sent as a document (`src/barriers/document.ts`), checked by the function and kept as `enquiries/<id>/design.json` beside the photo.
 - Each design also goes on to the Portal as a job (`functions/_lib/portal.ts`), after the enquiry is kept and emailed. Off until the `PORTAL_TOKEN` secret is set. The Portal's side is `src/http/designs.ts` there: change what is sent in both.
 - three.js loads only on this page.
+
+## Building Code guides (`/building-code`)
+- Text lives in `src/content/articles/buildingCode.ts`: one guide per product, plus the number strip each product page shows (`CODE_NOTES`). Add an entry and the page, lists, prerender and sitemap follow. Also add it to `public/llms.txt`, and to `PAGE_PREFILL` in `quoteOptions.ts` if it is about one product.
+- Every rule comes from a document in `sources.ts` with its edition. Read the document, never write a rule from memory or copy another company's site. Check https://codehub.building.govt.nz/latest-updates for new editions, then re-read the pages that cite them and move `updated` on.
+- Drawings are our own, to scale, in `src/components/articles/CodeDiagrams.tsx`. Photos made for these pages are in `public/images/articles/`; don't show a pool fence with anything climbable beside it.
+- `articles.test.ts` checks titles, pictures, links and sources.
 
 ## Website photos
 - All gallery and page pictures live under `public/images/site/` and are listed in `src/content/site-images.json` (read through `src/content/siteImages.ts`). `Gallery.tsx`, `Hero.tsx`, `About.tsx` and the page heroes read the manifest; do not import gallery photos from `src/assets` any more.

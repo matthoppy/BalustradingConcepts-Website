@@ -1,5 +1,6 @@
 export * from './types';
 export * from './styles';
+export * from './looks';
 export * from './design';
 export * from './fixings';
 export * from './layout';

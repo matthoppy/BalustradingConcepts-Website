@@ -154,7 +154,6 @@ const SizeStep = ({ design: d, offered, change, switchProject, active, setActive
                       {s.gate && (
                         <GateSizes
                           key={d.project}
-                          letter={letter(i)}
                           gate={s.gate}
                           lengthMm={s.lengthMm}
                           pieces={gatePieces(l, set)}
@@ -446,7 +445,7 @@ function StairPick({ where, stays, stair, onChange }: { where: string; stays: 'l
 export default SizeStep;
 
 /** A size in millimetres, taken when they leave the box: the boxes beside it move with it. */
-const MmBox = ({ id, label, name, mm, onSet, onFocus, onBlur }: { id: string; label: string; name: string; mm: number; onSet: (mm: number) => void; onFocus: () => void; onBlur: () => void }) => {
+const MmBox = ({ id, label, mm, onSet, onFocus, onBlur }: { id: string; label: string; mm: number; onSet: (mm: number) => void; onFocus: () => void; onBlur: () => void }) => {
   const [typed, setTyped] = useState<string>();
   return (
     <div className="min-w-0">
@@ -456,7 +455,6 @@ const MmBox = ({ id, label, name, mm, onSet, onFocus, onBlur }: { id: string; la
       <div className="relative">
         <input
           id={id}
-          data-side={name}
           inputMode="decimal"
           autoComplete="off"
           enterKeyHint="done"
@@ -485,7 +483,6 @@ const MmBox = ({ id, label, name, mm, onSet, onFocus, onBlur }: { id: string; la
 
 /** What is each side of a gate. The side stays as long as it was measured: moving one size moves the gate. */
 const GateSizes = ({
-  letter,
   gate,
   lengthMm,
   pieces,
@@ -494,7 +491,6 @@ const GateSizes = ({
   onFocus,
   onBlur,
 }: {
-  letter: string;
   gate: SideGate;
   lengthMm: number;
   pieces: ReturnType<typeof gatePieces>;
@@ -526,21 +522,16 @@ const GateSizes = ({
   return (
     <div className="mt-3">
       <div className="grid grid-cols-3 gap-2">
-        {pieces ? <MmBox id={`${id}-l`} label="Left of gate" name={`${letter}-left`} mm={pieces.left.mm} onSet={(mm) => move('left', mm)} {...box} /> : <span />}
-        <MmBox id={`${id}-g`} label="Gate opening" name={`${letter}-gate`} mm={gate.wideMm} onSet={widen} {...box} />
-        {pieces && <MmBox id={`${id}-r`} label="Right of gate" name={`${letter}-right`} mm={pieces.right.mm} onSet={(mm) => move('right', mm)} {...box} />}
+        {pieces ? <MmBox id={`${id}-l`} label="Left of gate" mm={pieces.left.mm} onSet={(mm) => move('left', mm)} {...box} /> : <span />}
+        <MmBox id={`${id}-g`} label="Gate opening" mm={gate.wideMm} onSet={widen} {...box} />
+        {pieces && <MmBox id={`${id}-r`} label="Right of gate" mm={pieces.right.mm} onSet={(mm) => move('right', mm)} {...box} />}
       </div>
       {pieces && (
-        <>
-          <div className="mt-1.5 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
-            <p>{panels(pieces.left)}</p>
-            <p />
-            <p>{panels(pieces.right)}</p>
-          </div>
-          <p className="mt-2 border-t border-border pt-2 text-sm">
-            Total <strong className="tabular-nums">{lengthMm} mm</strong>, the whole of side {letter}
-          </p>
-        </>
+        <div className="mt-1.5 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+          <p>{panels(pieces.left)}</p>
+          <p />
+          <p>{panels(pieces.right)}</p>
+        </div>
       )}
       {says && (
         <p role="status" className="mt-1.5 text-sm font-medium text-destructive">

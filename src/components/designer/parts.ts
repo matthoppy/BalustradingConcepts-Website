@@ -6,7 +6,7 @@
  * by eye from the photos.
  */
 import type { BufferGeometry } from 'three';
-import { AVON_POST_GAP_MM, evenBars, finCentres, heldBy, liftOf, pointsFor, punchedBars, stairEdge, topMm, type BarrierDesign, type FencePanel, type Layout, type SideLayout, type Span } from '@/barriers';
+import { AVON_POST_GAP_MM, evenBars, finCentres, heldBy, liftOf, pointsFor, punchedBars, stairEdge, topMm, type BarrierDesign, type FencePanel, type Gate, type Layout, type SideLayout, type Span } from '@/barriers';
 import { box, disc, fastener, plate, point, rail, rect, rod, sweep, taper } from './geometry';
 
 export interface Parts {
@@ -27,6 +27,8 @@ export interface Parts {
 
 /** Avon glass is held in the rails only. It stops this far off each post: the gap, and half of the 2 clearance (Portal: glassSideGap and glassClearance). */
 const AVON_GAP = AVON_POST_GAP_MM + 1;
+/** Between a gate and the post each side of it. By eye. */
+const GATE_CLEAR = 14;
 /** Glass thickness drawn, mm. */
 const GLASS = { framed: 8, channel: 13.5, points: 12, miniposts: 12 };
 
@@ -159,6 +161,50 @@ export function buildSide(l: Layout, s: SideLayout, d: BarrierDesign): Parts {
   };
   const upright = (x: number, wide: number, deep: number, y0: number, y1: number, zc = z) => metal(...bit(x - wide / 2, x + wide / 2, y0, y1, zc - deep / 2, zc + deep / 2));
 
+  /** A gate leaf: a frame on two spring hinges, with `fill` putting in whatever the fence has between its posts. */
+  const hangGate = (gate: Gate, fill: (x0: number, x1: number) => void) => {
+    const [x0, x1] = [gate.x0 + GATE_CLEAR, gate.x1 - GATE_CLEAR];
+    upright(x0 + 20, 40, 40, low, H);
+    upright(x1 - 20, 40, 40, low, H);
+    fill(x0 + 40, x1 - 40);
+    const h = gate.hinge === 'start' ? x0 : x1;
+    // A leaf on the post and one on the gate, either side of the spring barrel.
+    for (const y of [low + 185, H - 260]) {
+      out.rubber.push(rod(h, z + 32, y - 48, y + 48, 24));
+      for (const way of [-1, 1]) {
+        const [a, b] = way < 0 ? [h - 50, h - 6] : [h + 6, h + 50];
+        out.rubber.push(box(a, b, y - 34, y + 34, z + 20, z + 27));
+        for (const q of [-20, 20]) out.steel.push(disc(h + way * 34, y + q, z + 27, z + 30, 11));
+      }
+    }
+  };
+  /** The top and bottom of a gate's frame. */
+  const gateRails = (x0: number, x1: number) => {
+    for (const y of [low, H - 40]) metal(sweep(rect(z - 20, z + 20, y, y + 40), x0, x1));
+  };
+  /** The latch on a pool gate, `off` out from the middle of its post. The release stands well above the top, out of a child's reach. */
+  const poolLatch = (gate: Gate, off: number) => {
+    const way = gate.hinge === 'start' ? -1 : 1;
+    const x = way < 0 ? gate.x1 + HALF : gate.x0 - HALF;
+    const [a, b] = [x + way * (HALF + GATE_CLEAR), x + way * (HALF + 58)].sort((m, n) => m - n);
+    out.rubber.push(box(x - 14, x + 14, H - 260, H + 190, z + off, z + off + 30), rod(x, z + off + 15, H + 190, H + 262, 18), rod(x, z + off + 15, H + 262, H + 290, 34));
+    // The catch, on the gate.
+    out.rubber.push(box(a, b, H - 235, H - 165, z + 20, z + 44), box(Math.min(a, x), Math.max(b, x), H - 210, H - 190, z + 30, z + 44));
+  };
+  /** The gate in a balustrade range: its own bars or glass, in a frame. */
+  const matchingGate = (inside: (x0: number, x1: number) => void) => {
+    if (!s.gate) return;
+    hangGate(s.gate, (x0, x1) => {
+      gateRails(x0, x1);
+      inside(x0, x1);
+    });
+    if (!pool) return;
+    // Clear of the top rail, which is wider than the post, on a block at the post.
+    poolLatch(s.gate, 33);
+    const x = s.gate.hinge === 'start' ? s.gate.x1 + HALF : s.gate.x0 - HALF;
+    out.rubber.push(box(x - 12, x + 12, H - 250, H - 60, z + 20, z + 33));
+  };
+
   switch (style.build) {
     case 'balusters': {
       if (extreme) {
@@ -179,6 +225,10 @@ export function buildSide(l: Layout, s: SideLayout, d: BarrierDesign): Parts {
         if (windsor) between(b, rect(z - 18, z + 18, top - 28, top));
         for (const x of punchedBars(b.x1 - b.x0 - style.postMm)) upright(b.x0 + HALF + x, 16, 19, 92, windsor ? top - 24 : top);
       }
+      matchingGate((x0, x1) => {
+        if (windsor) metal(sweep(rect(z - 18, z + 18, top - 28, top), x0, x1));
+        for (const x of evenBars(x1 - x0, 16)) upright(x0 + x, 16, 19, low + 36, windsor ? top - 24 : H - 36);
+      });
       break;
     }
     case 'flatfins': {
@@ -188,6 +238,9 @@ export function buildSide(l: Layout, s: SideLayout, d: BarrierDesign): Parts {
         between(b, rect(z - 21, z + 21, 75, 100));
         for (const x of evenBars(b.x1 - b.x0 - style.postMm, 16)) upright(b.x0 + HALF + x, 16, 40, 96, H - 34);
       }
+      matchingGate((x0, x1) => {
+        for (const x of evenBars(x1 - x0, 16)) upright(x0 + x, 16, 40, low + 36, H - 36);
+      });
       break;
     }
     case 'slats': {
@@ -237,6 +290,8 @@ export function buildSide(l: Layout, s: SideLayout, d: BarrierDesign): Parts {
         pane(b.x0 + HALF, b.x1 - HALF, low, high, GLASS.framed);
         seals(b, low, high, GLASS.framed);
       }
+      // Glass on all four edges, or stopping where the glass beside it does.
+      matchingGate((x0, x1) => pane(x0, x1, low + 40, spectra ? H - 37 - 90 : H - 40, GLASS.framed));
       break;
     }
     case 'channel': {
@@ -344,14 +399,7 @@ export function buildSide(l: Layout, s: SideLayout, d: BarrierDesign): Parts {
         );
         if (held.footingMm) out.concrete.push(rod(p.x, z, -60, 8, held.footingMm, 48));
         else footPlate(p.x);
-        // The latch release stands well above the post, out of a child's reach.
-        if (latch) {
-          const way = s.gate!.hinge === 'start' ? -1 : 1;
-          const [a, b] = [p.x + way * (HALF + 14), p.x + way * (HALF + 58)].sort((m, n) => m - n);
-          out.rubber.push(box(p.x - 14, p.x + 14, H - 260, H + 190, z + HALF, z + HALF + 30), rod(p.x, z + HALF + 15, H + 190, H + 262, 18), rod(p.x, z + HALF + 15, H + 262, H + 290, 34));
-          // The catch, on the gate.
-          out.rubber.push(box(a, b, H - 235, H - 165, z + 20, z + 44), box(Math.min(a, p.x), Math.max(b, p.x), H - 210, H - 190, z + 30, z + 44));
-        }
+        if (latch) poolLatch(s.gate!, HALF);
       }
       for (const b of s.bays) {
         fencePanel(style.panel!, b.x0 + HALF, b.x1 - HALF, low, H);
@@ -372,29 +420,13 @@ export function buildSide(l: Layout, s: SideLayout, d: BarrierDesign): Parts {
           }
       }
       if (s.gate) {
-        const x0 = s.gate.x0 + 14;
-        const x1 = s.gate.x1 - 14;
-        upright(x0 + 20, 40, 40, low, H);
-        upright(x1 - 20, 40, 40, low, H);
-        const cross = (y: number) => metal(sweep(rect(z - 20, z + 20, y, y + 40), x0 + 40, x1 - 40));
-        // Slats and boards have no rails of their own to frame the gate.
-        if (style.panel!.kind === 'bars') fencePanel(style.panel!, x0 + 40, x1 - 40, low, H);
-        else {
-          cross(low);
-          cross(H - 40);
-          fencePanel(style.panel!, x0 + 40, x1 - 40, low + 40, H - 40);
-        }
-        const h = s.gate.hinge === 'start' ? x0 : x1;
-        // A leaf on the post and one on the gate, either side of the spring barrel.
-        for (const y of [low + 185, H - 260]) {
-          out.rubber.push(rod(h, z + 32, y - 48, y + 48, 24));
-          for (const way of [-1, 1]) {
-            const [a, b] = way < 0 ? [h - 50, h - 6] : [h + 6, h + 50];
-            out.rubber.push(box(a, b, y - 34, y + 34, z + 20, z + 27));
-            for (const q of [-20, 20]) out.steel.push(disc(h + way * 34, y + q, z + 27, z + 30, 11));
-          }
-        }
-        const k = s.gate.hinge === 'start' ? x1 : x0;
+        hangGate(s.gate, (x0, x1) => {
+          // Slats and boards have no rails of their own to frame the gate.
+          if (style.panel!.kind === 'bars') return fencePanel(style.panel!, x0, x1, low, H);
+          gateRails(x0, x1);
+          fencePanel(style.panel!, x0, x1, low + 40, H - 40);
+        });
+        const k = s.gate.hinge === 'start' ? s.gate.x1 - GATE_CLEAR : s.gate.x0 + GATE_CLEAR;
         if (!pool) metal(box(k - 45, k + 45, H * 0.55, H * 0.55 + 60, z + 20, z + 45));
       }
       break;

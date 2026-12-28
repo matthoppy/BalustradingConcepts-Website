@@ -3,16 +3,19 @@ import type { Project } from '@/barriers';
 import { useId, type ReactNode } from 'react';
 import { Check, Minus, Plus } from 'lucide-react';
 
-export const Section = ({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) => (
+export const Section = ({ title, hint, aside, children }: { title: string; hint?: ReactNode; aside?: ReactNode; children: ReactNode }) => (
   <section className="border-b border-border px-4 py-5 last:border-b-0 sm:px-6">
-    <h2 className="text-base font-bold text-foreground">{title}</h2>
+    <div className="flex items-start justify-between gap-3">
+      <h2 className="text-base font-bold text-foreground">{title}</h2>
+      {aside}
+    </div>
     {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}
     <div className="mt-3">{children}</div>
   </section>
 );
 
 const picked = 'z-[1] border-primary bg-primary/5 ring-1 ring-primary';
-const unpicked = 'border-border bg-background hover:border-primary';
+const unpicked = 'border-border bg-background [@media(hover:hover)]:hover:border-primary';
 
 /** One of several: a real radio button under whatever is drawn in it. */
 export function Choice({
@@ -32,7 +35,7 @@ export function Choice({
 }) {
   return (
     <label
-      className={`relative flex border transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary ${
+      className={`relative flex border transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${
         disabled ? 'cursor-not-allowed border-border bg-muted' : `cursor-pointer ${checked ? picked : unpicked}`
       } ${className}`}
     >
@@ -88,10 +91,6 @@ export function Stepper({ label, value, min, max, step = 1, unit, onChange }: { 
 }
 
 export const fieldClass = 'w-full min-w-0 border border-foreground/30 bg-card px-3 py-2.5 text-base outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary';
-
-/** A square button that filters a list. */
-export const chipClass = (on: boolean): string =>
-  `min-h-[44px] border px-3.5 text-sm font-medium transition-colors ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:border-primary'}`;
 
 /** Drawn by the designer itself, in SetOut. */
 const SAMPLES = import.meta.glob<string>('./samples/*.webp', { eager: true, query: '?url', import: 'default' });

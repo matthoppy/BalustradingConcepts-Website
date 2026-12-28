@@ -28,6 +28,10 @@ for (const url of routes()) {
     page = setMeta(page, "property", "og:url", head.canonicalUrl);
     page = setMeta(page, "name", "twitter:title", head.title);
     page = setMeta(page, "name", "twitter:description", head.description);
+    if (head.imageUrl) {
+      page = setMeta(page, "property", "og:image", head.imageUrl);
+      page = setMeta(page, "name", "twitter:image", head.imageUrl);
+    }
     page = setMeta(page, "name", "robots", head.noindex ? "noindex, nofollow" : "index, follow");
     page = page.replace("</head>", `  <link rel="canonical" href="${esc(head.canonicalUrl)}">\n</head>`);
     if (head.jsonLd) {

@@ -4,8 +4,9 @@ import path from "path";
 import fs from "fs";
 import type { Plugin } from "vite";
 import { projectPages } from "./src/content/siteImages";
+import { ARTICLES } from "./src/content/articles";
 
-/** Adds every gallery project's own page to the built sitemap, so it follows the manifest the dashboard edits. */
+/** Adds every gallery project and Building Code guide to the built sitemap, so it follows the manifest and the content files. */
 let isSsrBuild = false;
 const projectSitemap = (): Plugin => ({
   configResolved(config) {
@@ -17,9 +18,13 @@ const projectSitemap = (): Plugin => ({
     if (isSsrBuild) return;
     const file = path.resolve(__dirname, "dist/sitemap.xml");
     if (!fs.existsSync(file)) return;
-    const urls = projectPages()
-      .map((p) => `  <url>\n    <loc>https://www.balustrading.co.nz/projects/${p.slug}</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.5</priority>\n  </url>\n`)
-      .join("");
+    const projects = projectPages().map(
+      (p) => `  <url>\n    <loc>https://www.balustrading.co.nz/projects/${p.slug}</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.5</priority>\n  </url>\n`,
+    );
+    const articles = ARTICLES.map(
+      (a) => `  <url>\n    <loc>https://www.balustrading.co.nz${a.path}</loc>\n    <lastmod>${a.article.updated}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`,
+    );
+    const urls = [...articles, ...projects].join("");
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("</urlset>", `${urls}</urlset>`));
   },
 });

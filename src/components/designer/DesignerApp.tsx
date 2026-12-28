@@ -1,6 +1,6 @@
 /** The balustrade and fence designer: the drawing, and four steps beside it. */
 
-import { AVON_POST_GAP_MM, PROJECTS, STYLES, fromQuery, gatePieces, hasExampleSizes, heldBy, layout, metresText, newBarrierDesign, offerKey, tidy, toQuery, totalMm, type BarrierDesign, type Offered, type Project } from '@/barriers';
+import { AVON_POST_GAP_MM, PROJECTS, STYLES, fromQuery, hasExampleSizes, heldBy, layout, metresText, newBarrierDesign, offerKey, tidy, toQuery, totalMm, type BarrierDesign, type Offered, type Project } from '@/barriers';
 import { ArrowLeft, ArrowRight, Minus, Plus, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -106,21 +106,7 @@ const DesignerApp = () => {
   const labels = useMemo(
     () => ({
       gap: `${Math.round(l.missMm ?? 0)} mm gap`,
-      ...Object.fromEntries(
-        l.sides.flatMap((s) => {
-          const p = gatePieces(l, s);
-          return [
-            [s.key, s.stair ? `${s.stair.steps} steps up` : p ? `${s.letter} total ${s.lengthMm}` : `${s.letter}  ${metresText(s.lengthMm)}`],
-            ...(p
-              ? [
-                  [`${s.key}-left`, String(p.left.mm)],
-                  [`${s.key}-gate`, `Gate ${p.gateMm}`],
-                  [`${s.key}-right`, String(p.right.mm)],
-                ]
-              : []),
-          ];
-        })
-      ),
+      ...Object.fromEntries(l.sides.map((s) => [s.key, s.stair ? `${s.stair.steps} steps up` : `${s.letter}  ${metresText(s.lengthMm)}`])),
     }),
     [l]
   );
