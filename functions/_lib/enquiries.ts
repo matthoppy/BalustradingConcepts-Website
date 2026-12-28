@@ -7,6 +7,7 @@
 import { upgradeBarrierDocument, type BarrierDocument } from '../../src/barriers/document';
 import type { D1Database, Env } from './bindings';
 import { fileStore } from './files';
+import type { PortalNews } from './portal';
 import { base64ToBytes, esc, parseJson } from './util';
 
 export const ENQUIRY_STATUSES = ['new', 'contacted', 'survey', 'quoted', 'won', 'lost', 'closed'] as const;
@@ -362,7 +363,32 @@ export async function patchEnquiry(db: D1Database, id: string, body: { status?: 
 
 const KIND_TITLE: Record<EnquiryKind, string> = { balustrade: 'quote request', heatpump: 'heat pump cover enquiry', fencing: 'fencing enquiry', handrail: 'handrail order' };
 
-export function businessHtml(q: EnquiryInput, id: string | null, dashboardUrl: string | null): string {
+export function businessSubject(q: EnquiryInput, id: string | null, portal: PortalNews | null = null): string {
+  const number = id ? ` (${id})` : '';
+  if (portal && portal !== 'waiting' && portal.ok) return `New job ${portal.number} in the Portal: online design from ${q.name}${number}`;
+  const subject =
+    q.kind === 'heatpump'
+      ? `Heat pump cover enquiry from ${q.name}`
+      : q.kind === 'fencing'
+        ? `Fencing enquiry from ${q.name}`
+        : q.kind === 'handrail'
+          ? `Handrail order from ${q.name}`
+          : `New Quote Request from ${q.name}`;
+  return `${subject}${portal && portal !== 'waiting' ? ', not in the Portal yet' : ''}${number}`;
+}
+
+/** Where an online design got to: its job in the Portal, or what to do when there is none. */
+function portalHtml(portal: PortalNews): string {
+  const box = (colour: string, inside: string) => `<div style="margin:0 0 16px;padding:14px 16px;border-left:4px solid ${colour};background:#f5f7fa;font-size:15px;line-height:1.5;">${inside}</div>`;
+  if (portal === 'waiting') return box('#d97706', 'The Portal was still making the job when this email went. Open the enquiry in the dashboard to see the job, or to send the design again.');
+  if (!portal.ok) return box('#d97706', `<strong>This design is not in the Portal yet.</strong> ${esc(portal.reason)}<br>To try again, open the enquiry in the dashboard and press Send to the Portal.`);
+  return box(
+    '#1d4ed8',
+    `This design is in the Portal as job <strong>${esc(portal.number)}</strong>.<br><a href="${esc(portal.url)}" style="display:inline-block;margin-top:10px;padding:10px 18px;background:#1d4ed8;color:#ffffff;text-decoration:none;border-radius:4px;font-weight:bold;">Open the job</a>`
+  );
+}
+
+export function businessHtml(q: EnquiryInput, id: string | null, dashboardUrl: string | null, portal: PortalNews | null = null): string {
   const rows: [string, string][] = [
     ['Name', q.name],
     ['Phone', q.phone],
@@ -371,13 +397,14 @@ export function businessHtml(q: EnquiryInput, id: string | null, dashboardUrl: s
   for (const [key, label] of Object.entries(FIELD_LABELS)) if (q.fields[key] && key !== 'otherNotes') rows.push([label, q.fields[key]]);
   for (const [key, value] of Object.entries(q.fields)) if (!(key in FIELD_LABELS)) rows.push([key, value]);
   const tr = ([k, v]: [string, string]) =>
-    `<tr><td style="padding:6px 8px;vertical-align:top;white-space:nowrap;"><strong>${esc(k)}</strong></td><td style="padding:6px 8px;white-space:pre-wrap;">${esc(v)}</td></tr>`;
+    `<tr><td style="padding:6px 8px;vertical-align:top;white-space:nowrap;"><strong>${esc(k)}</strong></td><td style="padding:6px 8px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;">${esc(v)}</td></tr>`;
   return `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#333;">
       <h2 style="margin:0 0 4px;">New ${esc(KIND_TITLE[q.kind])}</h2>
       <p style="margin:0 0 16px;color:#666;">From the website.${id ? ` Enquiry <strong>${esc(id)}</strong>` : ''}${
         id && dashboardUrl ? ` — <a href="${esc(dashboardUrl)}">open it in the dashboard</a>` : ''
       }</p>
+      ${portal ? portalHtml(portal) : ''}
       <table style="border-collapse:collapse;width:100%;font-size:14px;">${rows.map(tr).join('')}</table>
       ${q.fields.otherNotes ? `<h3 style="margin:20px 0 6px;">Notes</h3><p style="font-size:14px;white-space:pre-wrap;">${esc(q.fields.otherNotes)}</p>` : ''}
       ${
@@ -408,14 +435,16 @@ export function customerHtml(q: EnquiryInput, businessEmail: string): string {
 }
 
 export async function sendEmail(env: Env, payload: Record<string, unknown>): Promise<boolean> {
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) {
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) return true;
     console.error('Resend rejected the message', res.status, await res.text().catch(() => ''));
-    return false;
+  } catch (err) {
+    console.error('Resend could not be reached', String(err));
   }
-  return true;
+  return false;
 }

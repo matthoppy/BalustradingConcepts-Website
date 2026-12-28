@@ -11,7 +11,7 @@
  * send it again from the dashboard. No price goes with it.
  */
 
-import { computeBarrier, gatePieces, hasExampleSizes, layout, plateInsetMm, styleById, type BarrierDocument } from '../../src/barriers';
+import { computeBarrier, gatePieces, hasExampleSizes, isMixed, layout, lineOffset, plateInsetMm, type BarrierDocument } from '../../src/barriers';
 import { upgradeBarrierDocument } from '../../src/barriers/document';
 import type { Env } from './bindings';
 import type { Enquiry, EnquiryEvent, EnquiryInput } from './enquiries';
@@ -47,10 +47,11 @@ type Sender = Pick<Enquiry, 'name' | 'email' | 'phone' | 'siteAddress' | 'suburb
 export function portalPayload(id: string, from: Sender, document: BarrierDocument, dashboardUrl: string) {
   const { design } = document;
   const spec = computeBarrier(design);
-  const style = styleById(design.style);
   const set = layout(design);
   const level = set.sides.filter((side) => !side.stair);
   const drop = from.fields.designOffGround;
+  /** How far in from the measured line this range stands, as it is drawn. On the side of a deck it is only the plate's say, which is none. */
+  const lineInMm = (style: (typeof set)['style']) => (design.fixing === 'side' ? plateInsetMm(style, design) : -lineOffset(style, design));
   return {
     from: 'website',
     job: id,
@@ -70,10 +71,13 @@ export function portalPayload(id: string, from: Sender, document: BarrierDocumen
     document,
     figures: {
       mostMm: spec.mostMm,
-      ...(style ? { lineInMm: plateInsetMm(style, design) } : {}),
+      // Every side is drawn on the one line, set in as far as the range that needs the most.
+      lineInMm: Math.max(...set.styles.map(lineInMm)),
+      // Where the sides are in different styles, what each would have on its own, and how wide its posts are.
+      ...(isMixed(design) ? { styles: level.map((side, i) => ({ side: i, style: side.style.id, name: side.style.name, postMm: side.style.postMm, mostMm: side.mostMm, lineInMm: lineInMm(side.style) })) } : {}),
       panels: level.map((side) => side.bays.length),
       gates: level.flatMap((side, i) => {
-        const pieces = gatePieces(set, side);
+        const pieces = gatePieces(side);
         return pieces ? [{ side: i, leftMm: pieces.left.mm, gateMm: pieces.gateMm, rightMm: pieces.right.mm }] : [];
       }),
     },
@@ -88,6 +92,26 @@ export function portalPayload(id: string, from: Sender, document: BarrierDocumen
 }
 
 export type PortalOutcome = { ok: true; number: string; url: string } | { ok: false; reason: string };
+
+/** What the office's email can say about a design: its job, why there is none, or that the Portal is still busy. */
+export type PortalNews = PortalOutcome | 'waiting';
+
+/** How long the office's email waits for the Portal, which leaves time to send it before the function is stopped. */
+const EMAIL_WAIT_MS = 10_000;
+
+/** What came of a design by the time its email has to go. Never throws. */
+export async function portalNews(sending: Promise<PortalOutcome>): Promise<PortalNews> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const waiting = new Promise<PortalNews>((resolve) => (timer = setTimeout(() => resolve('waiting'), EMAIL_WAIT_MS)));
+  try {
+    return await Promise.race([sending, waiting]);
+  } catch (err) {
+    console.error('Could not send a design to the Portal', String(err));
+    return { ok: false, reason: 'The design could not be sent.' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 async function post(portal: Portal, body: FormData, signal: AbortSignal): Promise<PortalOutcome & { again?: boolean }> {
   try {
@@ -138,12 +162,16 @@ async function send(env: Env, portal: Portal, id: string, from: Sender, document
   return outcome;
 }
 
-/** Send on a design that has just come in. Never throws: the enquiry is already kept, and the customer never waits on this. */
-export async function sendNewDesign(env: Env, id: string, q: EnquiryInput): Promise<void> {
+/** Send on a design that has just come in, or null when it goes nowhere. The enquiry is already kept, and the customer never waits on this. */
+export function sendNewDesign(env: Env, id: string, q: EnquiryInput): Promise<PortalOutcome> | null {
   const portal = portalFor(env);
-  if (!portal || !q.design) return;
+  if (!portal || !q.design) return null;
+  return sendWithPicture(env, portal, id, q, q.design);
+}
+
+async function sendWithPicture(env: Env, portal: Portal, id: string, q: EnquiryInput, document: BarrierDocument): Promise<PortalOutcome> {
   const picture = q.photo && !q.photo.tooBig ? new File([base64ToBytes(q.photo.data)], q.photo.name, { type: q.photo.type }) : null;
-  await send(env, portal, id, q, q.design, picture, null);
+  return send(env, portal, id, q, document, picture, null);
 }
 
 /** Send a kept enquiry's design, for the button on the dashboard. */

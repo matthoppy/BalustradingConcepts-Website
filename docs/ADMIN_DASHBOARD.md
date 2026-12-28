@@ -130,9 +130,11 @@ goes with it. It is off until the token is set:
 | `PORTAL_TOKEN` | the same value as `DESIGN_INTAKE_TOKEN` on the Portal (secret) |
 | `PORTAL_URL` | optional, defaults to `https://portal.balustrading.co.nz` |
 
-Then Retry deployment. The design goes after the enquiry is kept and emailed,
-so a Portal that is down never costs an enquiry or holds a customer up. What
-happened is in the enquiry's history. An enquiry whose design is not in the
+Then Retry deployment. The design goes after the enquiry is kept and the
+customer has their answer, so a Portal that is down never costs an enquiry or
+holds a customer up. The office's email goes next, with the job number and a
+button that opens the job, or why there is no job. It waits 10 seconds for the
+Portal at most. What happened is also in the enquiry's history. An enquiry whose design is not in the
 Portal has a **Send to the Portal** button, which also works for designs sent
 before this was turned on; once it is there the button opens the job. Sending
 one twice never makes two jobs.

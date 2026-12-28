@@ -9,14 +9,15 @@
  * wrong sort of job.
  */
 
-import { isGlass, isOther, MAX_SIDE_MM, MAX_SIDES, MIN_SIDE_MM, otherName, STEP_LIMITS, tidy, TURNS, withOther, type BarrierDesign, type GateSpot, type Side, type SideGate, type Stair } from './design';
+import { canMix, isGlass, isMixed, isOther, MAX_SIDE_MM, MAX_SIDES, MIN_SIDE_MM, otherName, STEP_LIMITS, tidy, TURNS, withOther, type BarrierDesign, type GateSpot, type Side, type SideGate, type Stair } from './design';
 import { styleById, useOf, type Place, type SurfaceId } from './styles';
 import { PROJECTS, type Fixing } from './types';
 
-export const BARRIER_FORMAT = 1;
+/** The newest format. 2 is a fence with a different range on some sides (`sides[].style`). */
+export const BARRIER_FORMAT = 2;
 
 export interface BarrierDocument {
-  format: typeof BARRIER_FORMAT;
+  format: 1 | 2;
   kind: 'barrier';
   design: BarrierDesign;
 }
@@ -31,7 +32,8 @@ export class BarrierDocumentError extends Error {
   }
 }
 
-export const createBarrierDocument = (design: BarrierDesign): BarrierDocument => ({ format: BARRIER_FORMAT, kind: 'barrier', design });
+/** A design all in one range is still written as format 1, so only a mixed one is turned away by something that can't read it. */
+export const createBarrierDocument = (design: BarrierDesign): BarrierDocument => ({ format: isMixed(design) ? 2 : 1, kind: 'barrier', design });
 
 type Loose = Record<string, unknown>;
 const isObject = (v: unknown): v is Loose => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -90,6 +92,7 @@ function readSide(v: unknown, path: string): Side {
     lengthMm: mm(v.lengthMm, `${path}.lengthMm`, [MIN_SIDE_MM, MAX_SIDE_MM]),
     turn: oneOf(v.turn, `${path}.turn`, TURNS.map((t) => t.value)),
     ...(v.gate === undefined ? {} : { gate: readGate(v.gate, `${path}.gate`) }),
+    ...(v.style === undefined ? {} : { style: typeof v.style === 'string' ? v.style : fail(`${path}.style`, 'the name of a range') }),
   };
 }
 
@@ -119,11 +122,17 @@ function readDesign(v: unknown): BarrierDesign {
   // A different range would be a different job, so one that is not known here is refused, not swapped.
   if (!style) fail('design.style', 'a range this version knows');
   if (!style.uses[useOf({ project, place })]) fail('design.style', `a range that can be used for this (${style.name} can’t)`);
+  const sides = v.sides.map((s, i) => readSide(s, `design.sides[${i}]`));
+  sides.forEach((s, i) => {
+    if (s.style === undefined) return;
+    const own = styleById(s.style);
+    if (!own?.uses[useOf({ project, place })] || !canMix({ project, sides })) fail(`design.sides[${i}].style`, 'a range that can be used on one side of this');
+  });
   if (!isGlass(v.glass)) fail('design.glass', 'a kind of glass');
   return tidy({
     project,
     place,
-    sides: v.sides.map((s, i) => readSide(s, `design.sides[${i}]`)),
+    sides,
     ...(v.stairStart === undefined ? {} : { stairStart: readStair(v.stairStart, 'design.stairStart') }),
     ...(v.stairEnd === undefined ? {} : { stairEnd: readStair(v.stairEnd, 'design.stairEnd') }),
     style: style.id,
@@ -138,4 +147,4 @@ function readDesign(v: unknown): BarrierDesign {
 }
 
 /** Which version of the ranges and set-out a design was worked out with. Raise it when a figure or the set-out changes. */
-export const BARRIERS_VERSION = 'barriers-0.2.0';
+export const BARRIERS_VERSION = 'barriers-0.3.0';

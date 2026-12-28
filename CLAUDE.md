@@ -20,7 +20,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Backend: **Cloudflare Pages Function** at `functions/api/submit-contact-form.ts` (logic in `functions/_lib/enquiries.ts`).
   - Verifies Cloudflare Turnstile token via `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
   - Keeps the enquiry in D1 (`DB` binding) with the photo in KV (`FILES_KV`) for the admin dashboard; never fatal if unbound.
-  - Emails the office via Resend (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement.
+  - Emails the office via Resend (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement. An online design goes to the Portal first, so the office gets one email with its job number and a link to the job.
 - **Supabase is not used.** The form used to call a Supabase Edge Function; that was removed in commit `00bd09c`.
 
 ## Admin dashboard (`/admin`)
@@ -35,15 +35,16 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - It is a copy of the designer in the SetOut repo (`packages/barriers` and `apps/designer/src/barriers`, at d468ff4, SetOut PR 69 and PR 72). `src/barriers/` is the same file for file, except that SetOut's price list part is left out: change a rule in SetOut and here together. The screens differ only in `DesignerApp.tsx`, `StyleStep.tsx`, `SendStep.tsx`, `enquiry.ts` and `photos.ts`.
 - Balustrades are Unex only for now (Matt, 28 Dec 2026), grouped as in `src/data/unexRange.ts`. `OFFERED` in `DesignerApp.tsx` hides the rest; designs already sent with them still open. Pool and boundary fences show every range, by look (`looks.ts`): pictures of the looks first, then only the styles in that look.
 - Six Unex styles also go round a pool at 1200 (Matt, 28 Dec 2026: "unex can be pool fences aswell"): Siena, Spectra, Avon, Ascot, Windsor and Keston. The rest say why not in `unex.ts` (`not.pool`). Unex has no gate drawing for them, so the gate is drawn by eye and the office is told.
+- A pool fence can have a different style on each side (Matt, 28 Dec 2026: "mixing in one job it is fairly common", then "just do it for poolfences for now"). Balustrades and boundary fences are one style (`canMix`). `design.style` is always side A's; the others are `sides[].style`, only where they differ. A mixed design is document format 2 and has `styles=` in its link; all others are still format 1. All sides stand on one line, and one post does the corner where the style changes: the fence's post if either is a fence, otherwise the earlier side's. That corner is our figure, and the office is told to settle it.
 - `unex.ts`, `boundaryline.ts` and `urban.ts` hold the widest spacing for each range, height and fixing. They come from the Portal, so change them there first. `layout.ts` turns a design into posts, panes and gates; the 3D, the plan and the office's text all read that one layout.
 - `facts.ts` is what customers read under the style they pick (glass thickness, how it is held, posts and rails), sized from the Portal and the Unex manuals. A style with no figures there shows none. Glass names follow Glasslines, the supplier. `glass.ts` holds the thickness each style needs, and only offers clear, grey tint or Etchlite where it comes that thick (green and bronze are left out on purpose, Matt, 28 Dec 2026).
 - It is a guide for a price, never a cutting list, and it shows no prices.
 - The whole design is in the link (`src/barriers/link.ts`), and those links are kept with enquiries, so old links must keep opening. The design is also sent as a document (`src/barriers/document.ts`), checked by the function and kept as `enquiries/<id>/design.json` beside the photo.
-- Each design also goes on to the Portal as a job (`functions/_lib/portal.ts`), after the enquiry is kept and emailed. Off until the `PORTAL_TOKEN` secret is set. The Portal's side is `src/http/designs.ts` there: change what is sent in both.
+- Each design also goes on to the Portal as a job (`functions/_lib/portal.ts`), after the enquiry is kept and before the office is emailed (the email waits 10 s for it at most). Off until the `PORTAL_TOKEN` secret is set. The Portal's side is `src/http/designs.ts` there: change what is sent in both.
 - three.js loads only on this page.
 
-## Building Code guides (`/building-code`)
-- Text lives in `src/content/articles/buildingCode.ts`: one guide per product, plus the number strip each product page shows (`CODE_NOTES`). Add an entry and the page, lists, prerender and sitemap follow. Also add it to `public/llms.txt`, and to `PAGE_PREFILL` in `quoteOptions.ts` if it is about one product.
+## Building Code guides (`/building-code`) and blog (`/blog`)
+- Text lives in `src/content/articles/`: `buildingCode.ts` (one guide per product, plus the number strip each product page shows, `CODE_NOTES`), `blog.ts` (posts, newest first). Add an entry and the page, lists, prerender and sitemap follow. Also add a post to `public/llms.txt`, and to `PAGE_PREFILL` in `quoteOptions.ts` if it is about one product.
 - Every rule comes from a document in `sources.ts` with its edition. Read the document, never write a rule from memory or copy another company's site. Check https://codehub.building.govt.nz/latest-updates for new editions, then re-read the pages that cite them and move `updated` on.
 - Drawings are our own, to scale, in `src/components/articles/CodeDiagrams.tsx`. Photos made for these pages are in `public/images/articles/`; don't show a pool fence with anything climbable beside it.
 - `articles.test.ts` checks titles, pictures, links and sources.

@@ -1,7 +1,7 @@
 // @vitest-environment node
 /** Online designs on their way to the Portal: what is sent, when, and what the office sees of it. */
-import { afterEach, describe, expect, it } from 'vitest';
-import { createBarrierDocument, newBarrierDesign, type BarrierDesign } from '../../src/barriers';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createBarrierDocument, layout, newBarrierDesign, type BarrierDesign, tidy } from '../../src/barriers';
 import { enquiryFields } from '../../src/components/designer/enquiry';
 import { handleSubmit } from '../api/submit-contact-form';
 import { COOKIE, handleAdmin } from './admin';
@@ -11,6 +11,7 @@ import { portalFor, portalPayload } from './portal';
 const realFetch = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = realFetch;
+  vi.useRealTimers();
 });
 
 const ORIGIN = 'https://www.balustrading.co.nz';
@@ -75,11 +76,18 @@ interface Sent {
   payload: ReturnType<typeof portalPayload>;
   drawing: File | null;
 }
+/** Every email since the Portal was last told how to answer. */
+let emails: { to: string[]; subject: string; html: string }[] = [];
+const toOffice = () => emails.filter((email) => email.to[0] === 'admin@balustrading.co.nz');
 /** The Portal answers with each reply in turn, and the last one from then on. Email always goes. */
 function portalAnswers(...replies: (number | Error | (() => Promise<Response>))[]) {
   const sent: Sent[] = [];
+  emails = [];
   globalThis.fetch = (async (url: string, init: RequestInit) => {
-    if (!String(url).includes('/api/designs')) return new Response('{}');
+    if (!String(url).includes('/api/designs')) {
+      if (String(url).includes('resend.com')) emails.push(JSON.parse(String(init.body)));
+      return new Response('{}');
+    }
     const form = init.body as FormData;
     sent.push({ url, token: new Headers(init.headers).get('x-design-token'), redirect: init.redirect, payload: JSON.parse(String(form.get('payload'))), drawing: form.get('drawing') as File | null });
     const reply = replies[Math.min(sent.length, replies.length) - 1];
@@ -111,6 +119,21 @@ describe('what the Portal is told', () => {
     expect(gate.leftMm + gate.gateMm + gate.rightMm).toBe(5000);
     expect(figures.panels).toHaveLength(2);
     expect(figures.mostMm).toBeGreaterThan(0);
+  });
+
+  it('says which style is on which side when they differ, and nothing of it when they don’t', () => {
+    expect(told(POOL).document.format).toBe(1);
+    expect(told(POOL).figures.styles).toBeUndefined();
+    const { figures, document } = told(tidy({ ...POOL, style: 'siena', sides: POOL.sides.map((side, i) => ({ ...side, style: ['siena', 'pool-glass'][i] })) }));
+    expect(document.format).toBe(2);
+    expect(figures.styles).toEqual([
+      { side: 0, style: 'siena', name: 'Siena', postMm: expect.any(Number), mostMm: figures.mostMm, lineInMm: expect.any(Number) },
+      { side: 1, style: 'pool-glass', name: 'Frameless pool glass', postMm: expect.any(Number), mostMm: expect.any(Number), lineInMm: expect.any(Number) },
+    ]);
+    expect(figures.styles!.map((style) => style.postMm)).toEqual(layout(document.design).sides.map((side) => side.style.postMm));
+    // The line they all stand on is the one drawn.
+    expect(figures.lineInMm).toBe(Math.max(...figures.styles!.map((style) => style.lineInMm)));
+    expect(figures.lineInMm).toBe(-layout(document.design).sides[1].z);
   });
 
   it('says when the sizes are only our example ones, and how far the drop is', () => {
@@ -164,9 +187,58 @@ describe('a design sent from the designer', () => {
     const work: Promise<unknown>[] = [];
     expect((await handleSubmit(submission(DECK), env, (promise) => void work.push(promise))).status).toBe(200);
     expect(events).toHaveLength(0);
+    expect(emails).toHaveLength(0);
     answer();
     await Promise.all(work);
     expect(events).toHaveLength(1);
+    expect(emails).toHaveLength(2);
+  });
+
+  it('emails the office once, with the job to open, and the customer nothing about it', async () => {
+    portalAnswers(201);
+    const { id } = await submit(site().env, submission(POOL));
+    expect(emails.map((email) => email.to)).toEqual([['admin@balustrading.co.nz'], ['daniel@example.com']]);
+    expect(emails[0].subject).toBe(`New job BC-1042 in the Portal: online design from Daniel Reeves (${id})`);
+    expect(emails[0].html).toContain(`href="${JOB}"`);
+    expect(emails[0].html).toContain(`/admin/enquiries?open=${id}`);
+    expect(emails[0].html).toContain('800 mm wide on side A');
+    expect(emails[1].subject + emails[1].html).not.toMatch(/portal|BC-1042/i);
+  });
+
+  it('still emails the office when there is no job, and says why', async () => {
+    portalAnswers(503);
+    const { id } = await submit(site().env, submission(DECK));
+    expect(toOffice()).toHaveLength(1);
+    expect(toOffice()[0].subject).toBe(`New Quote Request from Daniel Reeves, not in the Portal yet (${id})`);
+    expect(toOffice()[0].html).toContain('The Portal answered 503.');
+    expect(toOffice()[0].html).toContain('press Send to the Portal');
+    expect(toOffice()[0].html).not.toContain('Open the job');
+  });
+
+  it('does not hold the office’s email up for a slow Portal', async () => {
+    vi.useFakeTimers();
+    let answer = () => {};
+    portalAnswers(() => new Promise((resolve) => (answer = () => resolve(new Response('{"id":42,"number":"BC-1042"}')))));
+    const { env, events } = site();
+    const work: Promise<unknown>[] = [];
+    await handleSubmit(submission(DECK), env, (promise) => void work.push(promise));
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(emails).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(emails).toHaveLength(2);
+    expect(toOffice()[0].html).toContain('still making the job');
+    answer();
+    await Promise.all(work);
+    expect(events).toHaveLength(1);
+    expect(emails).toHaveLength(2);
+  });
+
+  it('says nothing of the Portal in the email when the design did not go there', async () => {
+    portalAnswers(201);
+    await submit(site({ PORTAL_TOKEN: undefined }).env, submission(DECK));
+    await submit(site().env, submission(null, { source: 'quote-form' }));
+    expect(toOffice()).toHaveLength(2);
+    for (const { subject, html } of toOffice()) expect(subject + html).not.toMatch(/portal/i);
   });
 
   it('stays here with no token, no design, or a different form', async () => {

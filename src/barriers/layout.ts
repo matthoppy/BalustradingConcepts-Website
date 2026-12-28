@@ -9,10 +9,14 @@
  * runs 25 past the last post; side fixed corners have two posts, each 50 in from the corner to the
  * edge of the post; top fixed corners share one post; panes are 20 apart; gaps between bars stay
  * under 100. A fence has no cap to run past, so its end post stands at the end of the line.
+ *
+ * A pool fence can change range from one side to the next. All its sides stand on one line, set in as
+ * far as the range that needs the most, and one post does the corner for both (our figure). It is a
+ * fence's own post where there is one, as panels need theirs and a top rail can stop against it.
  */
-import { flightMm, type BarrierDesign, type SideGate, type Stair } from './design';
+import { flightMm, stylesIn, type BarrierDesign, type SideGate, type Stair } from './design';
 import { heldBy, plateInsetMm } from './fixings';
-import { centresFor, styleById } from './styles';
+import { centresFor } from './styles';
 import type { BarrierStyle } from './types';
 
 export interface Pt {
@@ -22,7 +26,7 @@ export interface Pt {
 export interface Post {
   x: number;
   kind: 'post' | 'gate' | 'mini';
-  /** Drawn and counted by the side before the corner, and only set out from here. */
+  /** Drawn and counted by the side round the corner, and only set out from here. */
   shared?: boolean;
 }
 export interface Span {
@@ -40,6 +44,9 @@ export interface SideLayout {
   letter: string;
   /** Which entry of design.sides it is, or -1 for stairs. */
   index: number;
+  style: BarrierStyle;
+  /** The most between post centres, fin centres, or across a pane, for this range. */
+  mostMm: number;
   stair?: Stair;
   from: Pt;
   to: Pt;
@@ -60,6 +67,12 @@ export interface SideLayout {
   /** Where stairs run square off a level side, its top rail runs through and the stair rail butts into it. */
   meet0?: 'through' | 'butts';
   meet1?: 'through' | 'butts';
+  /** The range on the side before and the side after, where it is not this one. */
+  before?: BarrierStyle;
+  after?: BarrierStyle;
+  /** The top rail stops square at that corner, as the next side has none to mitre it to. */
+  square0?: boolean;
+  square1?: boolean;
   /** How far outside the measured line the posts or glass stand. */
   z: number;
   posts: Post[];
@@ -74,10 +87,12 @@ export interface SideLayout {
   far?: SideLayout;
 }
 export interface Layout {
+  /** The range, and the most between its centres. Where they are mixed these are the first side's, and each side has its own. */
   style: BarrierStyle;
-  heightMm: number;
-  /** The most between post centres, fin centres, or across a pane, for this height and how it is fixed. */
   mostMm: number;
+  /** Every range in it, each once. */
+  styles: BarrierStyle[];
+  heightMm: number;
   sides: SideLayout[];
   /** The deck or the pool surround: the line walked, closed off along the house side. */
   area: Pt[];
@@ -116,6 +131,14 @@ const GATE_SIDE_PANE_MM = 400;
 const GATE_SIDE_PANEL_MM = 100;
 /** Between posts there has to be at least this much fence beside a gate, along the post centres. */
 const GATE_SPARE_MM = 250;
+
+/** Glass and fins that stand up on their own. */
+const NO_POSTS: readonly BarrierStyle['build'][] = ['channel', 'points', 'miniposts', 'fins'];
+const postless = (style: BarrierStyle) => NO_POSTS.includes(style.build);
+/** Posts with a top rail running over them. A fence's rails stop at its posts. */
+const capped = (style: BarrierStyle) => !postless(style) && style.build !== 'fence';
+/** The corner post is the side before's, unless that side is all glass, or has a top rail to stop against the next side's fence post. */
+const nextHasPost = (before: BarrierStyle, after: BarrierStyle) => !postless(after) && (postless(before) || (capped(before) && !capped(after)));
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 export const evenly = (a: number, b: number, max: number) => {
@@ -209,7 +232,8 @@ function gateStart(gate: SideGate, lengthMm: number, a: number, b: number, least
   return a + (left < least && flush ? 0 : left);
 }
 
-function setOut(s: SideLayout, style: BarrierStyle, d: BarrierDesign, max: number, gate?: SideGate) {
+function setOut(s: SideLayout, d: BarrierDesign, gate?: SideGate) {
+  const { style, mostMm: max } = s;
   // The corner line at this distance out.
   const start = s.joined0 ? -s.z * s.tan0 : s.free0;
   const end = s.joined1 ? s.lengthMm + s.z * s.tan1 : s.free1;
@@ -231,8 +255,10 @@ function setOut(s: SideLayout, style: BarrierStyle, d: BarrierDesign, max: numbe
   if (style.build === 'channel' || style.build === 'points' || style.build === 'miniposts') {
     const pool = d.project === 'pool';
     const gap = pool ? POOL_PANE_GAP_MM : PANE_GAP_MM;
-    const a = start + (s.joined0 ? (bent(s.tan0) ? PANE_CORNER_MM : gap / 2) : 0);
-    const b = end - (s.joined1 ? (bent(s.tan1) ? PANE_CORNER_MM : gap / 2) : 0);
+    // Clear of the corner, or of the post standing there when the next side is in a range with posts.
+    const clear = (tan: number, next?: BarrierStyle) => (next && !postless(next) ? next.postMm / 2 + gap : bent(tan) ? PANE_CORNER_MM : gap / 2);
+    const a = start + (s.joined0 ? clear(s.tan0, s.before) : 0);
+    const b = end - (s.joined1 ? clear(s.tan1, s.after) : 0);
     if (gate) {
       const short = gate.wideMm + 2 * GATE_SIDE_PANE_MM - (b - a);
       if (short > 0) s.gateNeedsMm = s.lengthMm + short;
@@ -250,12 +276,23 @@ function setOut(s: SideLayout, style: BarrierStyle, d: BarrierDesign, max: numbe
   const endPost = onDeck ? HOUSE_GAP_MM + style.postMm / 2 : endPostMm(style);
   // On the bottom tread the whole plate has to be back from the nosing.
   const bottomPost = s.stair && !side && !stairEdge(style, d, s.stair) ? Math.max(endPost, (heldBy(style, d).plate?.alongMm ?? 0) / 2 + 15) : endPost;
-  const first = s.joined0 ? (bent(s.tan0) && side ? cornerIn : start) : s.free0 + (s.slope > 0 ? bottomPost : endPost);
-  const last = s.joined1 ? (bent(s.tan1) && side ? s.lengthMm - cornerIn : end) : s.free1 - (s.slope < 0 ? bottomPost : endPost);
-  if (onDeck) s.rails = [{ x0: s.joined0 ? start : first - endPostMm(style), x1: s.joined1 ? end : last + endPostMm(style) }];
-  const sharedStart = s.joined0 && !(side && bent(s.tan0));
-  let runs: Span[] = [{ x0: first, x1: last }];
   const half = style.postMm / 2;
+  // Where the corner post is the other side's, it may be wider than the ones here.
+  const shared0 = s.joined0 && !(side && bent(s.tan0)) && !(s.before && nextHasPost(s.before, style));
+  const shared1 = s.after !== undefined && nextHasPost(style, s.after);
+  const wider = (next?: BarrierStyle) => (next ? next.postMm / 2 - half : 0);
+  const first = s.joined0 ? (bent(s.tan0) && side ? cornerIn : start + (shared0 ? wider(s.before) : 0)) : s.free0 + (s.slope > 0 ? bottomPost : endPost);
+  const last = s.joined1 ? (bent(s.tan1) && side ? s.lengthMm - cornerIn : end - (shared1 ? wider(s.after) : 0)) : s.free1 - (s.slope < 0 ? bottomPost : endPost);
+  if (onDeck) s.rails = [{ x0: s.joined0 ? start : first - endPostMm(style), x1: s.joined1 ? end : last + endPostMm(style) }];
+  if (capped(style)) {
+    s.square0 = s.before && !capped(s.before);
+    s.square1 = s.after && !capped(s.after);
+    // Over its own corner post, or up to the face of theirs.
+    if (s.square0) s.rails[0]!.x0 = shared0 ? first + half : start - endPostMm(style);
+    if (s.square1) s.rails[0]!.x1 = shared1 ? last - half : end + endPostMm(style);
+  }
+  const [cap] = s.rails;
+  let runs: Span[] = [{ x0: first, x1: last }];
   if (gate) {
     const short = gate.wideMm + style.postMm + GATE_SPARE_MM - (last - first);
     if (short > 0) s.gateNeedsMm = s.lengthMm + short;
@@ -277,22 +314,23 @@ function setOut(s: SideLayout, style: BarrierStyle, d: BarrierDesign, max: numbe
   }
   if (s.gate) for (const x of [s.gate.x0 - half, s.gate.x1 + half]) posts.set(Math.round(x * 10), { x, kind: 'gate' });
   s.posts = [...posts.values()].sort((p, q) => p.x - q.x);
-  if (sharedStart && s.posts.length) s.posts[0].shared = true;
+  if (shared0 && s.posts.length) s.posts[0].shared = true;
+  if (shared1 && s.posts.length) s.posts[s.posts.length - 1].shared = true;
   // A fence's top rail is part of its panels, so it stops at the posts.
   if (s.gate)
     s.rails =
       style.build === 'fence'
         ? runs
         : [
-            { x0: start, x1: s.gate.x0 + CAP_PAST_GATE_POST_MM },
-            { x0: s.gate.x1 - CAP_PAST_GATE_POST_MM, x1: end },
+            { x0: cap!.x0, x1: s.gate.x0 + CAP_PAST_GATE_POST_MM },
+            { x0: s.gate.x1 - CAP_PAST_GATE_POST_MM, x1: cap!.x1 },
           ];
 }
 
 export function layout(d: BarrierDesign): Layout {
-  const style = styleById(d.style);
-  if (!style) throw new RangeError(`There is no range called "${d.style}".`);
-  const most = mostMm(style, d);
+  const styles = stylesIn(d);
+  const style = styles[0]!;
+  const z = Math.min(...styles.map((s) => lineOffset(s, d)));
   const sides: SideLayout[] = [];
   const headings: number[] = [];
   let heading = 0;
@@ -304,11 +342,13 @@ export function layout(d: BarrierDesign): Layout {
   let at: Pt = { x: 0, y: 0 };
   const step = (p: Pt, angle: number, mm: number): Pt => ({ x: p.x + Math.cos(angle) * mm, y: p.y + Math.sin(angle) * mm });
 
-  const blank = (key: string, name: string, letter: string, index: number, from: Pt, angle: number, lengthMm: number): SideLayout => ({
+  const blank = (key: string, name: string, letter: string, index: number, from: Pt, angle: number, lengthMm: number, own = style): SideLayout => ({
     key,
     name,
     letter,
     index,
+    style: own,
+    mostMm: mostMm(own, d),
     from,
     to: step(from, angle, lengthMm),
     angle,
@@ -321,7 +361,7 @@ export function layout(d: BarrierDesign): Layout {
     joined1: false,
     free0: 0,
     free1: lengthMm,
-    z: lineOffset(style, d),
+    z,
     posts: [],
     bays: [],
     rails: [],
@@ -329,7 +369,7 @@ export function layout(d: BarrierDesign): Layout {
 
   d.sides.forEach((s, i) => {
     const letter = String.fromCharCode(65 + i);
-    const side = blank(letter, `Side ${letter}`, letter, i, at, headings[i] + spin, s.lengthMm);
+    const side = blank(letter, `Side ${letter}`, letter, i, at, headings[i] + spin, s.lengthMm, styles.find((x) => x.id === s.style));
     sides.push(side);
     at = side.to;
   });
@@ -374,12 +414,13 @@ export function layout(d: BarrierDesign): Layout {
     while (turn < -Math.PI - 1e-9) turn += 2 * Math.PI;
     a.tan1 = b.tan0 = Math.tan(turn / 2);
     a.joined1 = b.joined0 = true;
+    if (a.style !== b.style) [a.after, b.before] = [b.style, a.style];
     if ((a.stair || b.stair) && Math.abs(turn) > 0.01) {
       a.meet1 = a.stair ? 'butts' : 'through';
       b.meet0 = b.stair ? 'butts' : 'through';
     }
   }
-  for (const s of sides) setOut(s, style, d, most, s.index >= 0 && d.project !== 'balustrade' ? d.sides[s.index].gate : undefined);
+  for (const s of sides) setOut(s, d, s.index >= 0 && d.project !== 'balustrade' ? d.sides[s.index].gate : undefined);
 
   for (const s of sides) {
     if (!s.stair?.both) continue;
@@ -388,13 +429,14 @@ export function layout(d: BarrierDesign): Layout {
     const back = d.fixing === 'side' ? 0 : FAR_ON_DECK_MM;
     if (s.slope < 0) s.far.free0 = -back;
     else s.far.free1 = s.lengthMm + back;
-    setOut(s.far, style, d, most);
+    setOut(s.far, d);
   }
 
   return {
     style,
+    styles,
     heightMm: d.heightMm,
-    mostMm: most,
+    mostMm: sides[0].mostMm,
     sides,
     ...surroundings(
       sides.filter((s) => !s.stair),
@@ -488,21 +530,19 @@ function surroundings(level: SideLayout[], closed: boolean, d: BarrierDesign): P
 }
 
 /** The sides that are truly set out. A range with no rules for stairs is drawn down them as a guide, and never counted. */
-export const countedSides = (l: Layout): SideLayout[] => l.sides.filter((s) => !s.stair || l.style.stairs);
+export const countedSides = (l: Pick<Layout, 'sides'>): SideLayout[] => l.sides.filter((s) => !s.stair || s.style.stairs);
 
-/** Posts on the whole job. A shared corner post is counted once, and stairs with a rail each side get both. */
-export function postCount(l: Layout): number {
-  const own = (s: SideLayout) => s.posts.filter((p) => !p.shared).length;
+/** Posts on the whole job. A shared corner post is counted once, and stairs with a rail each side get both. Mini posts can be left out. */
+export function postCount(l: Pick<Layout, 'sides'>, minis = true): number {
+  const own = (s: SideLayout) => s.posts.filter((p) => !p.shared && (minis || p.kind !== 'mini')).length;
   return countedSides(l).reduce((t, s) => t + own(s) + (s.far ? own(s.far) : 0), 0);
 }
 
 /** Hinged off the longer run beside it, or on the right when they match. */
 const opening = (x0: number, wide: number, a: number, b: number): Gate => ({ x0, x1: x0 + wide, hinge: x0 - a > b - (x0 + wide) + 1 ? 'start' : 'end' });
 
-/** Glass and fins that stand up on their own. */
-const NO_POSTS: readonly BarrierStyle['build'][] = ['channel', 'points', 'miniposts', 'fins'];
 /** How wide a panel is to look at: the glass itself, or what is between two posts. */
-export const panelMm = (l: Pick<Layout, 'style'>, b: Span): number => b.x1 - b.x0 - (NO_POSTS.includes(l.style.build) ? 0 : l.style.postMm);
+export const panelMm = (style: BarrierStyle, b: Span): number => b.x1 - b.x0 - (postless(style) ? 0 : style.postMm);
 
 export interface BesideGate {
   mm: number;
@@ -511,11 +551,11 @@ export interface BesideGate {
   eachMm: number;
 }
 /** A side with a gate, piece by piece from its start. The three add up to its length, in whole millimetres. */
-export function gatePieces(l: Pick<Layout, 'style'>, s: SideLayout): { left: BesideGate; gateMm: number; right: BesideGate } | undefined {
+export function gatePieces(s: SideLayout): { left: BesideGate; gateMm: number; right: BesideGate } | undefined {
   if (!s.gate) return undefined;
   const { x0, x1 } = s.gate;
   const middle = (x0 + x1) / 2;
-  const beside = (mm: number, bays: Span[]): BesideGate => ({ mm, panels: bays.length, eachMm: bays.length ? Math.round(panelMm(l, bays[0]!)) : 0 });
+  const beside = (mm: number, bays: Span[]): BesideGate => ({ mm, panels: bays.length, eachMm: bays.length ? Math.round(panelMm(s.style, bays[0]!)) : 0 });
   const [left, gateMm] = [Math.round(x0), Math.round(x1 - x0)];
   return {
     left: beside(left, s.bays.filter((b) => b.x1 < middle)),
@@ -527,8 +567,8 @@ export function gatePieces(l: Pick<Layout, 'style'>, s: SideLayout): { left: Bes
 const r10 = (mm: number) => Math.round(mm / 10) * 10;
 
 /** One side in words, for the customer's summary and the office: "4 panes about 1230 wide". */
-export function describeSide(l: Layout, s: SideLayout): string {
-  const { style } = l;
+export function describeSide(s: SideLayout): string {
+  const { style } = s;
   if (s.stair && !style.stairs) return `drawn as a guide, ${style.name} on stairs is worked out by hand`;
   const out: string[] = [];
   const widths = [...new Set(s.bays.map((b) => r10(b.x1 - b.x0)))].sort((a, b) => b - a);
@@ -536,23 +576,27 @@ export function describeSide(l: Layout, s: SideLayout): string {
   const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
   if (style.build === 'fins') {
     const b = s.bays[0];
-    const centres = b ? finCentres(l, b) : [];
+    const centres = b ? finCentres(s, b) : [];
     out.push(`${many(centres.length, 'fin')}${centres.length > 1 ? ` at ${Math.round(centres[1] - centres[0])} centres` : ''}`);
   } else if (!s.posts.length || style.build === 'miniposts') {
     out.push(`${many(s.bays.length, 'glass panel')} about ${about} wide`);
     if (style.build === 'miniposts') out.push(many(s.posts.length, 'mini post'));
   } else {
-    const own = s.posts.filter((p) => !p.shared).length;
+    const theirs = s.posts.filter((p) => p.shared).length;
+    const lastPost = s.posts[s.posts.length - 1];
     const centres = [...new Set(s.bays.map((b) => Math.round(b.x1 - b.x0)))].sort((a, b) => a - b);
-    const shared = own < s.posts.length;
     // Post centres from each end of the measured side. At a corner the line of the posts can run past it.
-    const last = Math.round(s.lengthMm - s.posts[s.posts.length - 1].x);
-    const ends = `${shared ? '' : `first ${Math.round(s.posts[0].x)} in, `}last ${Math.abs(last)} ${last < 0 ? 'past' : 'from'} the end`;
+    const last = Math.round(s.lengthMm - lastPost.x);
+    const ends = [
+      ...(s.posts[0].shared ? [] : [`first ${Math.round(s.posts[0].x)} in`]),
+      ...(lastPost.shared ? [] : [`last ${Math.abs(last)} ${last < 0 ? 'past' : 'from'} the end`]),
+      ...(s.stair ? ['all measured level'] : []),
+    ].join(', ');
     out.push(
-      `${many(own, 'post')}${shared ? ' plus the corner post' : ''}, ${s.bays.length === 1 ? 'one' : s.bays.length} ${s.bays.length === 1 ? 'panel' : 'panels'} at ${centres.join(' and ')} centres (${ends}${s.stair ? ', all measured level' : ''})`
+      `${many(s.posts.length - theirs, 'post')}${theirs ? ` plus the corner post${theirs > 1 ? 's' : ''}` : ''}, ${s.bays.length === 1 ? 'one' : s.bays.length} ${s.bays.length === 1 ? 'panel' : 'panels'} at ${centres.join(' and ')} centres${ends && ` (${ends})`}`
     );
   }
-  const parts = gatePieces(l, s);
+  const parts = gatePieces(s);
   if (parts) {
     const beside = (p: BesideGate) => `${p.mm} ${p === parts.left ? 'left' : 'right'} of it (${p.panels ? many(p.panels, 'panel') : 'no panel'})`;
     out.push(`gate opening ${parts.gateMm} clear, with ${beside(parts.left)} and ${beside(parts.right)}, seen from outside`);
@@ -561,8 +605,8 @@ export function describeSide(l: Layout, s: SideLayout): string {
 }
 
 /** Fin centres along a bay with no posts. */
-export function finCentres(l: Layout, b: Span): number[] {
-  return evenly(b.x0, b.x1, l.mostMm);
+export function finCentres(s: Pick<SideLayout, 'mostMm'>, b: Span): number[] {
+  return evenly(b.x0, b.x1, s.mostMm);
 }
 
 /** Clear gap limit between bars. The Code says a 100 ball must not pass, so stay a little under. */

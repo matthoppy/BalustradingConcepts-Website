@@ -31,7 +31,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { finishesFor, isOther, layout, topMm, type BarrierDesign, type Layout, type SideLayout } from '@/barriers';
+import { finishesFor, inStyle, isOther, layout, topMm, type BarrierDesign, type BarrierStyle, type SideLayout } from '@/barriers';
 import { buildSide } from './parts';
 import { buildScenery, place, type Scenery } from './scenery';
 
@@ -54,6 +54,8 @@ export interface DesignScene {
   update(d: BarrierDesign): void;
   /** Down at the foot of one post, to see how it is fixed. */
   closeUp(on: boolean): void;
+  /** Marks a side of a fence along the ground, and is the side a close-up is of. */
+  pick(key: string | undefined, colour: string): void;
   /** Back to the first look at this design. */
   reset(): void;
   zoom(by: number): void;
@@ -64,7 +66,7 @@ export interface DesignScene {
 }
 
 /** What the posts and rails are made of, and the boards of a composite fence, which come in their own colours. */
-function metalFor(d: BarrierDesign, style: Layout['style']): { metal: Material; board: Material } {
+function metalFor(d: BarrierDesign, style: BarrierStyle): { metal: Material; board: Material } {
   const f = finishesFor(style).find((c) => c.name === d.colour);
   const paint = (hex: string) => new MeshStandardMaterial({ color: hex, roughness: 0.42, metalness: 0.1, envMapIntensity: 1.3 });
   const board = new MeshStandardMaterial({ color: f?.hex ?? '#26282a', roughness: 0.8, metalness: 0, envMapIntensity: 0.9 });
@@ -164,6 +166,12 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
   let points: Vector3[] = [];
   /** The foot of a post on the side facing out, for the close-up, and which way is straight out from it. */
   let foot = { at: new Vector3(), out: new Vector3(0, 0, 1) };
+  /** The same for each side, for when one is picked. */
+  let feet = new Map<string, typeof foot>();
+  /** A line along the ground under each side of a fence, shown when it is picked. Not close up, where it would cover the fixings. */
+  let marks = new Map<string, Mesh<BufferGeometry, MeshBasicMaterial>>();
+  let picked: string | undefined;
+  let markColour = '#1f2326';
   let close = false;
   let fixed = '';
   let last: BarrierDesign | null = null;
@@ -229,10 +237,11 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
 
   /** Look at the foot of the post from just outside it, a little round to the side the whole job is seen from. */
   function lookClose(d: BarrierDesign) {
+    const { at, out } = feet.get(picked ?? '') ?? foot;
     const onFace = d.fixing === 'side' && d.project === 'balustrade';
-    const target = foot.at.clone().setY(foot.at.y + (onFace ? -0.085 : 0.06));
+    const target = at.clone().setY(at.y + (onFace ? -0.085 : 0.06));
     const up = ((onFace ? 12 : 30) * Math.PI) / 180;
-    const from = foot.out
+    const from = out
       .clone()
       .applyAxisAngle(new Vector3(0, 1, 0), (Math.sign(startView(d).round) * 32 * Math.PI) / 180)
       .multiplyScalar(Math.cos(up))
@@ -295,8 +304,8 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
     return new Vector3(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)).normalize();
   };
 
-  function solids(target: Object3D, s: SideLayout, l: Layout, d: BarrierDesign, look: { metal: Material; steel: Material; rubber: Material; concrete: Material; board: Material; glass: Material; edge: Material }) {
-    const parts = buildSide(l, s, d);
+  function solids(target: Object3D, s: SideLayout, d: BarrierDesign, look: { metal: Material; steel: Material; rubber: Material; concrete: Material; board: Material; glass: Material; edge: Material }) {
+    const parts = buildSide(s, d);
     const put = (list: BufferGeometry[], material: Material, cast: boolean, order: number) => {
       if (!list.length) return;
       const g = mergeGeometries(list);
@@ -333,6 +342,22 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
     return mesh;
   }
 
+  const mark = () =>
+    marks.forEach((m, key) => {
+      m.visible = key === picked && !close;
+      m.material.color.set(markColour);
+    });
+
+  /** The foot of the post nearest the middle of a side. With no posts, just the middle. */
+  function footOf(s: SideLayout): typeof foot {
+    const own = s.posts.filter((p) => !p.shared && p.kind !== 'gate');
+    const mid = s.lengthMm / 2;
+    const x = (own.length ? own : s.posts).map((p) => p.x).reduce((a, b) => (Math.abs(b - mid) < Math.abs(a - mid) ? b : a), own.length || s.posts.length ? Infinity : mid);
+    const spot = place(new Group(), s.from, s.angle, s.y0);
+    spot.updateMatrixWorld(true);
+    return { at: new Vector3(x * M, 0, s.z * M).applyMatrix4(spot.matrixWorld), out: new Vector3(0, 0, 1).transformDirection(spot.matrixWorld) };
+  }
+
   function build(d: BarrierDesign) {
     const l = layout(d);
     if (model) {
@@ -343,8 +368,7 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
     scenery = buildScenery(l, d);
     model.add(scenery.group);
     const g = GLASS_LOOK[d.glass];
-    const look = {
-      ...metalFor(d, l.style),
+    const same = {
       steel: new MeshStandardMaterial({ color: '#d3d6d8', metalness: 0.7, roughness: 0.28, envMapIntensity: 1.8 }),
       rubber: new MeshStandardMaterial({ color: '#17191b', roughness: 0.75 }),
       concrete: new MeshStandardMaterial({ color: '#b9b7b1', roughness: 0.95 }),
@@ -363,20 +387,28 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
       }),
       edge: new MeshStandardMaterial({ color: g.edge, transparent: true, opacity: g.edgeOpacity, roughness: 0.25, depthWrite: false }),
     };
+    // Each range has its own colour where they don't all come in the one picked.
+    const looks = new Map(l.styles.map((style) => {
+      const own = inStyle(d, style);
+      return [style, { d: own, look: { ...same, ...metalFor(own, style) } }] as const;
+    }));
     // Round a section the lawn behind is only there for show, so the fence fills the view.
     points = d.project === 'boundary' ? [] : l.area.map((p) => new Vector3(p.x * M, 0, -p.y * M));
     const high = topMm(d);
     const fence = d.project !== 'balustrade';
     labels = [];
+    marks = new Map();
+    feet = new Map(l.sides.map((s) => [s.key, footOf(s)]));
     for (const s of l.sides) {
       const group = new Group();
       place(group, s.from, s.angle, s.y0);
-      solids(group, s, l, d, look);
+      const { d: own, look } = looks.get(s.style)!;
+      solids(group, s, own, look);
       if (s.far) {
         const far = new Group();
         far.scale.z = -1;
         far.position.z = -s.stair!.widthMm * M;
-        solids(far, s.far, l, d, look);
+        solids(far, s.far, own, look);
         group.add(far);
       }
       model.add(group);
@@ -387,6 +419,13 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
       const tag = (x: number, y: number, out: number) => new Vector3(x * M, (y + s.slope * x) * M, out).applyMatrix4(group.matrixWorld);
       // How long each side is, and no more: the sizes each side of a gate are in its boxes and on the plan.
       if (s.gate) group.add(swing(s.gate, s.z));
+      if (fence) {
+        const strip = new Mesh<BufferGeometry, MeshBasicMaterial>(new PlaneGeometry(s.lengthMm * M, 0.22), new MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false }));
+        strip.rotation.x = -Math.PI / 2;
+        strip.position.set((s.lengthMm / 2) * M, 0.012, s.z * M);
+        marks.set(s.key, strip);
+        group.add(strip);
+      }
       if (s.stair) {
         // On the ground in front of the bottom step, clear of the posts.
         const down = s.slope < 0;
@@ -408,19 +447,15 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
       }
     }
     scene.add(model);
+    mark();
 
     points.push(...labels.map((x) => x.at));
     lightAll();
 
-    // The longest side that faces the first view, and the post nearest the middle of it. With no posts, just the middle.
+    // The longest side that faces the first view.
     const from = (startView(d).round * Math.PI) / 180;
     const front = l.sides.filter((s) => !s.stair).reduce((a, b) => (b.lengthMm * Math.cos(b.angle - from) > a.lengthMm * Math.cos(a.angle - from) + 1 ? b : a));
-    const own = front.posts.filter((p) => !p.shared && p.kind !== 'gate').map((p) => p.x);
-    const mid = front.lengthMm / 2;
-    const x = own.length ? own.reduce((a, b) => (Math.abs(b - mid) < Math.abs(a - mid) ? b : a)) : mid;
-    const spot = place(new Group(), front.from, front.angle, front.y0);
-    spot.updateMatrixWorld(true);
-    foot = { at: new Vector3(x * M, 0, front.z * M).applyMatrix4(spot.matrixWorld), out: new Vector3(0, 0, 1).transformDirection(spot.matrixWorld) };
+    foot = feet.get(front.key)!;
   }
 
   /** Best first look: from the side that sees most of the outside, so every side can be seen. */
@@ -466,6 +501,7 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
     closeUp(on) {
       if (on === close) return;
       close = on;
+      mark();
       scenery?.fine.forEach((o) => (o.visible = on));
       if (!last) return;
       if (on) lookClose(last);
@@ -473,6 +509,14 @@ export function createScene(canvas: HTMLCanvasElement, onLabels: (labels: Label[
         lightAll();
         fit(direction(startView(last)));
       }
+      ask();
+    },
+    pick(key, colour) {
+      const moved = key !== picked;
+      picked = key;
+      markColour = colour;
+      mark();
+      if (moved && close && last) lookClose(last);
       ask();
     },
     reset() {

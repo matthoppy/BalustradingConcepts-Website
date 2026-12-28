@@ -1,4 +1,4 @@
-import { gatePieces, groundName, layout, metresText, REST_NAMES, type BarrierDesign, type Pt, type SideLayout } from '@/barriers';
+import { gatePieces, groundName, inStyle, layout, metresText, REST_NAMES, type BarrierDesign, type Pt, type SideLayout } from '@/barriers';
 import { useMemo } from 'react';
 import { boundsOf } from './plan';
 
@@ -45,8 +45,7 @@ const PlanView = ({ design, width, height, active, primary = '#1f2326', onPickSi
   const view = { w: width * pixel, h: height * pixel };
   const p = (q: Pt) => `${q.x.toFixed(1)},${(-q.y).toFixed(1)}`;
   const poly = (...pts: Pt[]) => pts.map(p).join(' ');
-  const metal = design.colour === 'White' || design.colour === 'Titania' ? '#7b8187' : '#1f2326';
-  const glassy = l.style.group === 'Glass';
+  const metalOf = ({ style }: SideLayout) => (['White', 'Titania', 'Satin stainless'].includes(inStyle(design, style).colour) ? '#7b8187' : '#1f2326');
   const thick = Math.max(24, u * 0.6);
 
   /** How far out the sizes either side of a gate are written: past the open gate. */
@@ -65,13 +64,14 @@ const PlanView = ({ design, width, height, active, primary = '#1f2326', onPickSi
   const mainWall = l.walls.reduce((best, w, i) => (lengthOf(w) > lengthOf(l.walls[best]) + 1 ? i : best), 0);
   /** What stands on a side: posts, and the glass or bars between them. The far stair rail is a metre in from the near one. */
   const drawn = (s: SideLayout, inside = 0) => {
+    const metal = metalOf(s);
     const q = (x: number, z: number) => at(s, x, z - inside);
     const strip = (x0: number, x1: number, wide: number) => poly(q(x0, s.z - wide / 2), q(x1, s.z - wide / 2), q(x1, s.z + wide / 2), q(x0, s.z + wide / 2));
     return (
       <>
-        {l.style.build === 'fins'
+        {s.style.build === 'fins'
           ? s.rails.map((r, i) => <polygon key={`r${i}`} points={strip(r.x0, r.x1, thick)} fill={metal} />)
-          : s.bays.map((b, i) => <polygon key={`b${i}`} points={strip(b.x0, b.x1, thick * 0.7)} fill={glassy ? '#7fb5ab' : metal} />)}
+          : s.bays.map((b, i) => <polygon key={`b${i}`} points={strip(b.x0, b.x1, thick * 0.7)} fill={s.style.group === 'Glass' ? '#7fb5ab' : metal} />)}
         {s.posts.map((post, i) => {
           const c = q(post.x, s.z);
           const w = Math.max(50, u * 1.15);
@@ -114,8 +114,8 @@ const PlanView = ({ design, width, height, active, primary = '#1f2326', onPickSi
             )}
             {drawn(s)}
             {s.far && drawn({ ...s.far, z: -s.far.z }, s.stair!.widthMm)}
-            {s.gate && <GateSwing side={s} at={at} u={u} colour={metal} />}
-            {s.gate && <GateChain side={s} sizes={gatePieces(l, s)!} at={at} out={chainAt(s)} u={u} />}
+            {s.gate && <GateSwing side={s} at={at} u={u} colour={metalOf(s)} />}
+            {s.gate && <GateChain side={s} sizes={gatePieces(s)!} at={at} out={chainAt(s)} u={u} />}
             <rect x={mid.x - u * 7.2} y={-mid.y - u * 2} width={u * 14.4} height={u * 4} fill={active === s.key ? primary : '#ffffff'} stroke="#c9c2b6" strokeWidth={u * 0.12} />
             <text x={mid.x} y={-mid.y + u} fontSize={u * 2.7} fontWeight="700" fill={active === s.key ? '#ffffff' : '#26292c'} textAnchor="middle">
               {s.stair ? `${s.stair.steps} steps up` : `${s.letter} ${metresText(s.lengthMm)}`}

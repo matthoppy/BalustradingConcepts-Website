@@ -56,7 +56,7 @@ export const CODE_GUIDES: Article[] = [
       },
       {
         kind: "p",
-        text: "What matters is the drop, not whether you needed a building consent. Some decks can be built without a consent and still need a balustrade.",
+        text: "What matters is the drop, not whether you needed a building consent. Some decks can be built without a consent and still need a balustrade. We explain that in [Low deck? When you need a balustrade and when you need consent](/blog/low-deck-balustrade-or-consent).",
       },
       { kind: "h2", text: "How high does a balustrade have to be?" },
       {
@@ -107,7 +107,7 @@ export const CODE_GUIDES: Article[] = [
       { kind: "h2", text: "What does a glass balustrade need?" },
       {
         kind: "p",
-        text: "Glass that people could fall against has to meet the New Zealand standard for it, NZS 4223.3. Where the glass itself does the holding, as in a frameless balustrade, and the fall is 1 metre or more, it also needs a rail linking the panels. The exception is laminated safety glass shown to stay up after it breaks.",
+        text: "Glass that people could fall against has to meet the New Zealand standard for it, NZS 4223.3. Where the glass itself does the holding, as in a frameless balustrade, and the fall is 1 metre or more, it also needs a rail linking the panels. The exception is laminated safety glass shown to stay up after it breaks. More in [Do frameless glass balustrades need a top rail?](/blog/frameless-glass-balustrade-top-rail)",
       },
       { kind: "h2", text: "How strong, and how long does it have to last?" },
       {
@@ -320,7 +320,7 @@ export const CODE_GUIDES: Article[] = [
       },
       {
         kind: "p",
-        text: "After that, the council has to make sure the fence is inspected at least once every three years. An older pool is checked against the rules in force when it was built with consent, or today's rules.",
+        text: "After that, the council has to make sure the fence is inspected at least once every three years. An older pool is checked against the rules in force when it was built with consent, or today's rules. See [what to check before your next pool inspection](/blog/pool-fence-inspection-checklist).",
       },
       {
         kind: "note",
@@ -357,6 +357,7 @@ export const CODE_GUIDES: Article[] = [
     ],
     product: { href: "/pool-fencing", label: "Pool fencing" },
     related: [
+      { href: "/blog/pool-fence-inspection-checklist", label: "Pool inspection checklist" },
       { href: "/designer?for=pool", label: "Design your pool fence in 3D" },
     ],
     published: CHECKED,
@@ -538,9 +539,12 @@ export interface CodeNote {
   facts: Fact[];
   /** Where the numbers come from, in a line under them. */
   basis: string;
-  /** A second link, to another page that fits this product. */
+  /** A second link, usually to a blog post that fits this product. */
   more?: { href: string; label: string };
 }
+
+const TOP_RAIL_POST = { href: "/blog/frameless-glass-balustrade-top-rail", label: "Do frameless glass balustrades need a top rail?" };
+const LOW_DECK_POST = { href: "/blog/low-deck-balustrade-or-consent", label: "Low deck? Balustrade and consent explained" };
 
 const F4 = "From Acceptable Solution F4/AS1, the usual way to meet the Building Code.";
 const F9 = "From Acceptable Solution F9/AS1, the usual way to meet the Building Code.";
@@ -551,11 +555,11 @@ const GLASS_FACTS: Fact[] = [
 ];
 
 export const CODE_NOTES: Record<string, CodeNote> = {
-  "/balustrades": { guide: "balustrades", heading: "Building Code sizes for a balustrade", facts: BALUSTRADE_FACTS, basis: F4 },
+  "/balustrades": { guide: "balustrades", heading: "Building Code sizes for a balustrade", facts: BALUSTRADE_FACTS, basis: F4, more: LOW_DECK_POST },
   "/aluminium-balustrades": { guide: "balustrades", heading: "Building Code sizes for a balustrade", facts: BALUSTRADE_FACTS, basis: F4, more: { href: "/building-code/handrails", label: "Stair handrail rules" } },
-  "/glass-balustrades": { guide: "balustrades", heading: "Building Code sizes for a glass balustrade", facts: GLASS_FACTS, basis: "From Acceptable Solutions F4/AS1 and B1/AS1, the usual way to meet the Building Code." },
-  "/mini-post-glass-balustrades": { guide: "balustrades", heading: "Building Code sizes for a glass balustrade", facts: GLASS_FACTS, basis: "From Acceptable Solutions F4/AS1 and B1/AS1, the usual way to meet the Building Code." },
-  "/pool-fencing": { guide: "pool-fences", heading: "Building Code sizes for a pool fence", facts: POOL_FACTS, basis: F9 },
+  "/glass-balustrades": { guide: "balustrades", heading: "Building Code sizes for a glass balustrade", facts: GLASS_FACTS, basis: "From Acceptable Solutions F4/AS1 and B1/AS1, the usual way to meet the Building Code.", more: TOP_RAIL_POST },
+  "/mini-post-glass-balustrades": { guide: "balustrades", heading: "Building Code sizes for a glass balustrade", facts: GLASS_FACTS, basis: "From Acceptable Solutions F4/AS1 and B1/AS1, the usual way to meet the Building Code.", more: TOP_RAIL_POST },
+  "/pool-fencing": { guide: "pool-fences", heading: "Building Code sizes for a pool fence", facts: POOL_FACTS, basis: F9, more: { href: "/blog/pool-fence-inspection-checklist", label: "Check your fence before the next inspection" } },
   "/heat-pump-covers": { guide: "heat-pump-covers", heading: "Where a cover can go", facts: CODE_GUIDES.find((g) => g.slug === "heat-pump-covers")?.facts ?? [], basis: "Pool fence distance from F9/AS1, balustrade advice from MBIE's guidance, airflow from your unit's manual." },
   "/fencing": { guide: "fences", heading: "Fence height rules", facts: CODE_GUIDES.find((g) => g.slug === "fences")?.facts ?? [], basis: "From the Building Act, the Auckland Unitary Plan and the Fencing Act." },
   "/gates": { guide: "pool-fences", heading: "Building Code rules for a pool gate", basis: F9, facts: [

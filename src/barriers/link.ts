@@ -9,12 +9,14 @@ import {
   DEFAULT_STAIR,
   GATE_MM,
   isGlass,
+  isMixed,
   isOther,
   MAX_SIDE_MM,
   MAX_SIDES,
   MIN_SIDE_MM,
   newBarrierDesign,
   otherName,
+  sideStyles,
   STEP_LIMITS,
   tidy,
   withOther,
@@ -44,7 +46,9 @@ export function toQuery(d: BarrierDesign): string {
   ];
   if (d.stairStart) q.push(['stairs1', stairText(d.stairStart)]);
   if (d.stairEnd) q.push(['stairs2', stairText(d.stairEnd)]);
-  q.push(['style', d.style], ['high', String(d.heightMm)], ['fix', d.fixing]);
+  q.push(['style', d.style]);
+  if (isMixed(d)) q.push(['styles', sideStyles(d).join('~')]);
+  q.push(['high', String(d.heightMm)], ['fix', d.fixing]);
   if (!d.rail) q.push(['rail', 'no']);
   q.push(['glass', d.glass], ['colour', d.colour], ['on', d.surface]);
   if (d.rest) q.push(['rest', d.rest]);
@@ -80,12 +84,14 @@ export function fromQuery(text: string, offered?: Offered): BarrierDesign | null
   const what = q.get('for');
   if (what !== 'balustrade' && what !== 'path' && what !== 'pool' && what !== 'boundary') return null;
   const sides: Side[] = [];
+  const own = (q.get('styles') ?? '').split('~');
   for (const part of (q.get('sides') ?? '').split('-').slice(0, MAX_SIDES)) {
     const m = /^(\d{3,5})([oipqs])(?:([sme]|g\d{1,5})(?:w(\d{3,4}))?)?$/.exec(part);
     const lengthMm = m ? Number(m[1]) : 0;
     if (!m || lengthMm < MIN_SIDE_MM || lengthMm > MAX_SIDE_MM) return null;
     const at = m[3]?.startsWith('g') ? Number(m[3].slice(1)) : ({ s: 'start', m: 'middle', e: 'end' } as const)[m[3] as 's' | 'm' | 'e'];
-    sides.push({ lengthMm, turn: TURN_CODES.find(([, code]) => code === m[2])![0], ...(at === undefined ? {} : { gate: { at, wideMm: m[4] ? Number(m[4]) : GATE_MM } }) });
+    const style = own[sides.length];
+    sides.push({ lengthMm, turn: TURN_CODES.find(([, code]) => code === m[2])![0], ...(at === undefined ? {} : { gate: { at, wideMm: m[4] ? Number(m[4]) : GATE_MM } }), ...(style ? { style } : {}) });
   }
   const base = newBarrierDesign(what === 'path' ? 'balustrade' : what, offered, what === 'path' ? 'path' : 'deck');
   const glass = q.get('glass');

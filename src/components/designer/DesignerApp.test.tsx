@@ -149,6 +149,42 @@ describe("DesignerApp", () => {
     await look("Bars, flat top");
     expect(screen.getByRole("radio", { name: /^Premier/ })).toBeChecked();
   });
+  it("puts a different style on each side of a pool fence, and sends which is where", async () => {
+    open("?for=pool");
+    await step(/style/i);
+    const side = (name: RegExp) => userEvent.click(within(screen.getByRole("radiogroup", { name: "Which side?" })).getByRole("radio", { name }));
+    expect(cards("Which side?")).toEqual(["All sides", "A 5 m", "B 8 m", "C 5 m"]);
+    await side(/^B/);
+    await look("Bars, flat top");
+    await userEvent.click(screen.getByRole("radio", { name: /^DuraPanel Delta(?! 35)/ }));
+    await side(/^C/);
+    // Side C still has what it had.
+    expect(screen.getByRole("radio", { name: /^Siena/ })).toBeChecked();
+    await look("Frameless glass");
+    expect(within(screen.getByRole("list", { name: "The style on each side" })).getAllByRole("listitem").map((x) => x.textContent)).toEqual(["A Siena", "B DuraPanel Delta", "C Frameless pool glass"]);
+    await step(/send/i);
+    await fillAndSend();
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled());
+    expect(sent().fields.designStyle).toBe("Siena on side A, DuraPanel Delta on side B, Frameless pool glass on side C");
+    expect(sent().design).toMatchObject({ format: 2, design: { style: "siena", sides: [{}, { style: "delta" }, { style: "pool-glass" }] } });
+    expect(decodeURIComponent(sent().fields.designLink)).toContain("styles=siena~delta~pool-glass");
+  });
+  it("puts one style back on every side, and never asks which side for a balustrade", async () => {
+    const { unmount } = open(link("for=pool&sides=5000o-3000o&style=siena&styles=siena~ascot&high=1200&fix=top&on=timber"));
+    await step(/style/i);
+    // It opens on the first side when they differ, and nothing is ticked for the lot.
+    expect(screen.getByRole("radio", { name: /^A 5 m/ })).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: "All sides" }));
+    expect(screen.queryByRole("radio", { name: /^Siena/ })).not.toBeInTheDocument();
+    for (const card of within(screen.getByRole("radiogroup", { name: "Look" })).getAllByRole("radio")) expect(card).not.toBeChecked();
+    await look("Framed glass");
+    await userEvent.click(screen.getByRole("radio", { name: /^Spectra/ }));
+    expect(screen.queryByRole("list", { name: "The style on each side" })).not.toBeInTheDocument();
+    unmount();
+    window.localStorage.clear();
+    open("?step=2");
+    expect(screen.queryByRole("radiogroup", { name: "Which side?" })).not.toBeInTheDocument();
+  });
   it("still opens a mini post balustrade that was sent in before, but doesn't offer one", async () => {
     const mini = "for=balustrade&sides=4200o-3600o&style=mini-post&high=1000&fix=top&on=timber";
     const { unmount } = open(link(mini));
