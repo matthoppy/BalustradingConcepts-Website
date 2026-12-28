@@ -213,7 +213,7 @@ describe('corners', () => {
 });
 
 describe('gates', () => {
-  const kinds = [['pool-glass', 'pool'], ['delta', 'pool'], ['titan', 'boundary'], ['ug-premier', 'boundary']] as const;
+  const kinds = [['pool-glass', 'pool'], ['delta', 'pool'], ['ascot', 'pool'], ['siena', 'pool'], ['titan', 'boundary'], ['ug-premier', 'boundary']] as const;
   it.each(kinds)('leaves %s the opening that was asked for, clear between the posts or panes', (id, use) => {
     const { postMm, build } = styleById(id)!;
     for (const wideMm of [800, 950])
@@ -226,9 +226,10 @@ describe('gates', () => {
         expect(p.left.panels + p.right.panels).toBe(s.bays.length);
         if (at === 2100) expect(p.left.mm).toBe(2100);
         if (at === 'middle') expect(Math.abs(p.left.mm - p.right.mm)).toBeLessThanOrEqual(1);
-        if (build === 'fence') {
-          // Each piece is its panels and its posts, end post and gate post included.
-          for (const piece of [p.left, p.right]) expect(Math.abs(piece.panels * (piece.eachMm + postMm) + postMm - piece.mm)).toBeLessThanOrEqual(piece.panels);
+        if (build !== 'miniposts') {
+          // Each piece is its panels and its posts, end post and gate post included. A top rail runs 25 past the end post.
+          const past = build === 'fence' ? 0 : 25;
+          for (const piece of [p.left, p.right]) expect(Math.abs(piece.panels * (piece.eachMm + postMm) + postMm + past - piece.mm)).toBeLessThanOrEqual(piece.panels);
           expect(s.posts.filter((x) => x.kind === 'gate').map((x) => x.x)).toEqual([s.gate!.x0 - postMm / 2, s.gate!.x1 + postMm / 2]);
         }
       }
@@ -247,6 +248,22 @@ describe('gates', () => {
   it('keeps the width inside what a gate can be', () => {
     const wide = (id: string, mm: number, use: Use) => make(id, [gated(5000, 'middle', mm)], {}, use).sides[0].gate!.wideMm;
     expect([wide('delta', 1230, 'pool'), wide('delta', 1900, 'pool'), wide('pool-glass', 1230, 'pool'), wide('delta', 500, 'pool')]).toEqual([1230, 1300, 1000, 600]);
+    expect([wide('ascot', 1230, 'pool'), wide('siena', 1230, 'pool')]).toEqual([1230, 1000]);
+  });
+  it('breaks the top rail of a balustrade range at the gate, whichever end it is', () => {
+    for (const at of ['start', 'middle', 'end'] as const) {
+      const [s] = layout(make('ascot', [gated(5000, at), ...line(3000)], {}, 'pool')).sides;
+      expect(s.rails).toHaveLength(2);
+      // 7 past the post each side of the opening, as it is along the rest of the rail.
+      expect([s.rails[0].x1 - s.gate!.x0, s.gate!.x1 - s.rails[1].x0]).toEqual([expect.closeTo(7, 6), expect.closeTo(7, 6)]);
+      for (const r of s.rails) expect(r.x1).toBeGreaterThan(r.x0);
+    }
+  });
+  it('prices the gate on its own and tells the office it is drawn by eye', () => {
+    const spec = computeBarrier(make('siena', [gated(5000)], { heightMm: 1200 }, 'pool'));
+    expect(spec.lines.map((x) => [x.key, x.quantity])).toEqual([['barrier:unex-siena-1200-m', 4.2], ['barrier:unex-siena-1200-gate', 1]]);
+    expect(spec.name).toBe('Siena pool fence');
+    expect(spec.notes.join(' ')).toMatch(/drawn by eye.*close and latch itself \(NZBC F9\)/);
   });
   it('never puts one in a balustrade, and says so when a side is too short for one', () => {
     expect(make('ascot', [gated(5000)]).sides[0].gate).toBeUndefined();
