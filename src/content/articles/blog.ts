@@ -174,8 +174,8 @@ export const POSTS: Article[] = [
       { href: "/blog/frameless-glass-balustrade-top-rail", label: "Do frameless glass balustrades need a top rail?" },
       { href: "/building-code/balustrades", label: "Balustrade height and gap rules" },
     ],
-    published: "2026-12-29",
-    updated: "2026-12-29",
+    published: "2026-12-30",
+    updated: "2026-12-30",
   },
   {
     slug: "replace-balustrade-consent",
