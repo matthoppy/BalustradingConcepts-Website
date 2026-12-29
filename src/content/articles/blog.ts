@@ -5,19 +5,178 @@
  */
 import type { Article } from "./types";
 import {
+  ASSDA_TEA,
   B1_AS1,
   BARRIER_GUIDE,
   BPS,
+  BRANZ_COAST,
   CONSENT_REVIEW,
+  DULUX,
   EXEMPT_WORK,
   F4_AS1,
   F9_AS1,
+  JURALCO_CARE,
+  JURALCO_MANUAL,
   POOL_INSPECTORS,
   RNZ_POOLS,
+  UNEX_FRAMELESS,
   determination,
 } from "./sources";
 
 export const POSTS: Article[] = [
+  {
+    slug: "seaside-balustrade-glass-or-aluminium",
+    name: "Glass or aluminium balustrade by the sea?",
+    title: "Balustrades by the Sea: Glass or Aluminium? | NZ",
+    description:
+      "Either can last near the coast if the metal is right. Which powder coat and stainless steel to ask for, how far the salt reaches, and how often to wash it.",
+    h1: "Glass or aluminium balustrade by the sea?",
+    answer:
+      "Either can last, if the metal suits the site and you keep it washed. Salt mostly attacks metal, and a glass balustrade has metal in it too. So pick on the view, the wind and how much washing you'll do, then get the powder coat and the stainless steel right for how close you are to the water.",
+    image: {
+      src: "/images/site/gallery-43.jpg",
+      alt: "Glass balustrade with green aluminium posts and top rail on a timber deck facing the beach",
+      caption: "One of ours at Taupo Bay in Northland: glass between powder coated aluminium posts.",
+    },
+    blocks: [
+      { kind: "h2", text: "Which one suits you?" },
+      {
+        kind: "list",
+        items: [
+          "**Glass** keeps the view and blocks the wind. Salt dries on it and shows, so expect to wash it more often to keep it looking good.",
+          "**Aluminium** balusters, slats or fins let the wind through and don't show the salt as much. You look between the bars instead of through glass.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "If your place is exposed, ask about wind before you choose glass. The government's barrier guide says the wind load can be more than twice the usual design load for the panels. That can mean thicker glass or posts closer together.",
+      },
+      {
+        kind: "photo",
+        src: "/images/site/gallery-1.jpg",
+        alt: "White aluminium fin balustrade along a terrace and down the outside stairs of a white house",
+        caption: "Aluminium fins along the terrace and stairs on one of our jobs in Parnell, above the harbour.",
+      },
+      { kind: "h2", text: "How close counts as by the sea?" },
+      {
+        kind: "p",
+        text: "Further back than most people think, and a surf beach is much harder on metal than a sheltered harbour. There is no single line, but these are the ones to know:",
+      },
+      {
+        kind: "list",
+        items: [
+          "**100 metres from high tide:** closer than this, Dulux says Duralloy, a common powder coat, isn't suitable.",
+          "**500 metres from the coast, harbours included, or 100 metres from an estuary or sheltered inlet:** the high salt zone (zone D) in NZS 3604, the standard for timber-framed houses. All of Waiheke is in it. Ask what your fixings are made of.",
+          "**1 kilometre from calm salt water, or 5 kilometres from surf:** where stainless steel is most likely to get brown stains, so the grade and the washing matter.",
+        ],
+      },
+      { kind: "h2", text: "Ask which powder coat it is" },
+      {
+        kind: "p",
+        text: "Powder coat is the baked-on colour on the aluminium. Dulux makes several, and gives each one a distance from the high tide line. For a house:",
+      },
+      {
+        kind: "list",
+        items: [
+          "**More than 100 metres away, in mild conditions:** Duralloy, with a 10 year warranty.",
+          "**More than 10 metres away:** Duralloy +Plus, with a 15 year warranty, or Duratec.",
+          "**Closer than that:** call Dulux first. Its Fluoroset range may suit some spots, such as harbours.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "Dulux counts the seashore, surf beaches, Waiheke and the other islands as severe, not mild. So skip plain Duralloy there, even if you're more than 100 metres back. Not sure which you are? Use Dulux's [SpecMap](https://www.duluxpowders.co.nz/spec-map-tool/) or call them on 0800 800 975.",
+      },
+      {
+        kind: "note",
+        title: "Check this on every quote",
+        text: "Some balustrade makers supply Duralloy as standard, and others have moved up to Duralloy +Plus. If you're within 100 metres of high tide, or anywhere Dulux counts as severe, make sure the quote names one that suits. Each range has its own colours, so sort this out before you pick one.",
+      },
+      { kind: "h2", text: "Ask which stainless steel it is" },
+      {
+        kind: "p",
+        text: "Screws, bolts, glass clamps and mini posts are usually stainless, and there are different grades. By the sea:",
+      },
+      {
+        kind: "list",
+        items: [
+          "**304** is for places away from salt. The government's barrier guide says not to use it for balustrades on the coast.",
+          "**316** is the least to accept near the coast, harbours included.",
+          "**2205** is the next step up. It suits spots that get splashed, or that rain never washes. The mini posts we fit are 2205.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "Ask about the bolts that hold the balustrade to the deck too, because you won't see them once it's up. For the parts you do see, a mirror polish resists staining better than a satin one.",
+      },
+      {
+        kind: "p",
+        text: "Want black clamps or posts? Dulux doesn't give a warranty for its powder coat on stainless steel, so ask who stands behind the finish.",
+      },
+      { kind: "h2", text: "How to look after it" },
+      {
+        kind: "p",
+        text: "Glass and aluminium balustrades need the same care. Makers differ, and washing is a condition of the warranty, so follow the instructions for yours. This routine covers the ones we checked, from Dulux and Juralco:",
+      },
+      {
+        kind: "list",
+        ordered: true,
+        items: [
+          "**Hose it down once a month** if you're within 1 kilometre of the sea.",
+          "**Wash it every six months** with a soft brush, warm water and a mild detergent, then rinse. By a surf beach or on an island, make that every three months.",
+          "**Start where the rain doesn't reach,** such as under a roof and below the rails. Dulux says sheltered spots can be at higher risk, because the rain doesn't wash the salt off.",
+          "**Clean bare stainless steel every three months** with a cleaner marked suitable for stainless. The government's barrier guide recommends it.",
+          "**Dry the glass** with a soft cloth so it doesn't spot.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "Don't use a water blaster, steel wool, bleach, turps or thinners. Keep sunscreen off the powder coat, because some kinds damage it.",
+      },
+      { kind: "h2", text: "Before you order" },
+      {
+        kind: "p",
+        text: "Tell whoever is quoting how far you are from high tide, and if it's surf or harbour. Then get these in writing:",
+      },
+      {
+        kind: "list",
+        items: [
+          "The name of the powder coat, that its warranty covers your site, and that a Dulux accredited coater is applying it if it's Dulux.",
+          "The stainless grade for the clamps, the screws and the deck bolts.",
+          "An engineer's producer statement (PS1) that covers the wind at your place.",
+          "The washing you have to do to keep the warranties.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Does aluminium rust by the sea?",
+        a: "It doesn't rust like steel, but salt can make small pits in bare aluminium. The powder coat keeps the salt off, so any end that is cut after coating needs sealing.",
+      },
+      {
+        q: "Is frameless glass a bad idea near the beach?",
+        a: "Not if it's designed for the wind at your place. There is less metal to look after, but every clamp matters. Ask for 316 or 2205 stainless, and check the clamps for rust and looseness when you wash them. If one is loose, keep people away from the glass and call your installer. Where the fall is 1 metre or more, frameless glass usually needs a top rail too.",
+      },
+      {
+        q: "Are brown stains on stainless steel dangerous?",
+        a: "Usually not. They are called tea staining, and they affect the look and not the strength. They do mean salt is sitting there, or the grade is too low for the site. Wash it more often, and get deep rust or rust around a bolt or clamp looked at.",
+      },
+      {
+        q: "How long does a balustrade have to last by the sea?",
+        a: "The same as anywhere else. The Building Code normally asks for 50 years from posts and rails, or 15 years where they are easy to reach and replace and you'd notice them failing. Being near the sea doesn't make that any shorter. That is the rule for the design, not a warranty, and it counts on you looking after it.",
+      },
+    ],
+    sources: [BARRIER_GUIDE, BRANZ_COAST, ...DULUX, JURALCO_CARE, JURALCO_MANUAL, UNEX_FRAMELESS, ASSDA_TEA],
+    product: { href: "/balustrades", label: "Balustrades" },
+    related: [
+      { href: "/glass-balustrades", label: "Our glass balustrades" },
+      { href: "/aluminium-balustrades", label: "Our aluminium balustrades" },
+      { href: "/blog/frameless-glass-balustrade-top-rail", label: "Do frameless glass balustrades need a top rail?" },
+      { href: "/building-code/balustrades", label: "Balustrade height and gap rules" },
+    ],
+    published: "2026-12-29",
+    updated: "2026-12-29",
+  },
   {
     slug: "replace-balustrade-consent",
     name: "Do I need consent to replace an old balustrade?",

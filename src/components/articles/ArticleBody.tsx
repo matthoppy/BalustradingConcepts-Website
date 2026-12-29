@@ -53,6 +53,13 @@ const one = (block: Block) => {
       );
     case "diagram":
       return <CodeDiagram id={block.id} caption={block.caption} />;
+    case "photo":
+      return (
+        <figure className="my-8">
+          <img src={block.src} alt={block.alt} loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover" />
+          <figcaption className="mt-2 text-sm text-muted-foreground">{block.caption}</figcaption>
+        </figure>
+      );
     case "note":
       return (
         <aside className="my-8 border-l-4 border-primary bg-primary/10 p-6">
