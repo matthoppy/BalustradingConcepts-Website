@@ -49,6 +49,12 @@ export const EXEMPT_WORK: Source = {
   url: `${MBIE}/projects-and-consents/building-work-consent-not-required-guidance.pdf`,
 };
 
+export const CONSENT_REVIEW: Source = {
+  label: "Ministry for Regulation, Review to examine building consent exemptions",
+  edition: "6 October 2026",
+  url: "https://www.regulation.govt.nz/news/review-to-examine-building-consent-exemptions/",
+};
+
 export const determination = (year: number, number: string, about: string, date: string): Source => ({
   label: `MBIE Determination ${year}/${number}, ${about}`,
   edition: date,

@@ -100,7 +100,7 @@ const ArticlePage = ({ kind }: { kind: keyof typeof SECTIONS }) => {
           <p className="mb-8 text-lg leading-relaxed">
             We supply and install {article.product.label.toLowerCase()} across Auckland.{" "}
             <a {...quoteLink} className="font-semibold text-primary underline underline-offset-2 hover:no-underline">Send us a photo</a> and
-            we'll tell you what yours needs.
+            we'll tell you what would suit.
           </p>
 
           <ArticleBody blocks={article.blocks} />
@@ -120,7 +120,7 @@ const ArticlePage = ({ kind }: { kind: keyof typeof SECTIONS }) => {
           )}
 
           <section className="mt-12 bg-primary p-6 text-primary-foreground sm:p-10">
-            <h2 className="mb-3 text-balance font-display text-2xl font-bold sm:text-3xl">Not sure what yours needs?</h2>
+            <h2 className="mb-3 text-balance font-display text-2xl font-bold sm:text-3xl">Not sure what would suit?</h2>
             <p className="mb-6 max-w-xl leading-relaxed text-primary-foreground/95">
               Send us a photo and rough sizes. We'll tell you what suits and what it has to meet, and put a quote together.
             </p>
