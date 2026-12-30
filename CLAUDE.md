@@ -55,7 +55,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 
 ## Leeside site (`airscreen/`)
 - The heat pump cover range's own website and brand, separate from this one. Matt picked the name Leeside "for now" (27 Dec 2026); the folder and Pages project keep the old name, AirScreen. It has its own `package.json`, own Cloudflare Pages project (`airscreen`, root directory `airscreen`). Read `airscreen/README.md` before working on it.
-- Cover colours in `airscreen/src/data/covers.ts` must match `src/data/heatPumpCovers.ts`; a test checks it. Sizes differ for now: Leeside has the new S, M, L and Wide sizes, this site still has the older six until Matt says to change it over.
+- Cover colours in `airscreen/src/data/covers.ts` must match `src/data/heatPumpCovers.ts`; a test checks it. Sizes differ for now: Leeside has the new S, M, L and Wide sizes, this site still has the older six until Matt says to change it over. This site calls the covers just Louvre and Slat, with no range name (Matt, 30 Dec 2026).
 - Its form is a preview (sends nothing) until `VITE_LIVE=1` is set on its Pages project.
 
 ## CAPTCHA — Cloudflare Turnstile (not Google reCAPTCHA)
