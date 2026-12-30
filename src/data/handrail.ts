@@ -13,7 +13,10 @@
  *
  * Stairs with a landing (Matt, 30 Dec 2026: "include landing as a style") are two flights with the
  * same step size. Either each flight has its own rail, or one round rail carries on round the
- * landing. Everything is worked out along the wall, as if it were opened out flat.
+ * landing. Everything is worked out along the wall, as if it were opened out flat. The landing is
+ * measured to where the pitch line of the upper steps comes down on it (Matt, 30 Dec 2026), one going
+ * before the first step up. That is where the rail starts to climb, so the sides and the slopes add
+ * up to the rail.
  */
 
 export type RailType = "wall" | "wallvre" | "round" | "vre";
@@ -52,8 +55,9 @@ export interface HandrailDesign {
   hand: "right" | "left";
   /**
    * Each side of the landing along the rail, mm, in the order a rail going up meets them: from its
-   * front edge to the corner, then on to the next corner or the first step up. Left out until
-   * they are measured: see USUAL_LANDING.
+   * front edge to the corner, then on to the next corner. The last one stops where the pitch line
+   * of the upper steps comes down on the landing. Left out until they are measured: see
+   * USUAL_LANDING.
    */
   landing1?: number;
   landing2?: number;
@@ -97,8 +101,11 @@ export const DEFAULT_DESIGN: HandrailDesign = {
 
 /** Corners the wall turns at the landing. */
 export const CORNERS: Record<Turn, number> = { past: 0, corner: 1, back: 2 };
-/** The sides of a landing 1 m deep and wide: past it, round one corner, or out, across both flights and back. Used until they are measured. */
-export const USUAL_LANDING: Record<Turn, number[]> = { past: [1000], corner: [1000, 1000], back: [1000, 2000, 1000] };
+/**
+ * The sides of a landing 1 m deep and wide: past it, round one corner, or out, across both flights and
+ * back. The last is 1 m to the first step up, less the usual going. Used until they are measured.
+ */
+export const USUAL_LANDING: Record<Turn, number[]> = { past: [720], corner: [1000, 720], back: [1000, 2000, 720] };
 type LandingKey = "landing1" | "landing2" | "landing3";
 /** The sides there are to measure. */
 export const LANDING_KEYS: Record<Turn, LandingKey[]> = { past: ["landing1"], corner: ["landing1", "landing2"], back: ["landing1", "landing2", "landing3"] };
@@ -121,7 +128,7 @@ export const carriesOn = (d: Pick<HandrailDesign, "place" | "type" | "home" | "c
 export type SizeKey = "risers" | "risers2" | "rise" | "going" | "slope" | "slope2" | "angle" | "srise" | LandingKey | "flat";
 
 const STEP_COUNT = { min: 2, max: 40, unit: "steps", usual: "Enter 2 to 40 steps." } as const;
-const SIDE = { min: 500, max: 6000, unit: "mm", usual: "Enter 500 to 6,000 mm." } as const;
+const SIDE = { min: 250, max: 6000, unit: "mm", usual: "Enter 250 to 6,000 mm." } as const;
 const ALONG = { min: 500, max: 12000, unit: "mm", usual: "Enter 500 to 12,000 mm." } as const;
 
 /** What each measurement may be, and the words for one that cannot be right. */
@@ -344,8 +351,10 @@ export interface Geometry {
   slope: number;
   /** Level section at each end of a rail, mm. */
   ext: number;
-  /** Each side of the landing, mm. Empty without one. */
+  /** Each side of the landing as it is measured, the last one to the foot of the upper pitch line, mm. Empty without one. */
   sides: number[];
+  /** Each side of the landing itself, the last one to the first step up, mm. */
+  floor: number[];
   /** Level rail between the flights when one rail carries on round the landing, mm. */
   level: number;
   /** Length of each separate rail, bottom one first, mm. */
@@ -391,6 +400,7 @@ export function geometry(d: HandrailDesign): Geometry {
   let flights: Flight[];
   let level = 0;
   const sides = d.place === "landing" ? landingSides(d) : [];
+  let floor: number[] = [];
   if (d.place === "flat") {
     flights = [{ x: 0, y: 0, L: d.flat, R: 0, steps: null, slope: d.flat }];
   } else if (d.place === "stair") {
@@ -400,8 +410,8 @@ export function geometry(d: HandrailDesign): Geometry {
     const share = d.slope / (d.slope + d.slope2);
     const lower = flightFrom(d, d.risers, d.slope, d.srise * share);
     const upper = flightFrom(d, d.risers2, d.slope2, d.srise * (1 - share));
-    // The upper pitch line meets the landing one going before the first step up, as it does at the bottom floor.
-    level = Math.max(0, sides.reduce((t, side) => t + side, 0) - (upper.steps?.g ?? 0));
+    level = sides.reduce((t, side) => t + side, 0);
+    floor = sides.map((side, i) => (i === sides.length - 1 ? side + (upper.steps?.g ?? 0) : side));
     flights = [lower, { ...upper, x: lower.L + level, y: lower.R }];
   }
   const last = flights[flights.length - 1];
@@ -419,7 +429,7 @@ export function geometry(d: HandrailDesign): Geometry {
   // A corner needs a bracket on each side of it, so each one adds a bracket.
   const brackets = onWall(d) ? rails.map((mm) => Math.ceil(mm / RULES.bracketMax) + 1 + (carry ? CORNERS[d.turn] : 0)) : [];
   const supports = onWall(d) ? brackets.reduce((t, n) => t + n, 0) : posts.length;
-  return { flights, L, R, steps: first.steps, slope, ext, sides, level: carry ? level : 0, rails, rail, pitch, supports, brackets, posts, landingPosts: onLanding.length };
+  return { flights, L, R, steps: first.steps, slope, ext, sides, floor, level: carry ? level : 0, rails, rail, pitch, supports, brackets, posts, landingPosts: onLanding.length };
 }
 
 /** Posts stand in the centre of a tread: the bottom one on the first tread, the top one the same distance in from the top. */
@@ -611,9 +621,10 @@ const metresText = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
 /** The sides of the landing in words, in the order a rail going up meets them. */
 export function landingText(d: HandrailDesign): string {
   const [a, b, c] = landingSides(d);
-  if (d.turn === "past") return `${a} mm along the landing`;
-  if (d.turn === "corner") return `${a} mm to the corner, then ${b} mm to the next step`;
-  return `${a} mm to the first corner, ${b} mm to the second, then ${c} mm to the next step`;
+  const foot = "to where the pitch line of the upper steps meets the landing";
+  if (d.turn === "past") return `${a} mm from the front edge ${foot}`;
+  if (d.turn === "corner") return `${a} mm to the corner, then ${b} mm ${foot}`;
+  return `${a} mm to the first corner, ${b} mm to the second, then ${c} mm ${foot}`;
 }
 
 /** What was not measured and is a usual size for now, in words, for the office. */

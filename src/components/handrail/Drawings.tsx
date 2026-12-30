@@ -1,6 +1,6 @@
 import { RULES, geometry, carriesOn, isStainless, isVre, onWall, type EndKind, type Flight, type Geometry, type HandrailDesign, type RailType, type SizeKey, type Turn } from "@/data/handrail";
 import { TurnView } from "./TurnView";
-import { NUM_FONT, finish } from "./finish";
+import { NUM_FONT, aboutMetres, finish, metres } from "./finish";
 import { bracketSpots, pitchAt, railLines, surfaceAt } from "./layout";
 
 // The Unex VRE rail's shell, 68 × 26, drawn from its section.
@@ -186,9 +186,9 @@ export function SideView({ d, g, bigText = false, plain = false, measured = fals
   const hy0 = pitchY(hx);
   const hy1 = hy0 + H;
   const tick = u * 1.6;
-  const metres = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
-  const landingSays = measured ? metres(landingLong) : `about ${Number((landingLong / 1000).toFixed(2))} m`;
-
+  // The landing is measured from its front edge to where the upper pitch line comes down on it.
+  const landingSays = measured ? metres(landingLong) : aboutMetres(landingLong);
+  const landingPaint = measured ? BLUE : "#5b7bb0";
 
   /** The slope of one flight, dimensioned under its steps, and its rail, dimensioned above. */
   const flightWords = (f: Flight, i: number) => {
@@ -235,13 +235,21 @@ export function SideView({ d, g, bigText = false, plain = false, measured = fals
       <polygon points={ground.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")} fill="#c9ced6" stroke="#707a88" strokeWidth={u * 0.6} strokeLinejoin="round" />
       {!plain && flights.map(flightWords)}
       {!plain && two && (
-        <text y={Y(firstFlight.R - small * 1.15)} fontSize={small.toFixed(0)} fontFamily={NUM_FONT} fontWeight="600" fill="#465162" textAnchor="middle">
-          {(fit(`Landing, ${landingSays}`, "", landingLong) ? [`Landing, ${landingSays}`] : ["Landing", landingSays]).map((words, i) => (
-            <tspan key={words} x={X(landingFrom + landingLong / 2)} dy={i ? (small * 1.1).toFixed(0) : 0}>
-              {words}
-            </tspan>
-          ))}
-        </text>
+        <>
+          <path
+            d={`M${X(landingFrom)} ${Y(firstFlight.R - u * 4)}H${X(landingFrom + landingLong)}${[landingFrom, landingFrom + landingLong].map((x) => `M${X(x)} ${Y(firstFlight.R)}V${Y(firstFlight.R - u * 6)}`).join("")}`}
+            fill="none"
+            stroke={landingPaint}
+            strokeWidth={u * 0.6}
+          />
+          <text y={Y(firstFlight.R - u * 5 - small)} fontSize={small.toFixed(0)} fontFamily={NUM_FONT} fontWeight="600" textAnchor="middle">
+            {(fit(`Landing, ${landingSays}`, "", landingLong) ? [`Landing, ${landingSays}`] : ["Landing", landingSays]).map((words, i) => (
+              <tspan key={words} x={X(landingFrom + landingLong / 2)} dy={i ? (small * 1.1).toFixed(0) : 0} fill={words === "Landing" ? "#465162" : landingPaint}>
+                {words}
+              </tspan>
+            ))}
+          </text>
+        </>
       )}
       {brackets}
       {posts}
@@ -476,6 +484,13 @@ export function MeasureGuide({ d, keys, active: typing, typed, only }: { d: Hand
         {words}
       </text>
     );
+  /** A word that names a part of the picture and is not a size. */
+  const note = (x: number, y: number, words: string, paint = "#465162", anchor: "start" | "middle" | "end" = "middle", halo = paint === BLUE ? "#fbfcfd" : "none") =>
+    only === undefined && (
+      <text x={x} y={y} fontSize="13" fontWeight="600" fill={paint} textAnchor={anchor} fontFamily={NUM_FONT} stroke={halo} strokeWidth="4" paintOrder="stroke">
+        {words}
+      </text>
+    );
   const landing = d.place === "landing";
   const [first] = keys;
 
@@ -492,35 +507,60 @@ export function MeasureGuide({ d, keys, active: typing, typed, only }: { d: Hand
   }
 
   if (first === "landing1") {
+    // A straight board down the steps after the landing shows where their pitch line comes down on it.
+    const past = d.turn === "past";
+    const board = (
+      <svg viewBox="0 24 340 144" role="img" aria-label={`Lay a straight board down the front edges of the steps after the landing and mark where it touches the landing.${past ? " Measure from the front edge of the landing to the mark." : ""}`}>
+        <path d={past ? "M0 172V148H30V124H74V100H236V76H280V52H324V28H340V172Z" : "M0 172V130H196V104H244V78H292V52H340V172Z"} fill={FILL} stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
+        {past ? (
+          <>
+            <path d="M190.5 95.5L336 16" stroke="#b98a4e" strokeWidth="7" />
+            <path d="M74 80H192M74 71v18M192 71v18" stroke={tone("landing1")} strokeWidth={weight("landing1") + 0.5} fill="none" />
+            {text("landing1", 133, 70, shown("landing1", "Landing", " mm"))}
+            <path d="M192 100V118" stroke={BLUE} strokeWidth="3" />
+            {note(192, 133, "Your mark", BLUE)}
+          </>
+        ) : (
+          <>
+            <path d="M146.5 125.5L342 19.7" stroke="#b98a4e" strokeWidth="7" />
+            <path d="M148 130V146" stroke={BLUE} strokeWidth="3" />
+            {note(148, 161, "Your mark", BLUE)}
+            {note(60, 122, "Landing")}
+          </>
+        )}
+        {note(past ? 222 : 196, past ? 42 : 66, "Straight board")}
+      </svg>
+    );
+    if (past) return board;
+
     // The landing from above, with the tape along each side of it that a rail would follow.
     const W = 340;
-    const flip = d.hand === "left" && d.turn !== "past";
+    const flip = d.hand === "left";
+    const corner = d.turn === "corner";
     const X = (x: number) => (flip ? W - x : x);
-    const [l, t, r, b] = d.turn === "past" ? [96, 40, 244, 130] : d.turn === "corner" ? [40, 30, 200, 170] : [30, 30, 310, 140];
-    const [low, high] = [d.turn === "past" ? 10 : b + 66, d.turn === "corner" ? 330 : d.turn === "past" ? 330 : b + 66];
+    const [l, t, r, b] = corner ? [40, 30, 200, 170] : [30, 30, 310, 140];
+    const low = b + 66;
     const mid = (l + r) / 2;
+    const deep = 22; // one step
     const rect = (x0: number, y0: number, x1: number, y1: number, paint: string) => <path d={`M${X(x0)} ${y0}H${X(x1)}V${y1}H${X(x0)}Z`} fill={paint} stroke={LINE} strokeWidth="1.4" strokeLinejoin="round" />;
     /** The edges of the steps, across the way they climb. */
     const treads = (from: number, to: number, edge: (v: number) => string) => {
-      const n = Math.floor(Math.abs(to - from) / 22);
-      return <path d={Array.from({ length: n }, (_, i) => edge(from + Math.sign(to - from) * 22 * (i + 1))).join("")} stroke={LINE} strokeWidth="1.2" />;
+      const n = Math.floor(Math.abs(to - from) / deep);
+      return <path d={Array.from({ length: n }, (_, i) => edge(from + Math.sign(to - from) * deep * (i + 1))).join("")} stroke={LINE} strokeWidth="1.2" />;
     };
     const level = (y0: number, y1: number) => (x: number) => `M${X(x)} ${y0}V${y1}`;
     const across = (x0: number, x1: number) => (y: number) => `M${X(x0)} ${y}H${X(x1)}`;
     const gap = 15;
-    const tapes: { key: SizeKey; from: [number, number]; to: [number, number]; name: string; at: [number, number]; anchor: "start" | "middle" | "end" }[] =
-      d.turn === "past"
-        ? [{ key: "landing1", from: [l, t + gap], to: [r, t + gap], name: "Landing", at: [mid, t + gap + 22], anchor: "middle" }]
-        : d.turn === "corner"
-          ? [
-              { key: "landing1", from: [l + gap, b], to: [l + gap, t], name: "To the corner", at: [l + gap + 10, b - 18], anchor: "start" },
-              { key: "landing2", from: [l, t + gap], to: [r, t + gap], name: "After the corner", at: [mid + 12, t + gap + 20], anchor: "middle" },
-            ]
-          : [
-              { key: "landing1", from: [l + gap, b], to: [l + gap, t], name: "First side", at: [l + gap + 10, b - 14], anchor: "start" },
-              { key: "landing2", from: [l, t + gap], to: [r, t + gap], name: "Across the back", at: [mid, t + gap + 20], anchor: "middle" },
-              { key: "landing3", from: [r - gap, t], to: [r - gap, b], name: "Last side", at: [r - gap - 10, b - 14], anchor: "end" },
-            ];
+    const tapes: { key: SizeKey; from: [number, number]; to: [number, number]; name: string; at: [number, number]; anchor: "start" | "middle" | "end" }[] = corner
+      ? [
+          { key: "landing1", from: [l + gap, b], to: [l + gap, t], name: "To the corner", at: [l + gap + 10, b - 18], anchor: "start" },
+          { key: "landing2", from: [l, t + gap], to: [r - deep, t + gap], name: "After the corner", at: [l + gap + 19, t + gap + 20], anchor: "start" },
+        ]
+      : [
+          { key: "landing1", from: [l + gap, b], to: [l + gap, t], name: "First side", at: [l + gap + 10, b - 14], anchor: "start" },
+          { key: "landing2", from: [l, t + gap], to: [r, t + gap], name: "Across the back", at: [mid, t + gap + 20], anchor: "middle" },
+          { key: "landing3", from: [r - gap, t], to: [r - gap, b - deep], name: "Last side", at: [r - gap - 10, b - deep - 9], anchor: "end" },
+        ];
     const other = { start: "end", middle: "middle", end: "start" } as const;
     const tape = ({ key, from: [x0, y0], to: [x1, y1] }: (typeof tapes)[number]) => {
       const end = (x: number, y: number) => (y0 === y1 ? `M${X(x)} ${y - 9}v18` : `M${X(x) - 9} ${y}h18`);
@@ -531,61 +571,37 @@ export function MeasureGuide({ d, keys, active: typing, typed, only }: { d: Hand
       <g key={x}>
         <path d={`M${X(x + dir * (gap + 15))} ${t + gap}V${t + gap + 15}H${X(x + dir * gap)}`} fill="none" stroke={INK} strokeWidth="1.5" />
         {only === undefined && (
-          <text x={X(x + dir * (gap + 20))} y={t + gap + 41} fontSize="14" fontWeight="700" fill={INK} textAnchor={(dir === 1) !== flip ? "start" : "end"} fontFamily={NUM_FONT}>
+          <text x={X(x + dir * (gap + 6))} y={t + gap + 41} fontSize="14" fontWeight="700" fill={INK} textAnchor={(dir === 1) !== flip ? "start" : "end"} fontFamily={NUM_FONT}>
             90°
           </text>
         )}
       </g>
     );
-    const walls = d.turn === "past" ? `M10 ${t - 4}H330` : d.turn === "corner" ? `M${X(l - 4)} ${low}V${t - 4}H${X(high)}` : `M${X(l - 4)} ${low}V${t - 4}H${X(r + 4)}V${high}`;
-    const say = (x: number, y: number, words: string) =>
-      only === undefined && (
-        <text x={X(x)} y={y} fontSize="13" fontWeight="600" fill="#465162" textAnchor="middle" fontFamily={NUM_FONT} stroke={FILL} strokeWidth="5" paintOrder="stroke">
-          {words}
-        </text>
-      );
+    const walls = corner ? `M${X(l - 4)} ${low}V${t - 4}H${X(330)}` : `M${X(l - 4)} ${low}V${t - 4}H${X(r + 4)}V${low}`;
     return (
-      <svg viewBox={`0 ${t - 14} ${W} ${(d.turn === "past" ? b : b + 66) - t + 20}`} role="img" aria-label={d.turn === "past" ? "From above: measure along the landing, from its front edge to the next step up" : `From above: measure each side of the landing where the rail would go, ${d.turn === "corner" ? "up to the corner, then from the corner to the next step up" : "to the first corner, across the back, then back to the next step up"}`}>
-        {d.turn === "past" ? (
-          <>
-            {rect(low, t, l, b, FILL)}
-            {rect(r, t, high, b, FILL)}
-            {treads(l, low, level(t, b))}
-            {treads(r, high, level(t, b))}
-          </>
-        ) : (
-          <>
-            {rect(l, b, d.turn === "corner" ? r : mid - 5, low, FILL)}
-            {treads(b, low, across(l, d.turn === "corner" ? r : mid - 5))}
-            {d.turn === "corner" ? rect(r, t, high, b, FILL) : rect(mid + 5, b, r, high, FILL)}
-            {d.turn === "corner" ? treads(r, high, level(t, b)) : treads(b, high, across(mid + 5, r))}
-          </>
-        )}
-        {rect(l, t, r, b, "#fbfcfd")}
-        {onWall(d) && <path d={walls} fill="none" stroke="#707a88" strokeWidth="8" />}
-        {d.turn !== "past" && square(l, 1)}
-        {d.turn === "back" && square(r, -1)}
-        {[...tapes].sort((a, z) => Number(a.key === active) - Number(z.key === active)).map(tape)}
-        {tapes.map(({ key, at: [x, y], name, anchor }) => (
-          <g key={key}>{text(key, X(x), y, shown(key, name, " mm"), flip ? other[anchor] : anchor)}</g>
-        ))}
-        {d.turn === "past" ? (
-          <>
-            {say(48, b - 12, "Steps up")}
-            {say(287, b - 12, "Steps up")}
-          </>
-        ) : d.turn === "corner" ? (
-          <>
-            {say((l + r) / 2, b + 38, "Steps up to it")}
-            {say(265, b - 16, "Steps after it")}
-          </>
-        ) : (
-          <>
-            {say((l + mid) / 2, b + 38, "Steps up to it")}
-            {say((mid + r) / 2, b + 38, "Steps after it")}
-          </>
-        )}
-      </svg>
+      <>
+        {board}
+        <svg viewBox={`0 ${t - 40} ${W} ${low - t + 46}`} role="img" aria-label={`From above: measure each side of the landing where the rail would go, ${corner ? "up to the corner, then from the corner to your mark" : "to the first corner, across the back, then back to your mark"}`}>
+          {rect(l, b, corner ? r : mid - 5, low, FILL)}
+          {treads(b, low, across(l, corner ? r : mid - 5))}
+          {corner ? rect(r, t, 330, b, FILL) : rect(mid + 5, b, r, low, FILL)}
+          {corner ? treads(r, 330, level(t, b)) : treads(b, low, across(mid + 5, r))}
+          {rect(l, t, r, b, "#fbfcfd")}
+          {/* The mark, one step out from the first step up. */}
+          <path d={corner ? level(t, b)(r - deep) : across(mid + 5, r)(b - deep)} stroke={BLUE} strokeWidth="2" strokeDasharray="6 5" />
+          {onWall(d) && <path d={walls} fill="none" stroke="#707a88" strokeWidth="8" />}
+          {square(l, 1)}
+          {!corner && square(r, -1)}
+          {[...tapes].sort((a, z) => Number(a.key === active) - Number(z.key === active)).map(tape)}
+          {tapes.map(({ key, at: [x, y], name, anchor }) => (
+            <g key={key}>{text(key, X(x), y, shown(key, name, " mm"), flip ? other[anchor] : anchor)}</g>
+          ))}
+          {corner ? note(X(r - deep - 6), b - 48, "Your mark", BLUE, flip ? "start" : "end") : note(X(mid + 12), b - 6, "Your mark", BLUE, flip ? "end" : "start")}
+          {note(X(l - 8), t - 16, "The landing from above", undefined, flip ? "end" : "start")}
+          {note(X(corner ? mid : (l + mid) / 2), b + 38, "Steps up to it", undefined, "middle", FILL)}
+          {note(X(corner ? 265 : (mid + r) / 2), corner ? b - 16 : b + 38, "Steps after it", undefined, "middle", FILL)}
+        </svg>
+      </>
     );
   }
 

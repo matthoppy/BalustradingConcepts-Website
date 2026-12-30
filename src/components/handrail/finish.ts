@@ -7,3 +7,7 @@ export const finish = (d: HandrailDesign) => (isStainless(d) ? SATIN : COLOUR[d.
 
 /** Every number in the drawings, like the dimensions on a shop drawing. */
 export const NUM_FONT = "Barlow Semi Condensed, Open Sans, sans-serif";
+
+export const metres = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
+/** A usual size, not a measured one. */
+export const aboutMetres = (mm: number) => `about ${Number((mm / 1000).toFixed(1))} m`;

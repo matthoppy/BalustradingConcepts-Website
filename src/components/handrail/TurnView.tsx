@@ -1,5 +1,5 @@
 import { carriesOn, isStainless, isVre, onWall, RULES, type EndKind, type Geometry, type HandrailDesign } from "@/data/handrail";
-import { NUM_FONT, finish } from "./finish";
+import { NUM_FONT, aboutMetres, finish, metres } from "./finish";
 import { bracketSpots, folds, pitchAt, railLines, surfaceAt } from "./layout";
 
 type P3 = [x: number, y: number, z: number];
@@ -22,7 +22,6 @@ const WIDEST = 1500;
 /** Thickness of the upper steps and the top floor, mm. */
 const SLAB = 200;
 
-const metres = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
 
 /**
  * Stairs that turn at a landing, to scale and seen from above one corner, so that the corner is a
@@ -48,7 +47,7 @@ export function TurnView({ d, g, bigText = false, plain: bare = false, measured 
   /** Middle of the rail from the wall, or of the posts from the edge of the stair, mm. */
   const OFF = onWall(d) ? 95 : 75;
   const [lower, upper] = g.flights;
-  const [A, B, C = 0] = g.sides;
+  const [A, B, C = 0] = g.floor;
   const s1 = lower.steps ?? { n: 1, r: lower.R, g: lower.L };
   const s2 = upper.steps ?? { n: 1, r: upper.R, g: upper.L };
   const far = lower.L + A; // the back of the landing
@@ -273,17 +272,23 @@ export function TurnView({ d, g, bigText = false, plain: bare = false, measured 
   const sideOf = (i: number, from: P3, to: P3, below = false) => {
     const own = measured[i] ?? false;
     const paint = own ? BLUE : "#5b7bb0";
-    const z = below ? z1 - Math.max(150, u * 12) : z1 + (carry ? H + (i === 1 && !back ? s2.r : 0) + Math.max(170, u * 11) : 330);
+    const z = below ? z1 - Math.max(150, u * 12) : z1 + (carry ? H + Math.max(170, u * 11) : 230);
     const [a, b]: P3[] = [[from[0], from[1], z], [to[0], to[1], z]];
-    const say = own ? metres(g.sides[i]) : `about ${Number((g.sides[i] / 1000).toFixed(2))} m`;
+    const say = own ? metres(g.sides[i]) : aboutMetres(g.sides[i]);
     return (
       <g key={`side${i}`}>
-        <path d={`M${list([[from[0], from[1], z1], a])}M${list([[to[0], to[1], i === 2 ? z1 + s2.r : z1], b])}`} stroke={paint} strokeWidth={u * 0.3} strokeDasharray={`${u} ${u}`} />
+        <path d={`M${list([[from[0], from[1], z1], a])}M${list([[to[0], to[1], z1], b])}`} stroke={paint} strokeWidth={u * 0.3} strokeDasharray={`${u} ${u}`} />
         <path d={`M${list([a, b])}M${ticks(a, [0, 0, 1])}M${ticks(b, [0, 0, 1])}`} stroke={paint} strokeWidth={u * 0.6} fill="none" />
         {words(a, b, below ? -small * 1.05 : small * 0.42, say, small, paint, "w", back && !carry && i === 1 ? 0.33 : 0.5)}
       </g>
     );
   };
+
+  /** Where the upper pitch line comes down on the landing: the last side is measured to here. */
+  const foot = (v: number) => onUpper(-s2.g, v, z1);
+  const footLine = (
+    <path key="foot" d={`M${list([foot(0), foot(wide2)])}`} stroke={measured[g.sides.length - 1] ? BLUE : "#5b7bb0"} strokeWidth={u * 0.6} strokeDasharray={`${u * 2} ${u * 1.5}`} />
+  );
 
   /** The square corner of the landing, marked on its floor. */
   const mark = Math.min(300, A * 0.3, B * 0.22);
@@ -378,7 +383,8 @@ export function TurnView({ d, g, bigText = false, plain: bare = false, measured 
     back && C > A && box([B - wide2, B], [far - C, lower.L + 1], [0, z1], "more"),
     box([0, B], [lower.L, far], [0, z1], "landing"),
     !plain && !back && sideOf(0, [0, lower.L, 0], [0, far, 0]),
-    !plain && !back && sideOf(1, [0, far, 0], [B, far, 0]),
+    !plain && !back && sideOf(1, [0, far, 0], foot(0)),
+    !plain && footLine,
     !bare && square(0, 1, "corner1"),
     !bare && back && square(B, -1, "corner2"),
     posts.filter((x) => x > lower.L && !onUpperSteps(x)).map(post),
@@ -386,7 +392,7 @@ export function TurnView({ d, g, bigText = false, plain: bare = false, measured 
     lowerSteps,
     posts.filter((x) => x <= lower.L).map(post),
     !plain && slope([side1, 0, 0], [side1, lower.L, z1], s1.r * 0.65, lower.slope, `${metres(lower.slope)} along the steps`, "slope1"),
-    !plain && slope(onUpper(-s2.g, wide2, z1), onUpper(upper.L - s2.g, wide2, z2), (s2.r + SLAB) * 0.84, upper.slope, metres(upper.slope), "slope2"),
+    !plain && slope(foot(wide2), onUpper(upper.L - s2.g, wide2, z2), (s2.r + SLAB) * 0.84, upper.slope, metres(upper.slope), "slope2"),
     count ? counted : rails(),
     wall && back && (
       <g key="near">
@@ -400,7 +406,7 @@ export function TurnView({ d, g, bigText = false, plain: bare = false, measured 
     !bare && degrees(0, 1, "degrees1"),
     !bare && back && degrees(B, -1, "degrees2"),
     !plain && back && sideOf(1, [0, far, 0], [B, far, 0]),
-    !plain && back && sideOf(2, [B, far, 0], [B, far - C, 0]),
+    !plain && back && sideOf(2, [B, far, 0], foot(0)),
     !plain && back && sideOf(0, [0, lower.L, 0], [0, far, 0], true),
     !plain && words(...longest, railW + u * 2.5, railSays, fs, INK, "rail"),
     !plain && g.rails.length > 1 && words(...high, railW + u * 2.5, `${metres(g.rails[1])} rail`, fs, INK, "rail2"),
@@ -429,7 +435,7 @@ export function TurnView({ d, g, bigText = false, plain: bare = false, measured 
   const says = g.rails.length > 1 ? `two handrails, ${metres(g.rails[0])} and ${metres(g.rails[1])} long` : `one handrail ${metres(g.rail)} long`;
   const spoken = count
     ? "Count every step up to the landing, then every step from the landing to the top floor. Count the last step onto each."
-    : `The stairs climb to a landing and turn ${turns}, with ${says} on ${g.supports} ${wall ? "wall brackets" : "posts"}. Sides of the landing: ${g.sides.map(metres).join(", ")}.`;
+    : `The stairs climb to a landing and turn ${turns}, with ${says} on ${g.supports} ${wall ? "wall brackets" : "posts"}. Sides of the landing: ${g.sides.map(metres).join(", ")}, the last one to where the slope of the upper steps meets it.`;
   return (
     <svg viewBox={[x0, y0, w, h].map((v) => v.toFixed(0)).join(" ")} role="img" aria-label={spoken}>
       {layers}

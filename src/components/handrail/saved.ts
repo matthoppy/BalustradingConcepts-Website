@@ -4,7 +4,7 @@ import { DEFAULT_DESIGN, SIZES, type HandrailDesign, type SizeKey } from "@/data
  * The design in progress, kept on the customer's own device: people start on a phone, go and
  * measure the stair, and come back. Only choices and measurements are kept, never their details.
  */
-const KEY = "handrail-design-1";
+const KEY = "handrail-design-2";
 
 export type Typed = Partial<Record<SizeKey, string>>;
 export interface Saved {

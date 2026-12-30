@@ -112,8 +112,8 @@ const SIZE_WORDS: Record<SizeKey, SizeWords> = {
   srise: { name: "Height of the stairs", how: "Straight up, from the bottom floor to the top floor.", eg: "2100" },
   // These are for a landing with one corner: LANDING_SIDES has the rest.
   landing1: { name: "Landing, up to the corner", how: "From the front edge of the landing to the corner.", eg: "1000" },
-  landing2: { name: "Landing, after the corner", how: "From the corner to the next step up.", eg: "1000" },
-  landing3: { name: "Landing, last side", how: "From the second corner to the next step up.", eg: "1000" },
+  landing2: { name: "Landing, after the corner", how: "From the corner to your mark.", eg: "720" },
+  landing3: { name: "Landing, last side", how: "From the second corner to your mark.", eg: "720" },
   flat: { name: "Length of the rail", how: "From where the rail starts to where it stops.", eg: "3000" },
 };
 /** The same measurements on stairs with a landing, where the first set of steps stops at the landing. */
@@ -123,7 +123,7 @@ const LANDING_WORDS: Partial<Record<SizeKey, SizeWords>> = {
 };
 
 const LANDING_SIDES: Partial<Record<Turn, Partial<Record<SizeKey, SizeWords>>>> = {
-  past: { landing1: { name: "Length of the landing", how: "From the front edge of the landing to the next step up.", eg: "1000" } },
+  past: { landing1: { name: "Landing, to your mark", how: "From the front edge of the landing to your mark.", eg: "720" } },
   back: {
     landing1: { name: "Landing, first side", how: "From the front edge of the landing to the first corner.", eg: "1000" },
     landing2: { name: "Landing, across the back", how: "From corner to corner.", eg: "2000" },
@@ -513,7 +513,7 @@ const HandrailDesigner = () => {
         {!stairs
           ? `A level rail, ${metres(d.flat)} long.`
           : d.measure === "steps"
-            ? `Check it with your tape. From the edge of the ${landing ? "landing" : "top floor"}, straight down over the front edges of the steps to the bottom floor, should be close to ${metres(g.flights[0].slope)}.${landing ? ` From the top floor down to the landing should be close to ${metres(g.flights[1].slope)}.` : ""} If not, check your count and your step size.`
+            ? `Check it with your tape. From the edge of the ${landing ? "landing" : "top floor"}, straight down over the front edges of the steps to the bottom floor, should be close to ${metres(g.flights[0].slope)}.${landing ? ` From the edge of the top floor, down the same way to the landing, should be close to ${metres(g.flights[1].slope)}.` : ""} If not, check your count and your step size.`
             : `By these numbers your stairs climb ${metres(g.R)} from floor to floor. If that isn't close, measure again.`}
       </p>
     </>
@@ -578,7 +578,7 @@ const HandrailDesigner = () => {
   const landingBoxes = landing && (
     <>
       <p className="hint between">
-        {wall ? "Measure the landing along the wall." : "Measure the landing along the floor, where the posts would go."}
+        Lay a straight board down the front edges of the steps after the landing. Mark where it touches the landing, then measure to your mark{wall ? ", along the wall" : ", where the posts would go"}. No board? The mark is one step depth out from the front edge of the first step.
         {carriesOn(d) ? "" : " Your rails stop at the landing, so this changes the drawing and not the price."}
       </p>
       {guide(ofLanding)}
@@ -721,7 +721,7 @@ const HandrailDesigner = () => {
                   <details className="more" open={tape} onToggle={(e) => setTape(e.currentTarget.open)}>
                     <summary>
                       <b>Got a tape measure? Add your step{landing ? " and landing sizes" : " size"}</b>
-                      <small>{stepMeasured ? `${stepText.replace("each", "Each step")}${landingText}` : `Optional. Until then we use a usual step, 175 mm high and 280 mm deep${landing ? ", and a usual landing" : ""}`}</small>
+                      <small>{stepMeasured ? `${stepText.replace("each", "Each step")}${landingText}` : `Optional. Until then we use a usual step, 175 mm high and 280 mm deep${landing ? ", and a usual landing" : ""}.`}</small>
                     </summary>
                     {!phone && guide(["rise", "going"])}
                     {sizeBoxes(["rise", "going"])}
@@ -736,7 +736,7 @@ const HandrailDesigner = () => {
                     <details className="more" open={tape} onToggle={(e) => setTape(e.currentTarget.open)}>
                       <summary>
                         <b>Add your landing sizes</b>
-                        <small>{landingKnown ? landingText.slice(2) : "Optional. Until then we use a usual landing"}</small>
+                        <small>{landingKnown ? landingText.slice(2) : "Optional. Until then we use a usual landing."}</small>
                       </summary>
                       {landingBoxes}
                     </details>
@@ -756,7 +756,7 @@ const HandrailDesigner = () => {
                 </button>
               </div>
             )}
-            {narrow && measured && turning && (
+            {narrow && measured && landing && (
               <div className="check">
                 <h3>Your stairs</h3>
                 {drawing(false)}
@@ -765,7 +765,7 @@ const HandrailDesigner = () => {
             {sized && (
               <div className="check" role="status">
                 {tapeCheck}
-                {narrow && !turning && (!stairs || d.measure === "slope") && drawing(false)}
+                {narrow && !landing && (!stairs || d.measure === "slope") && drawing(false)}
                 {narrow && notes}
               </div>
             )}

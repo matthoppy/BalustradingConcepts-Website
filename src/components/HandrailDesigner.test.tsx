@@ -35,7 +35,7 @@ const onWall = () => fireEvent.click(screen.getByRole("button", { name: /A wall 
 const onPosts = () => fireEvent.click(screen.getByRole("button", { name: /^Posts/ }));
 /** Picks up a design that already has wall or posts chosen. */
 const started = (path: string) => {
-  localStorage.setItem("handrail-design-1", JSON.stringify({ fixing: true }));
+  localStorage.setItem("handrail-design-2", JSON.stringify({ fixing: true }));
   return open(path);
 };
 const count = () => type(/How many steps/, "13");
@@ -230,10 +230,10 @@ describe("the handrail designer", () => {
     details();
     oneStep();
     type(/Landing, up to the corner/, "1100");
-    type(/Landing, after the corner/, "900");
+    type(/Landing, after the corner/, "620");
     order();
     await waitFor(() => expect(screen.getByText("Thanks")).toBeInTheDocument());
-    expect(sent().fields.handrailLanding).toMatch(/One rail carries on round, in 4 pieces: 1100 mm to the corner, then 900 mm to the next step/);
+    expect(sent().fields.handrailLanding).toMatch(/One rail carries on round, in 4 pieces: 1100 mm to the corner, then 620 mm to where the pitch line of the upper steps meets the landing/);
     expect(sent().fields.handrailSite).toBe("At a home");
     expect(sent().message).toMatch(/At the landing: The stairs turn one corner/);
     expect(sent().fields.handrailPrice).toMatch(/^\$591 incl\. GST/);
@@ -254,12 +254,14 @@ describe("the handrail designer", () => {
     const drawing = () => screen.getByRole("img", { name: /The stairs climb to a landing and turn/ });
     expect(drawing().getAttribute("aria-label")).toMatch(/a 90 degree corner to the right/);
     expect(within(drawing()).getByText("90°")).toBeInTheDocument();
-    expect(within(drawing()).getAllByText("about 1 m")).toHaveLength(2);
+    expect(within(drawing()).getByText("about 1 m")).toBeInTheDocument();
+    // The last side stops where the slope of the upper steps comes down on the landing.
+    expect(within(drawing()).getByText("about 0.7 m")).toBeInTheDocument();
     type(/Landing, up to the corner/, "1100");
     expect(within(drawing()).getByText("1.10 m")).toBeInTheDocument();
-    expect(within(drawing()).getAllByText("about 1 m")).toHaveLength(1);
-    type(/Landing, after the corner/, "1250");
-    expect(within(drawing()).getByText("1.25 m")).toBeInTheDocument();
+    expect(within(drawing()).queryByText("about 1 m")).toBeNull();
+    type(/Landing, after the corner/, "970");
+    expect(within(drawing()).getByText("0.97 m")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Mine turn left" }));
     expect(drawing().getAttribute("aria-label")).toMatch(/a 90 degree corner to the left/);
     expect(screen.getByRole("button", { name: "Mine turn right" })).toBeInTheDocument();
