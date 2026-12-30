@@ -4,7 +4,9 @@
  * The home page form, the "Request a quote" modal and the heat pump cover
  * form all post here. The function verifies the Turnstile token, keeps the
  * enquiry for the admin dashboard (D1, with the photo in the file store),
- * then emails the office and the customer through Resend.
+ * then emails the office and the customer through Resend. A design from the
+ * online designer goes to the Portal before the emails, and all of that happens
+ * once the customer has their answer, so the office's email can say which job it is.
  *
  * Received means kept or emailed. The dashboard copy never blocks the email
  * and the email never blocks the dashboard copy; only when neither happened
@@ -15,11 +17,13 @@
  *   TURNSTILE_SECRET_KEY  required in production; skipped if unset (local dev)
  *   BUSINESS_EMAIL        optional, defaults to admin@balustrading.co.nz
  *   FROM_EMAIL            optional, defaults to Balustrading Concepts NZ <noreply@balustrading.co.nz>
+ *   PORTAL_TOKEN          optional, sends online designs to the Portal (functions/_lib/portal.ts)
  * Bindings: DB (D1), FILES (R2) or FILES_KV (KV) — see functions/_lib/admin.ts.
  */
 
 import type { Env, PagesContext } from '../_lib/bindings';
-import { businessHtml, customerHtml, markEmailed, persistEnquiry, readEnquiry, sendEmail } from '../_lib/enquiries';
+import { businessHtml, businessSubject, customerHtml, markEmailed, persistEnquiry, readEnquiry, sendEmail } from '../_lib/enquiries';
+import { portalNews, sendNewDesign, type PortalNews } from '../_lib/portal';
 import { setting } from '../_lib/util';
 
 const corsHeaders = {
@@ -43,7 +47,8 @@ async function verifyTurnstile(token: string, secret: string): Promise<boolean> 
   return !!data.success;
 }
 
-export async function handleSubmit(request: Request, env: Env): Promise<Response> {
+/** `later` keeps the function going for work the customer doesn't wait on. */
+export async function handleSubmit(request: Request, env: Env, later: PagesContext['waitUntil'] = () => {}): Promise<Response> {
   let body: unknown;
   try {
     body = await request.json();
@@ -72,41 +77,47 @@ export async function handleSubmit(request: Request, env: Env): Promise<Response
   // The dashboard copy first, so the email can carry the enquiry number.
   const enquiryId = await persistEnquiry(env, q);
 
-  let emailed = false;
-  if (env.RESEND_API_KEY) {
-    const subject =
-      q.kind === 'heatpump' ? `Heat pump cover enquiry from ${q.name}` : q.kind === 'fencing' ? `Fencing enquiry from ${q.name}` : `New Quote Request from ${q.name}`;
+  /** The office's email, then the customer's. True once the office's has gone. */
+  const sendEmails = async (portal: PortalNews | null): Promise<boolean> => {
+    if (!env.RESEND_API_KEY) {
+      console.error('No RESEND_API_KEY on this project; the enquiry was kept but not emailed');
+      return false;
+    }
     const attachments = q.photo && !q.photo.tooBig ? [{ filename: q.photo.name, content: q.photo.data }] : [];
-    emailed = await sendEmail(env, {
+    const emailed = await sendEmail(env, {
       from: fromEmail,
       to: [businessEmail],
       reply_to: q.email,
-      subject: `${subject}${enquiryId ? ` (${enquiryId})` : ''}`,
-      html: businessHtml(q, enquiryId, enquiryId ? `${adminOrigin}/admin/enquiries?open=${enquiryId}` : null),
+      subject: businessSubject(q, enquiryId, portal),
+      html: businessHtml(q, enquiryId, enquiryId ? `${adminOrigin}/admin/enquiries?open=${enquiryId}` : null, portal),
       ...(attachments.length ? { attachments } : {}),
     });
-    if (emailed) {
-      await sendEmail(env, {
-        from: fromEmail,
-        to: [q.email],
-        subject:
-          q.kind === 'heatpump'
-            ? 'We have your heat pump cover enquiry — Balustrading Concepts'
-            : q.kind === 'fencing'
-              ? 'We have your fencing enquiry — Balustrading Concepts'
-              : 'We have your quote request — Balustrading Concepts',
-        html: customerHtml(q, businessEmail),
-      });
-      if (enquiryId) await markEmailed(env, enquiryId);
-    }
-  } else {
-    console.error('No RESEND_API_KEY on this project; the enquiry was kept but not emailed');
-  }
+    if (!emailed) return false;
+    await sendEmail(env, {
+      from: fromEmail,
+      to: [q.email],
+      subject:
+        q.kind === 'heatpump'
+          ? 'We have your heat pump cover enquiry — Balustrading Concepts'
+          : q.kind === 'fencing'
+            ? 'We have your fencing enquiry — Balustrading Concepts'
+            : 'We have your quote request — Balustrading Concepts',
+      html: customerHtml(q, businessEmail),
+    });
+    if (enquiryId) await markEmailed(env, enquiryId);
+    return true;
+  };
 
-  if (!enquiryId && !emailed) {
+  // A design goes to the Portal first, so the office gets one email with the job in it.
+  // The enquiry is already kept, so the customer has their answer without waiting for either.
+  const sending = enquiryId ? sendNewDesign(env, enquiryId, q) : null;
+  if (sending) {
+    later(sending);
+    later(portalNews(sending).then(sendEmails));
+  } else if (!(await sendEmails(null)) && !enquiryId) {
     return jsonResponse(502, { error: 'Failed to send email' });
   }
   return jsonResponse(200, { success: true, enquiryId, message: 'Form submitted successfully' });
 }
 
-export const onRequestPost = async ({ request, env }: PagesContext<Env>) => handleSubmit(request, env);
+export const onRequestPost = async (context: PagesContext<Env>) => handleSubmit(context.request, context.env, (work) => context.waitUntil(work));

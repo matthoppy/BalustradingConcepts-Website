@@ -23,4 +23,6 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  // Plain functions, no React: "useOf" there is what a design is used for, not a hook.
+  { files: ["src/barriers/**"], rules: { "react-hooks/rules-of-hooks": "off" } },
 );

@@ -12,12 +12,16 @@ import PoolFencing from "./pages/PoolFencing";
 import HeatPumpCovers from "./pages/HeatPumpCovers";
 import HeatPumpCoverGuide from "./pages/HeatPumpCoverGuide";
 import Fencing from "./pages/Fencing";
+import Designer from "./pages/Designer";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfTrade from "./pages/TermsOfTrade";
 import ThankYou from "./pages/ThankYou";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import ProductPage from "./pages/ProductPage";
+import ArticlePage from "./pages/ArticlePage";
+import Blog from "./pages/Blog";
+import BuildingCode from "./pages/BuildingCode";
 import { PRODUCT_PAGES } from "./content/productPages";
 import HolidayNoticeModal from "./components/HolidayNoticeModal";
 
@@ -47,6 +51,7 @@ export const AppRoutes = () => (
           <Route path="/heat-pump-covers" element={<HeatPumpCovers />} />
           <Route path="/heat-pump-cover-guide" element={<HeatPumpCoverGuide />} />
           <Route path="/fencing" element={<Fencing />} />
+          <Route path="/designer" element={<Designer />} />
           {/* Old service URLs now redirect to the combined Balustrades page */}
           <Route path="/residential-balustrading" element={<Navigate to="/balustrades" replace />} />
           <Route path="/commercial-projects" element={<Navigate to="/balustrades" replace />} />
@@ -58,6 +63,10 @@ export const AppRoutes = () => (
             <Route key={p.path} path={p.path} element={<ProductPage page={p} />} />
           ))}
           <Route path="/projects/:slug" element={<ProjectDetail />} />
+          <Route path="/building-code" element={<BuildingCode />} />
+          <Route path="/building-code/:slug" element={<ArticlePage kind="guide" />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<ArticlePage kind="post" />} />
           <Route
             path="/admin/*"
             element={

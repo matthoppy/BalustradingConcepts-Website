@@ -11,7 +11,7 @@ const Photo = ({ s, className }: { s: Service; className: string }) => (
       height={675}
       loading="lazy"
       decoding="async"
-      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      className="h-full w-full object-cover"
     />
   </Link>
 );
@@ -24,7 +24,7 @@ const Services = () => {
       <div className="container mx-auto px-4 sm:px-6">
         <h2 className="home-heading text-foreground mb-8 sm:mb-12">What we make and install</h2>
 
-        <div className="group grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] bg-background">
+        <div className="grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] bg-background">
           <Photo s={lead} className="aspect-[4/3] lg:aspect-auto lg:h-[460px]" />
           <div className="flex flex-col justify-center p-5 sm:p-10">
             <h3 className="font-display font-bold text-3xl sm:text-4xl">
@@ -44,15 +44,14 @@ const Services = () => {
           </div>
         </div>
 
-        <div className="mt-4 sm:mt-6 grid gap-4 sm:gap-6 md:grid-cols-3">
+        <div className="mt-8 sm:mt-12 grid gap-6 sm:gap-8 md:grid-cols-3">
           {others.map((s) => (
-            <div key={s.href} className="group grid grid-cols-[2fr_3fr] md:flex md:flex-col bg-background">
+            <div key={s.href} className="grid grid-cols-[2fr_3fr] md:flex md:flex-col">
               <Photo s={s} className="h-full md:h-auto md:aspect-[4/3]" />
-              <div className="p-4 sm:p-6">
+              <div className="pl-4 py-2 md:px-0 md:pt-5 md:pb-0">
                 <h3 className="font-display font-bold text-xl sm:text-2xl">
-                  <Link to={s.href} className="inline-flex items-center gap-2 hover:text-primary">
+                  <Link to={s.href} className="hover:text-primary hover:underline underline-offset-4">
                     {s.label}
-                    <ArrowRight className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                   </Link>
                 </h3>
                 <p className="mt-2 text-sm sm:text-base text-muted-foreground leading-relaxed">{s.description}</p>

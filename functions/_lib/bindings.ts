@@ -47,6 +47,9 @@ export interface Env {
   TURNSTILE_SECRET_KEY?: string;
   BUSINESS_EMAIL?: string;
   FROM_EMAIL?: string;
+  // Online designs on to the Portal (functions/_lib/portal.ts)
+  PORTAL_TOKEN?: string;
+  PORTAL_URL?: string;
   // The dashboard (functions/admin-api)
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;

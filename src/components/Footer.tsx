@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Facebook, Instagram } from "lucide-react";
+import { Link } from "react-router-dom";
 import { activeSocialLinks } from "@/content/social";
 import sitewiseBadge from "@/assets/sitewise-green-2026.jpg";
 import unexBadge from "@/assets/unex-authorised-fabricator.jpg";
@@ -63,6 +64,12 @@ const Footer = () => {
                     })}
                   </div>
                 )}
+                <Link to="/building-code" className="hover:text-primary transition-colors duration-300">
+                  Building Code
+                </Link>
+                <Link to="/blog" className="hover:text-primary transition-colors duration-300">
+                  Blog
+                </Link>
                 <button
                   onClick={() => setPrivacyOpen(true)}
                   className="hover:text-primary transition-colors duration-300"

@@ -4,6 +4,8 @@ import { quoteLink } from "@/lib/quoteForm";
 import { ArrowLeft, Waves, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
+import DesignerBanner from "@/components/DesignerBanner";
+import BuildingCodeNote from "@/components/articles/BuildingCodeNote";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
 import Gallery from "@/components/Gallery";
@@ -90,8 +92,8 @@ const PoolFencing = () => {
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Pool safety is paramount, and our glass pool fencing systems are engineered to provide 
                   the highest level of protection while preserving your property's views and aesthetics. 
-                  Every installation is inspected and certified to comply with New Zealand Building Code 
-                  requirements for pool barriers.
+                  Every fence is designed to New Zealand Building Code clause F9, and your council inspects it 
+                  before signing it off.
                 </p>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Our frameless and semi-frameless glass systems offer unobstructed visibility, allowing 
@@ -130,6 +132,10 @@ const PoolFencing = () => {
             </div>
           </div>
         </section>
+
+        <BuildingCodeNote path="/pool-fencing" className="bg-background pt-0" />
+
+        <DesignerBanner project="pool" className="bg-background pt-0 sm:pt-0" />
 
         {/* Pool fence styles, glass first */}
         <section className="py-16 bg-muted/40" id="styles">

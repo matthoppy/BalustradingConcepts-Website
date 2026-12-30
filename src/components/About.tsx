@@ -11,18 +11,19 @@ const About = () => (
         alt={main.alt}
         loading="lazy"
         decoding="async"
-        className="w-full h-72 sm:h-96 lg:h-full lg:max-h-[760px] object-cover"
+        width={1600}
+        height={1200}
+        className="block w-full h-auto self-center"
       />
-      <div className="px-4 sm:px-6 lg:px-16 py-12 lg:py-20">
+      <div className="px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-12 lg:py-10 2xl:py-20">
         <h2 className="home-heading">A family business on Rosebank Road</h2>
         <div className="mt-6 max-w-xl space-y-4 text-base sm:text-lg leading-relaxed text-white/85">
           <p>
-            Balustrading Concepts NZ designs, makes and installs glass and aluminium balustrades, fencing and gates
-            throughout Auckland.
+            We work with homeowners and builders across Auckland. Some jobs are a single balcony. Others involve fitting balustrades on every floor of a new building.
           </p>
           <p>
-            We have worked with hundreds of residential and commercial clients, from a single balcony to large
-            developments. Every job is made to suit the site and to meet NZ building standards.
+            If you’re replacing an old deck railing, a few photos and rough measurements help us get started.
+            For a new build, you can send us your plans for a quote.
           </p>
         </div>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 max-w-xl">

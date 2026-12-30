@@ -3,8 +3,10 @@ import { CheckCircle, Info } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
+import DesignerBanner from "@/components/DesignerBanner";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
+import BuildingCodeNote from "@/components/articles/BuildingCodeNote";
 import FencingQuoteForm from "@/components/FencingQuoteForm";
 import Seo, { serviceJsonLd } from "@/components/Seo";
 import StyleSwitcher from "@/components/StyleSwitcher";
@@ -334,6 +336,8 @@ const Fencing = () => {
           </div>
         </section>
 
+        <DesignerBanner project="boundary" />
+
         <section className="py-16 bg-background" id="colours">
           <div className="container mx-auto px-6 max-w-3xl text-center">
             <h2 className="text-3xl font-bold text-foreground mb-4">Colours to complement your home</h2>
@@ -429,6 +433,8 @@ const Fencing = () => {
             </Button>
           </div>
         </section>
+
+        <BuildingCodeNote path="/fencing" className="bg-background pb-0" />
 
         <section className="py-16 bg-background" id="faq">
           <div className="container mx-auto px-6 max-w-3xl">

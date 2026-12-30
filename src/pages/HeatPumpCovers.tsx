@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import FixedContactButtons from "@/components/FixedContactButtons";
+import BuildingCodeNote from "@/components/articles/BuildingCodeNote";
 import HeatPumpQuoteForm from "@/components/HeatPumpQuoteForm";
 import HeatPumpCoverConfigurator from "@/components/HeatPumpCoverConfigurator";
 import Seo, { serviceJsonLd } from "@/components/Seo";
@@ -386,6 +387,8 @@ const HeatPumpCovers = () => {
             </div>
           </div>
         </section>
+
+        <BuildingCodeNote path="/heat-pump-covers" className="bg-background pb-0" />
 
         {/* FAQ Section */}
         <section id="faq" className="py-16 bg-background">

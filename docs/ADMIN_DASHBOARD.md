@@ -119,7 +119,27 @@ The page shows listing views, website clicks, calls and direction requests
 for the period (Google lags about two days), and the latest ten reviews with
 the average. The first account and location on the Google login are used.
 
-### 5. Projects (website photos)
+### 5. The Portal (online designs)
+
+A design sent from `/designer` also goes to portal.balustrading.co.nz, where
+it becomes a job with a draft quote, so nobody types the sizes again. No price
+goes with it. It is off until the token is set:
+
+| Name | Value |
+|---|---|
+| `PORTAL_TOKEN` | the same value as `DESIGN_INTAKE_TOKEN` on the Portal (secret) |
+| `PORTAL_URL` | optional, defaults to `https://portal.balustrading.co.nz` |
+
+Then Retry deployment. The design goes after the enquiry is kept and the
+customer has their answer, so a Portal that is down never costs an enquiry or
+holds a customer up. The office's email goes next, with the job number and a
+button that opens the job, or why there is no job. It waits 10 seconds for the
+Portal at most. What happened is also in the enquiry's history. An enquiry whose design is not in the
+Portal has a **Send to the Portal** button, which also works for designs sent
+before this was turned on; once it is there the button opens the job. Sending
+one twice never makes two jobs.
+
+### 6. Projects (website photos)
 
 Nothing to set up beyond the GitHub sign-in. The page works the same way from
 a phone:
@@ -188,7 +208,7 @@ namespace. KV is fine for this (values up to 25MB, the form caps photos at
 ## Working on the dashboard without a server
 
 Open `/admin?mock=1` on a local `npm run dev` (or the deployed site). The
-dashboard then runs against sample data: five enquiries across the stages,
+dashboard then runs against sample data: six enquiries across the stages,
 the real project manifest, traffic, deployments and a connected Google
 profile. The badge "Sample data" shows while it is on; `?mock=0` turns it off.
 
@@ -204,10 +224,12 @@ that callback URL on a second GitHub OAuth app.
 - `enquiries`: one row per enquiry, with the contact and site details, every
   other field as JSON, the plain-text message the email carried, the photo's
   location, status, notes.
-- `enquiry_events`: who changed what and when.
+- `enquiry_events`: who changed what and when, and whether a design reached the
+  Portal.
 - `sessions`: dashboard sign-ins, with the GitHub token for commits.
 - `settings`: the Google refresh token and the chosen location.
-- Files in the store under `enquiries/<id>/<name>`.
+- Files in the store under `enquiries/<id>/<name>`, with an online design as
+  `design.json`.
 
 ## Checking it works
 

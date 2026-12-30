@@ -7,6 +7,7 @@ import QuoteFormModal from "./QuoteFormModal";
 import { OPEN_QUOTE_EVENT } from "@/lib/quoteForm";
 import { ownFormForPath, prefillForPath, type QuotePrefill } from "@/content/quoteOptions";
 import { SERVICES, serviceThumb } from "@/content/services";
+import { CODE_GUIDES, codeGuidePath } from "@/content/articles/buildingCode";
 
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -48,7 +49,9 @@ const Navigation = () => {
     { label: "Home", href: "/" },
     { label: "About", href: "/#about" },
     { label: "Gallery", href: "/#gallery" },
+    { label: "Blog", href: "/blog" },
     { label: "Contact", href: "/#contact" },
+    { label: "Design Yours", href: "/designer" },
   ];
 
   const serviceItems = SERVICES;
@@ -60,7 +63,8 @@ const Navigation = () => {
           isScrolled ? "bg-background shadow-md" : "bg-background/95 backdrop-blur-sm"
         }`}
       >
-        <div className="container mx-auto px-6">
+        {/* `relative`: the Services panel lines up with this row's right edge, so it always fits the window. */}
+        <div className="container relative mx-auto px-6">
           <div className="flex items-center justify-between h-24">
             {/* Logo */}
             <a href="/" className="flex items-center">
@@ -68,7 +72,7 @@ const Navigation = () => {
             </a>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-8">
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-8 whitespace-nowrap">
               {menuItems.map((item) => (
                 <a
                   key={item.label}
@@ -81,7 +85,6 @@ const Navigation = () => {
 
               {/* Services Dropdown */}
               <div
-                className="relative"
                 onMouseEnter={() => setIsServicesOpen(true)}
                 onMouseLeave={() => setIsServicesOpen(false)}
               >
@@ -92,7 +95,7 @@ const Navigation = () => {
 
                 {isServicesOpen && (
                   <div
-                    className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50"
+                    className="absolute right-6 top-[60px] pt-4 z-50"
                     onMouseEnter={() => setIsServicesOpen(true)}
                     onMouseLeave={() => setIsServicesOpen(false)}
                   >
@@ -141,6 +144,21 @@ const Navigation = () => {
                             ))}
                           </div>
                         ))}
+                      <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 text-sm">
+                        <Link to="/building-code" onClick={() => setIsServicesOpen(false)} className="font-medium text-foreground mr-1 hover:text-primary">
+                          Building Code rules:
+                        </Link>
+                        {CODE_GUIDES.map((g) => (
+                          <Link
+                            key={g.slug}
+                            to={codeGuidePath(g.slug)}
+                            onClick={() => setIsServicesOpen(false)}
+                            className="rounded-full border border-border px-3 py-1 text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                          >
+                            {g.name}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -181,6 +199,14 @@ const Navigation = () => {
                   {item.label}
                 </a>
               ))}
+
+              <Link
+                to="/building-code"
+                className="block py-3 text-foreground hover:text-primary transition-colors duration-300 font-medium"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Building Code Rules
+              </Link>
 
               {/* Services Submenu */}
               <div className="py-3">
