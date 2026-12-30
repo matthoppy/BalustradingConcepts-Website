@@ -1,6 +1,6 @@
 /** The balustrade and fence designer: the drawing, and four steps beside it. */
 
-import { AVON_POST_GAP_MM, PROJECTS, STYLES, fromQuery, hasExampleSizes, heldBy, layout, inStyle, isMixed, metresText, newBarrierDesign, offerKey, tidy, toQuery, totalMm, type BarrierDesign, type Offered, type Project } from '@/barriers';
+import { AVON_POST_GAP_MM, PROJECTS, STYLES, USES, fromQuery, hasExampleSizes, heldBy, layout, inStyle, isMixed, metresText, newBarrierDesign, offerKey, sideStyles, tidy, toQuery, totalMm, useOf, type BarrierDesign, type Offered, type Project } from '@/barriers';
 import { ArrowLeft, ArrowRight, Minus, Plus, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -19,14 +19,17 @@ const Viewer3D = lazy(() => import('./Viewer3D'));
 /** The site's own blue, for the plan and the picture that is sent. */
 const PRIMARY = '#1364cd';
 const KEPT = 'bcl-designer';
-/** Which ranges customers may pick. Balustrades are Unex only for now (Matt, 28 Dec 2026). The rest follow their own rule in src/barriers. */
+/**
+ * Which ranges customers may pick. Balustrades are Unex only for now (Matt, 28 Dec 2026), and Urban Group is not
+ * offered for anything: it is only in the Portal (Matt, 30 Dec 2026). The rest follow their own rule in src/barriers.
+ */
 const OFFERED: Offered = Object.fromEntries(
-  STYLES.filter((s) => s.supplier !== 'unex').flatMap((s) => (['deck', 'path'] as const).map((use) => [offerKey(s.id, use), false]))
+  STYLES.filter((s) => s.supplier !== 'unex').flatMap((s) => (s.supplier === 'urban' ? USES : (['deck', 'path'] as const)).map((use) => [offerKey(s.id, use), false]))
 );
 /** A design that was sent in with a range customers can't pick any more still opens as it was drawn. */
 function offeredWith(link: string): Offered {
   const sent = fromQuery(link, {});
-  return sent?.project === 'balustrade' ? { ...OFFERED, [offerKey(sent.style, sent.place)]: true } : OFFERED;
+  return sent ? { ...OFFERED, ...Object.fromEntries(sideStyles(sent).map((id) => [offerKey(id, useOf(sent)), true])) } : OFFERED;
 }
 const STEPS = ['Size', 'Style', 'Finish', 'Send'];
 const stepFrom = (text: string | null) => Math.min(STEPS.length, Math.max(1, Math.round(Number(text)) || 1));
