@@ -6,7 +6,6 @@ import {
   PRICES_CONFIRMED,
   RULES,
   SIZES,
-  canCarryOn,
   carriesOn,
   checkSize,
   designFields,
@@ -14,6 +13,7 @@ import {
   isStainless,
   isStairs,
   isVre,
+  USUAL_LANDING,
   mayNeedBarrier,
   barrierNote,
   money,
@@ -115,6 +115,9 @@ const LANDING_WORDS: Partial<Record<SizeKey, SizeWords>> = {
   risers: { name: "Steps up to the landing", how: "Count every step up, including the last one onto the landing.", eg: "7" },
   slope: { name: "Length along the lower steps", how: "Hold the tape at the front edge of the landing. Run it straight down over the front edges of the steps until it touches the bottom floor.", eg: "2300" },
 };
+
+/** The landing where there is no wall to run the tape along. */
+const LANDING_ON_POSTS = "Run the tape along the floor where the posts will go, from the front edge of the landing round to the next step up.";
 
 /** The stair drawn and priced before anything is typed. */
 const TYPICAL: Record<HandrailDesign["place"], Partial<HandrailDesign>> = { stair: {}, landing: { risers: 7, risers2: 6, slope: 2300, slope2: 2000 }, flat: {} };
@@ -367,7 +370,7 @@ const HandrailDesigner = () => {
     : d.measure === "steps"
       ? `${landing ? `${d.risers} steps, a landing, then ${d.risers2} steps` : `${d.risers} steps`}, ${stepText}`
       : `${landing ? `${metres(d.slope)} along the lower steps and ${metres(d.slope2)} along the upper` : `${metres(d.slope)} along the steps`}, ${angleText}`;
-  const landingText = carriesOn(d) && d.landing && known("landing") ? `. The wall at the landing is ${d.landing} mm` : "";
+  const landingText = carriesOn(d) && d.landing && known("landing") ? `. ${d.landing} mm ${d.turn === "past" ? "along" : "round"} the landing` : "";
   const finishName = isStainless(d) ? `satin stainless, ${d.tube} mm` : `${d.colour} powder coated aluminium`;
   const endName = (kind: EndKind) => ENDS.find((e) => e.kind === kind)?.name.toLowerCase();
   const [startName, stopName] = !stairs ? ["Left end", "Right end"] : g.rails.length > 1 ? ["Bottom of each rail", "Top of each rail"] : ["Bottom end", "Top end"];
@@ -492,7 +495,8 @@ const HandrailDesigner = () => {
   /** A box for each measurement, with how to take it. On a phone each has its own small picture, unless `mini` is off. */
   const sizeBoxes = (keys: SizeKey[], { form, mini = true }: { form?: string; mini?: boolean } = {}) =>
     keys.map((key) => {
-      const words = (landing && LANDING_WORDS[key]) || SIZE_WORDS[key];
+      const usual = (landing && LANDING_WORDS[key]) || SIZE_WORDS[key];
+      const words = key === "landing" ? { ...usual, how: wall ? usual.how : LANDING_ON_POSTS, eg: String(USUAL_LANDING[d.turn]) } : usual;
       const check = checks[key];
       const wrong = left[key] ? (check?.problem ?? (check?.value === undefined ? "Fill this in to carry on." : undefined)) : undefined;
       return (
@@ -702,7 +706,7 @@ const HandrailDesigner = () => {
               {[false, true].map((flatTop) => {
                 const rail = railFor(wall, flatTop);
                 return (
-                  <Option key={rail} className="type" on={d.type === rail} onPick={() => set({ type: rail })} title={flatTop ? "Flat-top rail" : "Round rail"} text={flatTop ? `Wider, 68 mm across.${carriesOn(d) ? " Two rails, as it can't bend round the landing" : wall ? " The rail and its brackets cost more" : ""}` : "Easy to wrap a hand around"} price={totalWith({ type: rail })}>
+                  <Option key={rail} className="type" on={d.type === rail} onPick={() => set({ type: rail })} title={flatTop ? "Flat-top rail" : "Round rail"} text={flatTop ? `Wider, 68 mm across.${landing ? " Two rails, as it can't bend round the landing" : wall ? " The rail and its brackets cost more" : ""}` : "Easy to wrap a hand around"} price={totalWith({ type: rail })}>
                     <RailEndOn type={rail} />
                   </Option>
                 );
@@ -712,29 +716,13 @@ const HandrailDesigner = () => {
             {landing && (
               <>
                 <h3 className="q">At the landing</h3>
-                {canCarryOn(d) ? (
-                  <>
-                    <div className="cards two landings" role="group" aria-label="At the landing">
-                      {[false, true].map((carry) => {
-                        const { pieces } = quoteWith({ carry });
-                        return (
-                          <Option key={String(carry)} on={d.carry === carry} onPick={() => set({ carry })} title={carry ? "One rail, all the way" : "A rail for each set of steps"} text={carry ? `Comes in ${pieces} pieces that join together` : "The simplest to fit"} price={quoteWith({ carry }).total}>
-                            <StairArt kind={d.turn} carry={carry} />
-                          </Option>
-                        );
-                      })}
-                    </div>
-                    <p className="hint">The Building Code guide prefers one rail without a break, wherever it can be done.</p>
-                  </>
+                {carriesOn(d) ? (
+                  <p className="hint flush">
+                    One rail carries on {d.turn === "past" ? "past" : "round"} the landing without a break. It comes in {q.pieces === 1 ? "one piece" : `${q.pieces} pieces that join together`}.
+                  </p>
                 ) : (
                   <p className="hint flush">
-                    {wall ? "The flat-top rail can't bend, so there is one for each set of steps. A round rail can go all the way." : "There is a rail for each set of steps."}
-                    {!wall && (
-                      <>
-                        {" "}
-                        Want one that goes all the way? Ring <a href="tel:+6498288858">09 828 8858</a>.
-                      </>
-                    )}
+                    The flat-top rail can't bend, so it stops at the landing and starts again. For one rail all the way, pick the round rail. Public buildings usually need that.
                   </p>
                 )}
               </>
@@ -862,7 +850,7 @@ const HandrailDesigner = () => {
                 [
                   [1, "Where", `${PLACES.find((p) => p.place === d.place && (p.turn === undefined || p.turn === d.turn))?.name.replace(", no steps", "")}, ${wall ? "on a wall" : "on posts"}`],
                   [2, "Size", `${sizeText}${landingText}`],
-                  [3, "Style", `${vre ? "Flat-top" : "Round"}, ${finishName}.${landing ? ` ${carriesOn(d) ? `One rail all the way, in ${q.pieces} pieces` : "A rail for each set of steps"}.` : ""} ${endsText}`],
+                  [3, "Style", `${vre ? "Flat-top" : "Round"}, ${finishName}.${landing ? ` ${carriesOn(d) ? `One rail all the way${q.pieces > 1 ? `, in ${q.pieces} pieces` : ""}` : "A rail for each set of steps"}.` : ""} ${endsText}`],
                 ] as const
               ).map(([to, name, text]) => (
                 <div key={name}>

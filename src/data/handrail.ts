@@ -44,13 +44,7 @@ export interface HandrailDesign {
   /** Height the stair climbs, mm. */
   srise: number;
   turn: Turn;
-  /**
-   * One rail that carries on round the landing, not one for each flight. D1/AS1 6.0.1 (comment)
-   * wants a handrail continuous wherever possible, and 6.0.3 requires it on accessible stairs, so
-   * this is always offered where the rail can do it.
-   */
-  carry: boolean;
-  /** Along the wall at the landing, from its front edge round to the first step up, mm. Left out until it is measured: see USUAL_LANDING. */
+  /** Along the landing where the rail goes, from its front edge round to the first step up, mm. Left out until it is measured: see USUAL_LANDING. */
   landing?: number;
   /** Length of a level rail, mm. */
   flat: number;
@@ -78,7 +72,6 @@ export const DEFAULT_DESIGN: HandrailDesign = {
   angle: 32,
   srise: 2100,
   turn: "corner",
-  carry: false,
   flat: 3000,
   shape: "straight",
   tube: "44",
@@ -91,12 +84,17 @@ export const DEFAULT_DESIGN: HandrailDesign = {
 
 /** Corners the wall turns at the landing. */
 export const CORNERS: Record<Turn, number> = { past: 0, corner: 1, back: 2 };
-/** Along the wall at a landing 1 m deep and wide: past it, round one corner, or out, across both flights and back. Used until it is measured, and to draw a landing the rail does not go round. */
+/** Along the rail at a landing 1 m deep and wide: past it, round one corner, or out, across both flights and back. Used until it is measured, and to draw a landing the rail does not go round. */
 export const USUAL_LANDING: Record<Turn, number> = { past: 1000, corner: 2000, back: 4000 };
 
 export const isStairs = (d: Pick<HandrailDesign, "place">) => d.place !== "flat";
-/** One rail that carries on round a landing. */
-export const carriesOn = (d: Pick<HandrailDesign, "place" | "carry">) => d.place === "landing" && d.carry;
+/**
+ * One rail that carries on round a landing, and is never sold as separate rails where it can do that
+ * (Matt, 30 Dec 2026: "by default the handrail will be continuous", "not separate"). D1/AS1 6.0.3
+ * requires it on accessible stairs. At home 6.0.1 (comment) only wants it wherever possible, so the
+ * page does not say it is required. The flat-top rail does not bend, so it still stops at the landing.
+ */
+export const carriesOn = (d: Pick<HandrailDesign, "place" | "type">) => d.place === "landing" && (d.type === "wall" || d.type === "round");
 
 /** The measurements a customer types in. */
 export type SizeKey = "risers" | "risers2" | "rise" | "going" | "slope" | "slope2" | "angle" | "srise" | "landing" | "flat";
@@ -127,7 +125,7 @@ export function sizesNeeded(d: Pick<HandrailDesign, "place" | "measure" | "slope
 }
 
 /** What else we must have before the rail is cut. A customer can send these with the order, or later. */
-export function sizesToCut(d: Pick<HandrailDesign, "place" | "measure" | "carry">): SizeKey[] {
+export function sizesToCut(d: Pick<HandrailDesign, "place" | "measure" | "type">): SizeKey[] {
   if (d.place === "flat") return [];
   return [...(d.measure === "steps" ? (["rise", "going"] as const) : []), ...(carriesOn(d) ? (["landing"] as const) : [])];
 }
@@ -272,13 +270,9 @@ export const isVre = (d: HandrailDesign) => d.type === "vre" || d.type === "wall
 /** Only the round wall rail comes in stainless; it is satin, so it takes no colour. */
 export const isStainless = (d: HandrailDesign) => d.type === "wall" && d.tube !== "44";
 
-/** Only a round wall rail can turn corners: the flat-top rail does not bend, and rails on posts are priced flight by flight. */
-export const canCarryOn = (d: Pick<HandrailDesign, "type">) => d.type === "wall";
-
-/** Choices that cannot go together are put right: post-top connectors take the 44.5 rail, the flat-top rail has no return bends, and only a round wall rail carries on round a landing. */
+/** Choices that cannot go together are put right: post-top connectors take the 44.5 rail, and the flat-top rail has no return bends. */
 export function normalise(d: HandrailDesign): HandrailDesign {
   const out = { ...d };
-  if (!canCarryOn(out)) out.carry = false;
   if (out.type === "round") out.tube = "44";
   if (isVre(out)) {
     if (out.start === "return") out.start = "cap";
@@ -337,6 +331,8 @@ export interface Geometry {
   brackets: number[];
   /** Post positions along the wall from the bottom of the stair, mm. Empty for wall rails. */
   posts: number[];
+  /** How many of the posts stand on the landing, where they are shorter than one on a tread. */
+  landingPosts: number;
 }
 
 /** One flight from its own numbers, starting at 0, 0. */
@@ -388,11 +384,13 @@ export function geometry(d: HandrailDesign): Geometry {
   const rail = rails.reduce((t, n) => t + n, 0);
   const [first] = flights;
   const pitch = first.R > 0 ? (Math.atan2(first.R, first.L) * 180) / Math.PI : 0;
-  const posts = onWall(d) ? [] : flights.flatMap((f) => postPositions(f.L, f.steps).map((x) => f.x + x));
+  const onFlights = onWall(d) ? [] : flights.map((f) => postPositions(f.L, f.steps).map((x) => f.x + x));
+  const onLanding = carry && onFlights.length ? landingPositions(onFlights[0].slice(-1)[0], onFlights[1][0], flights[0].L, d.landing ?? USUAL_LANDING[d.turn], d.turn) : [];
+  const posts = [...(onFlights[0] ?? []), ...onLanding, ...onFlights.slice(1).flat()];
   // A corner needs a bracket on each side of it, so each one adds a bracket.
   const brackets = onWall(d) ? rails.map((mm) => Math.ceil(mm / RULES.bracketMax) + 1 + (carry ? CORNERS[d.turn] : 0)) : [];
   const supports = onWall(d) ? brackets.reduce((t, n) => t + n, 0) : posts.length;
-  return { flights, L, R, steps: first.steps, slope, ext, level: carry ? level : 0, rails, rail, pitch, supports, brackets, posts };
+  return { flights, L, R, steps: first.steps, slope, ext, level: carry ? level : 0, rails, rail, pitch, supports, brackets, posts, landingPosts: onLanding.length };
 }
 
 /** Posts stand in the centre of a tread: the bottom one on the first tread, the top one the same distance in from the top. */
@@ -416,10 +414,30 @@ export function postPositions(L: number, steps: Steps | null): number[] {
   }
 }
 
-/** Length a post is cut to, mm. A post on a tread stands half a rise below the pitch line. */
-export function postCut(d: HandrailDesign, g: Geometry): number {
+/** How far each side of a landing runs, as a share of its length. A landing that turns back is taken as twice as wide as it is deep. */
+export const LANDING_SIDES: Record<Turn, number[]> = { past: [1], corner: [0.5, 0.5], back: [0.25, 0.5, 0.25] };
+
+/**
+ * Posts on a landing that the rail carries on round: none where the posts on the steps are already
+ * close enough, otherwise one in the middle of each side, or more on a long one, so that none
+ * stands under a bend. `from` and `to` are the posts either side of it, on the steps.
+ */
+function landingPositions(from: number, to: number, start: number, long: number, turn: Turn): number[] {
+  if (to - from <= RULES.postMax) return [];
+  let x = start;
+  return LANDING_SIDES[turn].flatMap((share) => {
+    const side = long * share;
+    const n = Math.ceil(side / RULES.postMax);
+    const at = Array.from({ length: n }, (_, i) => x + (side * (i + 0.5)) / n);
+    x += side;
+    return at;
+  });
+}
+
+/** Length a post is cut to, mm. A post on a tread stands half a rise below the pitch line; one on a landing is level with it. */
+export function postCut(d: HandrailDesign, g: Geometry, landing = false): number {
   const top = d.type === "vre" ? 33 : 45 + RULES.stem;
-  return Math.round(d.height + (g.steps ? g.steps.r / 2 : 0) - top);
+  return Math.round(d.height + (g.steps && !landing ? g.steps.r / 2 : 0) - top);
 }
 
 export interface QuoteLine {
@@ -453,9 +471,10 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
   const corners = carry ? CORNERS[d.turn] : 0;
   const lengths = (mm: number) => Math.max(1, Math.ceil(mm / RULES.bar));
   const sum = (list: number[]) => list.reduce((t, n) => t + n, 0);
-  // Lengths of rail to cut, and the plain joins between them. Stainless that carries on round a
-  // landing is cut at every joint and corner; anything else is cut only where a rail is over one length.
-  const joinedAtLanding = carry && isStainless(d);
+  // Lengths of rail to cut, and the plain joins between them. A rail that carries on round a landing
+  // is cut at every joint and corner, except our own aluminium tube, which is bent in one. Anything
+  // else is cut only where a rail is over one length.
+  const joinedAtLanding = carry && (isStainless(d) || d.type === "round");
   const parts = joinedAtLanding ? [...g.flights.map((f) => f.slope), g.level] : g.rails;
   const joins = sum(parts.map((mm) => lengths(mm) - 1));
   const pieces = joins + parts.length + (joinedAtLanding ? corners : 0);
@@ -476,12 +495,16 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
     add(g.supports, "Wall bracket with fixings", PRICE.bracketVre);
   } else {
     posts = g.supports;
-    const cut = postCut(d, g);
+    const onSteps = posts - g.landingPosts;
+    const cut = onSteps * postCut(d, g) + g.landingPosts * postCut(d, g, true);
     if (d.type === "vre") lines.push({ qty: metres, name: "Flat-top rail, powder coated", amount: m * PRICE.vre });
     else lines.push({ qty: metres, name: "44.5 mm round aluminium rail, powder coated", amount: m * PRICE.lrr });
-    add(posts, "Post, 50 × 50 mm", (PRICE.post * cut) / 1000);
+    add(posts, "Post, 50 × 50 mm", (PRICE.post * cut) / 1000 / posts);
     add(posts, "Baseplate with anchors", PRICE.base);
-    if (d.type === "round") add(posts, g.R > 0 ? "Sloping post-top connector" : "Post-top connector", g.R > 0 ? PRICE.topSlope : PRICE.topFlat);
+    if (d.type === "round") {
+      add(g.R > 0 ? onSteps : 0, "Sloping post-top connector", PRICE.topSlope);
+      add(g.R > 0 ? g.landingPosts : posts, g.R > 0 ? "Level post-top connector" : "Post-top connector", PRICE.topFlat);
+    }
   }
   if (isVre(d)) {
     add(count("cap") + count("return"), "End cap", PRICE.endVre);
@@ -491,7 +514,8 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
     add(count("cap") + count("return"), "End cap", stainless ? PRICE.endStainless[d.tube as "38" | "51"] : PRICE.endRound);
     // Corners in stainless tube are fitted elbows and angle joints. The stainless elbows do not
     // suit aluminium tube, so that goes to the bender, who charges less per bend the more there
-    // are in the job (Matt, 24 Dec 2026). The Unex rail on posts takes Unex stock bends.
+    // are in the job (Matt, 24 Dec 2026). The Unex rail on posts takes Unex stock bends (LRR-B030
+    // to B045 and B090), with a joiner at each end of one.
     const levelBends = g.ext ? 2 * g.rails.length : 0;
     // Onto the landing and off it again.
     const landingBends = carry ? 2 : 0;
@@ -512,7 +536,7 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
         lines.push({ qty: "", name: "Tube taken to the bender and back", amount: (RULES.bendRunMin / 60) * PRICE.prepPerHour });
     }
     add(count("wall"), "Wall connector", PRICE.wallRound);
-    add(joins, "Rail joiner", stainless ? PRICE.joinerStainless : PRICE.joiner);
+    add(joins + (d.type === "round" ? 2 * (landingBends + corners) : 0), "Rail joiner", stainless ? PRICE.joinerStainless : PRICE.joiner);
   }
   const prepMin = (pieces + posts) * RULES.cutMin + g.supports * RULES.drillMin + joints * RULES.jointMin;
   lines.push({ qty: "", name: "Cut to size and drilled, ready to fit", amount: (prepMin / 60) * PRICE.prepPerHour });
@@ -565,7 +589,7 @@ export function assumedText(d: HandrailDesign, assumed: SizeKey[]): string[] {
   const then = d.install ? "Measure on site." : "Get it from the customer before cutting.";
   const steps = assumed.filter((key) => key === "rise" || key === "going").map((key) => (key === "rise" ? `${d.rise} mm rise` : `${d.going} mm going`));
   if (steps.length) out.push(`Step size NOT measured: a usual ${steps.join(" and ")} was used. ${then}`);
-  if (assumed.includes("landing")) out.push(`Landing NOT measured: a usual ${USUAL_LANDING[d.turn]} mm along the wall was used. ${then}`);
+  if (assumed.includes("landing")) out.push(`Landing NOT measured: a usual ${USUAL_LANDING[d.turn]} mm along the rail was used. ${then}`);
   return out;
 }
 
@@ -581,10 +605,10 @@ export function designFields(d: HandrailDesign, g: Geometry, q: Quote, assumed: 
     handrailRail: rail,
     handrailMeasured: measuredText(d),
     handrailShape: isStairs(d) ? (d.shape === "level" ? "Level ends top and bottom" : "Straight") : "Level",
-    ...(d.place === "landing" ? { handrailLanding: `${TURN_NAME[d.turn]}. ${carriesOn(d) ? `One rail carries on round, ${d.landing ?? USUAL_LANDING[d.turn]} mm along the wall at the landing, in ${q.pieces} pieces` : "Two rails: each stops at the landing and has these ends"}` } : {}),
+    ...(d.place === "landing" ? { handrailLanding: `${TURN_NAME[d.turn]}. ${carriesOn(d) ? `One rail carries on round, ${d.landing ?? USUAL_LANDING[d.turn]} mm along the landing, in ${q.pieces} pieces` : "Two rails: each stops at the landing and has these ends"}` } : {}),
     handrailLength: g.rails.length > 1 ? `Lower ${metresText(g.rails[0])}, upper ${metresText(g.rails[1])} (${metresText(g.rail)} in all)` : metresText(g.rail),
     handrailPitch: g.R > 0 ? `${g.pitch.toFixed(1)}°` : "Level",
-    handrailSupports: `${g.supports} ${onWall(d) ? "wall brackets" : `posts, cut ${postCut(d, g)} mm`}${onWall(d) && g.rails.length > 1 ? ` (lower ${g.brackets[0]}, upper ${g.brackets[1]})` : ""}`,
+    handrailSupports: `${g.supports} ${onWall(d) ? "wall brackets" : `posts, cut ${postCut(d, g)} mm${g.landingPosts ? `, but ${g.landingPosts} on the landing cut ${postCut(d, g, true)} mm` : ""}`}${onWall(d) && g.rails.length > 1 ? ` (lower ${g.brackets[0]}, upper ${g.brackets[1]})` : ""}`,
     handrailEnds: `Bottom: ${END_NAME[d.start]}. Top: ${END_NAME[d.end]}`,
     handrailColour: isStainless(d) ? "Satin stainless" : COLOUR_NAME[d.colour],
     handrailHeight: `${d.height} mm to the top of the rail`,

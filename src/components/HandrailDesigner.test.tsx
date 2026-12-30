@@ -197,7 +197,7 @@ describe("the handrail designer", () => {
     expect(sent().message).toMatch(/Step size NOT measured/);
   });
 
-  it("prices stairs with a landing, as two rails or as one that goes round it", async () => {
+  it("prices stairs with a landing as one rail that goes round it", async () => {
     const { sent } = catchOrder();
     open();
     fireEvent.click(screen.getByRole("button", { name: /Landing, then a corner/ }));
@@ -209,9 +209,8 @@ describe("the handrail designer", () => {
     type(/Steps after the landing/, "6");
     next();
     fireEvent.click(screen.getByRole("button", { name: /Stainless, slim/ }));
-    expect(screen.getByRole("button", { name: /A rail for each set of steps/ })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getAllByText("$370").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: /One rail, all the way.*4 pieces/ }));
+    expect(screen.getByText(/One rail carries on round the landing without a break\. It comes in 4 pieces/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /A rail for each set of steps/ })).not.toBeInTheDocument();
     expect(screen.getAllByText("$591").length).toBeGreaterThan(0);
     next();
     // The step and the landing are both still to be measured.
@@ -220,7 +219,7 @@ describe("the handrail designer", () => {
     type(/Length round the landing/, "2000");
     order();
     await waitFor(() => expect(screen.getByText("Thanks")).toBeInTheDocument());
-    expect(sent().fields.handrailLanding).toMatch(/one corner\. One rail carries on round, 2000 mm along the wall/);
+    expect(sent().fields.handrailLanding).toMatch(/one corner\. One rail carries on round, 2000 mm along the landing/);
     expect(sent().message).toMatch(/At the landing: The stairs turn one corner/);
     expect(sent().fields.handrailPrice).toMatch(/^\$591 incl\. GST/);
   });

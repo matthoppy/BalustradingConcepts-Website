@@ -84,7 +84,6 @@
 .hrd .places .card.other { background: var(--tint); border-color: var(--tint); justify-content: center; gap: 4px; }
 .hrd .places .card.other a { color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .hrd .yours { margin-top: 14px; border: 2px solid var(--ink); }
-.hrd .landings .card svg { height: 132px; max-height: none; }
 .hrd .card.photo img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .hrd .card.photo .words { padding: 0 12px; }
 
@@ -247,8 +246,6 @@
   .hrd .places .card { padding: 9px; }
   .hrd .places .card b { font-size: 14px; }
   .hrd .places .card svg { height: 100px; }
-  .hrd .landings .card { padding: 10px; }
-  .hrd .landings .card svg { height: 118px; }
     .hrd .track button { font-size: 12.5px; gap: 4px; }
   .hrd .ends { gap: 8px; }
   .hrd .ends .card { padding: 9px; }

@@ -1,4 +1,4 @@
-import { CORNERS, RULES, carriesOn, isStainless, isVre, onWall, type EndKind, type Flight, type Geometry, type HandrailDesign, type RailType, type SizeKey, type Turn } from "@/data/handrail";
+import { LANDING_SIDES, RULES, carriesOn, isStainless, isVre, onWall, type EndKind, type Flight, type Geometry, type HandrailDesign, type RailType, type SizeKey, type Turn } from "@/data/handrail";
 import { NUM_FONT, finish } from "./finish";
 
 // The Unex VRE rail's shell, 68 × 26, drawn from its section.
@@ -144,7 +144,7 @@ export function SideView({ d, g, bigText = false, plain = false, landing }: { d:
   // Where the wall turns at the landing. Two corners are drawn as if the landing is twice as wide as it is deep.
   const landingFrom = flights[0].L;
   const landingLong = two ? flights[1].x + (flights[1].steps?.g ?? 0) - landingFrom : 0;
-  const folds = (!two ? [] : CORNERS[d.turn] === 1 ? [0.5] : CORNERS[d.turn] === 2 ? [0.25, 0.75] : []).map((t) => landingFrom + landingLong * t);
+  const folds = !two ? [] : LANDING_SIDES[d.turn].slice(0, -1).map((_, i, sides) => landingFrom + landingLong * sides.slice(0, i + 1).reduce((t, side) => t + side, 0));
 
   // Wall brackets: a round plate on the bracket hole line with a rod up to the rail, square to the rail.
   const brackets = lines.flatMap((line, which) => {
@@ -382,7 +382,7 @@ const RAIL_UP = 25;
 const at = ([x, y, z]: P3): [number, number] => [(y - x) * 0.87, -(x + y) * 0.5 - z];
 
 /** `near` is a wall in front of the stair, drawn see-through. */
-function stairParts(kind: StairKind, carry: boolean): { boxes: Box[]; walls: P3[][]; near?: P3[]; rails: P3[][] } {
+function stairParts(kind: StairKind): { boxes: Box[]; walls: P3[][]; near?: P3[]; rails: P3[][] } {
   /** Steps going up the page, back to front. The last one runs on to be the floor above. */
   const up = (n: number, y0: number, z0: number, last = 0): Box[] =>
     Array.from({ length: n }, (_, i): Box => ({ x: [0, WIDE], y: [y0 + i * GO, y0 + (i + 1) * GO + (i === n - 1 ? last : 0)], z: z0 + (i + 1) * UP })).reverse();
@@ -393,8 +393,6 @@ function stairParts(kind: StairKind, carry: boolean): { boxes: Box[]; walls: P3[
   const back = top + WIDE;
   /** A wall behind the stair, along x = WIDE. */
   const beside = (from: number, to: number, high: number): P3[] => [[WIDE, from, 0], [WIDE, to, 0], [WIDE, to, high], [WIDE, from, high]];
-  /** One rail from the two flights, or one each. */
-  const railed = (first: P3[], round: P3[], second: P3[]) => (carry ? [[...first, ...round, ...second]] : [first, second]);
   if (kind === "flat") return { boxes: [{ x: [0, WIDE], y: [0, 84], z: 6 }], walls: [beside(0, 84, 52)], rails: [[[WIDE, 8, 6 + RAIL_UP], [WIDE, 76, 6 + RAIL_UP]]] };
   if (kind === "straight") {
     const n = 7;
@@ -406,7 +404,7 @@ function stairParts(kind: StairKind, carry: boolean): { boxes: Box[]; walls: P3[
     return {
       boxes: [...up(N, back, z, 12), { x: [0, WIDE], y: [top, back], z }, ...lower],
       walls: [beside(-12, back + N * GO + 12, roof - 2)],
-      rails: railed([[WIDE, 0, RAIL_UP], [WIDE, top, h]], [], [[WIDE, back - GO, h], [WIDE, back + (N - 1) * GO, h + z]]),
+      rails: [[[WIDE, 0, RAIL_UP], [WIDE, top, h], [WIDE, back - GO, h], [WIDE, back + (N - 1) * GO, h + z]]],
     };
   }
   const first: P3[] = [[0, 0, RAIL_UP], [0, top, h]];
@@ -418,7 +416,7 @@ function stairParts(kind: StairKind, carry: boolean): { boxes: Box[]; walls: P3[
       boxes: [...upper, { x: [0, WIDE], y: [top, back], z }, ...lower],
       walls: [[[0, back, 0], [end, back, 0], [end, back, roof], [0, back, roof]]],
       near,
-      rails: railed(first, [[0, back, h]], [[WIDE - GO, back, h], [WIDE + (N - 1) * GO, back, h + z]]),
+      rails: [[...first, [0, back, h], [WIDE - GO, back, h], [WIDE + (N - 1) * GO, back, h + z]]],
     };
   }
   const upper = Array.from({ length: N }, (_, i): Box => ({ x: [WIDE, 2 * WIDE], y: [top - (i + 1) * GO, top - i * GO], z: z + (i + 1) * UP }));
@@ -429,15 +427,15 @@ function stairParts(kind: StairKind, carry: boolean): { boxes: Box[]; walls: P3[
       [[2 * WIDE, back, 0], [2 * WIDE, 0, 0], [2 * WIDE, 0, roof], [2 * WIDE, back, roof]],
     ],
     near,
-    rails: railed(first, [[0, back, h], [2 * WIDE, back, h]], [[2 * WIDE, top + GO, h], [2 * WIDE, top - (N - 1) * GO, h + z]]),
+    rails: [[...first, [0, back, h], [2 * WIDE, back, h], [2 * WIDE, top + GO, h], [2 * WIDE, top - (N - 1) * GO, h + z]]],
   };
 }
 
 const face = (points: P3[]) => points.map((p) => at(p).map((v) => v.toFixed(1)).join(" ")).join(" L");
 
 /** A small stair with its rail. `measure` shows the tape run round the landing instead. */
-export function StairArt({ kind, carry = false, measure = false }: { kind: StairKind; carry?: boolean; measure?: boolean }) {
-  const { boxes, walls, near, rails } = stairParts(kind, carry);
+export function StairArt({ kind, measure = false }: { kind: StairKind; measure?: boolean }) {
+  const { boxes, walls, near, rails } = stairParts(kind);
   const floor: P3[] = [[0, -12, 0], [WIDE, -12, 0], [WIDE, GO, 0], [0, GO, 0]];
   const all = [...boxes.flatMap(({ x, y, z }) => [at([x[0], y[0], 0]), at([x[0], y[1], 0]), at([x[1], y[0], z]), at([x[1], y[1], z])]), ...[...rails, ...walls, near ?? [], floor].flat().map(at)];
   const xs = all.map(([x]) => x);
@@ -531,7 +529,7 @@ export function MeasureGuide({ d, keys, active: typing, typed, only }: { d: Hand
 
   if (first === "landing") {
     return (
-      <div role="img" aria-label="Run the tape along the wall at floor level, from the front edge of the landing round to the next step up" className="round">
+      <div role="img" aria-label="Run the tape along the floor where the rail goes, from the front edge of the landing round to the next step up" className="round">
         <StairArt kind={d.turn} measure />
       </div>
     );

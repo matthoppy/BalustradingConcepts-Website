@@ -42,7 +42,6 @@ export function loadSaved(): Saved {
     for (const [name, values] of Object.entries(ALLOWED)) if ((values as readonly unknown[]).includes(chosen[name])) picked[name] = chosen[name];
     if (typeof chosen.height === "number" && chosen.height >= 900 && chosen.height <= 1000) picked.height = chosen.height;
     if (typeof chosen.install === "boolean") picked.install = chosen.install;
-    if (typeof chosen.carry === "boolean") picked.carry = chosen.carry;
     Object.assign(out.chosen, picked);
     out.fixing = was.fixing === true;
     out.placed = was.placed === true || out.fixing;
