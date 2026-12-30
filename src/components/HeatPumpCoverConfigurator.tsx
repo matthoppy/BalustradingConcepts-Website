@@ -4,7 +4,6 @@ import {
   sizesByStyle,
   powdercoatColours,
   type CoverSize,
-  rangeStyleName,
 } from "@/data/heatPumpCovers";
 
 interface HeatPumpCoverConfiguratorProps {
@@ -201,7 +200,7 @@ const HeatPumpCoverConfigurator = ({
               }`}
               aria-pressed={selectedStyle === s.name}
             >
-              <span className="block font-bold text-card-foreground">{rangeStyleName(s.name)}</span>
+              <span className="block font-bold text-card-foreground">{s.name}</span>
               <span className="block text-sm text-primary">{s.tagline}</span>
             </button>
           ))}
@@ -265,7 +264,7 @@ const HeatPumpCoverConfigurator = ({
       {/* Live visual */}
       <div className="bg-card border border-border p-6 sm:p-8">
         <div className="text-center mb-2">
-          <span className="text-lg font-bold text-card-foreground">{rangeStyleName(style.name)}</span>
+          <span className="text-lg font-bold text-card-foreground">{style.name}</span>
           <span className="text-muted-foreground"> — {size.name}</span>
           <span className="text-muted-foreground text-sm"> ({size.code})</span>
         </div>
