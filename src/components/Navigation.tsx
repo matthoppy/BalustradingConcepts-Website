@@ -3,6 +3,7 @@ import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "./ui/button";
 import logo from "@/assets/logo.png";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import HolidayBanner from "./HolidayBanner";
 import QuoteFormModal from "./QuoteFormModal";
 import { OPEN_QUOTE_EVENT } from "@/lib/quoteForm";
 import { ownFormForPath, prefillForPath, type QuotePrefill } from "@/content/quoteOptions";
@@ -63,6 +64,7 @@ const Navigation = () => {
           isScrolled ? "bg-background shadow-md" : "bg-background/95 backdrop-blur-sm"
         }`}
       >
+        <HolidayBanner />
         {/* `relative`: the Services panel lines up with this row's right edge, so it always fits the window. */}
         <div className="container relative mx-auto px-6">
           <div className="flex items-center justify-between h-24">

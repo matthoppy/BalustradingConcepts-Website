@@ -96,6 +96,8 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground font-sans;
+    /* Room for the holiday banner above the fixed header, while it shows. */
+    padding-top: var(--holiday-banner-h, 0px);
   }
 
   html {
