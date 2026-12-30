@@ -23,7 +23,6 @@ import ArticlePage from "./pages/ArticlePage";
 import Blog from "./pages/Blog";
 import BuildingCode from "./pages/BuildingCode";
 import { PRODUCT_PAGES } from "./content/productPages";
-import HolidayNoticeModal from "./components/HolidayNoticeModal";
 
 // The admin dashboard is its own bundle: customers never download it.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
@@ -43,7 +42,6 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => (
 
 export const AppRoutes = () => (
   <>
-        <HolidayNoticeModal />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/balustrades" element={<Balustrades />} />

@@ -102,7 +102,7 @@ CI runs typecheck, lint, tests and the build on every PR, so don't run them all 
 | Change | Check |
 | --- | --- |
 | Wording or link, about the same length | Read the diff and search for tests that use the old wording, then push. No browser. CI does the rest. |
-| Photo, colour, longer text | Look at the changed page once at 390 px and once on desktop, then push. Run `npx vite --host 127.0.0.1` (the default host fails in the cloud container) and close the holiday popup first. |
+| Photo, colour, longer text | Look at the changed page once at 390 px and once on desktop, then push. Run `npx vite --host 127.0.0.1` (the default host fails in the cloud container) (the holiday banner at the top opens on hover; move the mouse off it). |
 | Component, layout, form | `npx vitest run <test file>` for what you changed, once. `npm run check` once at the end. |
 | `functions/`, contact form, admin sign-in, D1 schema, a bug that is hard to reproduce | Check as much as it needs. |
 
