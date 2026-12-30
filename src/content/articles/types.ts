@@ -11,6 +11,7 @@ export type Block =
   | { kind: "list"; items: string[]; ordered?: boolean }
   | { kind: "table"; head: string[]; rows: string[][] }
   | { kind: "diagram"; id: DiagramId; caption: string }
+  | { kind: "photo"; src: string; alt: string; caption: string }
   | { kind: "note"; title: string; text: string };
 
 /** A headline number with what it means, e.g. "1000 mm" / "Minimum height on a home's deck". */

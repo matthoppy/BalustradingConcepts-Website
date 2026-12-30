@@ -5,23 +5,329 @@
  */
 import type { Article } from "./types";
 import {
+  ASSDA_TEA,
   B1_AS1,
+  BARRIER_GUIDE,
   BPS,
+  BRANZ_COAST,
+  CONSENT_REVIEW,
+  DULUX,
   EXEMPT_WORK,
   F4_AS1,
   F9_AS1,
+  JURALCO_CARE,
+  JURALCO_MANUAL,
   POOL_INSPECTORS,
   RNZ_POOLS,
+  UNEX_FRAMELESS,
   determination,
 } from "./sources";
 
 export const POSTS: Article[] = [
   {
+    slug: "seaside-balustrade-glass-or-aluminium",
+    name: "Glass or aluminium balustrade by the sea?",
+    title: "Balustrades by the Sea: Glass or Aluminium? | NZ",
+    description:
+      "Either can last near the coast if the metal is right. Which powder coat and stainless steel to ask for, how far the salt reaches, and how often to wash it.",
+    h1: "Glass or aluminium balustrade by the sea?",
+    answer:
+      "Either can last, if the metal suits the site and you keep it washed. Salt mostly attacks metal, and a glass balustrade has metal in it too. So pick on the view, the wind and how much washing you'll do, then get the powder coat and the stainless steel right for how close you are to the water.",
+    image: {
+      src: "/images/site/gallery-43.jpg",
+      alt: "Glass balustrade with green aluminium posts and top rail on a timber deck facing the beach",
+      caption: "One of ours at Taupo Bay in Northland: glass between powder coated aluminium posts.",
+    },
+    blocks: [
+      { kind: "h2", text: "Which one suits you?" },
+      {
+        kind: "list",
+        items: [
+          "**Glass** keeps the view and blocks the wind. Salt dries on it and shows, so expect to wash it more often to keep it looking good.",
+          "**Aluminium** balusters, slats or fins let the wind through and don't show the salt as much. You look between the bars instead of through glass.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "If your place is exposed, ask about wind before you choose glass. The government's barrier guide says the wind load can be more than twice the usual design load for the panels. That can mean thicker glass or posts closer together.",
+      },
+      {
+        kind: "photo",
+        src: "/images/site/gallery-1.jpg",
+        alt: "White aluminium fin balustrade along a terrace and down the outside stairs of a white house",
+        caption: "Aluminium fins along the terrace and stairs on one of our jobs in Parnell, above the harbour.",
+      },
+      { kind: "h2", text: "How close counts as by the sea?" },
+      {
+        kind: "p",
+        text: "Further back than most people think, and a surf beach is much harder on metal than a sheltered harbour. There is no single line, but these are the ones to know:",
+      },
+      {
+        kind: "list",
+        items: [
+          "**100 metres from high tide:** closer than this, Dulux says Duralloy, a common powder coat, isn't suitable.",
+          "**500 metres from the coast, harbours included, or 100 metres from an estuary or sheltered inlet:** the high salt zone (zone D) in NZS 3604, the standard for timber-framed houses. All of Waiheke is in it. Ask what your fixings are made of.",
+          "**1 kilometre from calm salt water, or 5 kilometres from surf:** where stainless steel is most likely to get brown stains, so the grade and the washing matter.",
+        ],
+      },
+      { kind: "h2", text: "Ask which powder coat it is" },
+      {
+        kind: "p",
+        text: "Powder coat is the baked-on colour on the aluminium. Dulux makes several, and gives each one a distance from the high tide line. For a house:",
+      },
+      {
+        kind: "list",
+        items: [
+          "**More than 100 metres away, in mild conditions:** Duralloy, with a 10 year warranty.",
+          "**More than 10 metres away:** Duralloy +Plus, with a 15 year warranty, or Duratec.",
+          "**Closer than that:** call Dulux first. Its Fluoroset range may suit some spots, such as harbours.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "Dulux counts the seashore, surf beaches, Waiheke and the other islands as severe, not mild. So skip plain Duralloy there, even if you're more than 100 metres back. Not sure which you are? Use Dulux's [SpecMap](https://www.duluxpowders.co.nz/spec-map-tool/) or call them on 0800 800 975.",
+      },
+      {
+        kind: "note",
+        title: "Check this on every quote",
+        text: "Some balustrade makers supply Duralloy as standard, and others have moved up to Duralloy +Plus. If you're within 100 metres of high tide, or anywhere Dulux counts as severe, make sure the quote names one that suits. Each range has its own colours, so sort this out before you pick one.",
+      },
+      { kind: "h2", text: "Ask which stainless steel it is" },
+      {
+        kind: "p",
+        text: "Screws, bolts, glass clamps and mini posts are usually stainless, and there are different grades. By the sea:",
+      },
+      {
+        kind: "list",
+        items: [
+          "**304** is for places away from salt. The government's barrier guide says not to use it for balustrades on the coast.",
+          "**316** is the least to accept near the coast, harbours included.",
+          "**2205** is the next step up. It suits spots that get splashed, or that rain never washes. The mini posts we fit are 2205.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "Ask about the bolts that hold the balustrade to the deck too, because you won't see them once it's up. For the parts you do see, a mirror polish resists staining better than a satin one.",
+      },
+      {
+        kind: "p",
+        text: "Want black clamps or posts? Dulux doesn't give a warranty for its powder coat on stainless steel, so ask who stands behind the finish.",
+      },
+      { kind: "h2", text: "How to look after it" },
+      {
+        kind: "p",
+        text: "Glass and aluminium balustrades need the same care. Makers differ, and washing is a condition of the warranty, so follow the instructions for yours. This routine covers the ones we checked, from Dulux and Juralco:",
+      },
+      {
+        kind: "list",
+        ordered: true,
+        items: [
+          "**Hose it down once a month** if you're within 1 kilometre of the sea.",
+          "**Wash it every six months** with a soft brush, warm water and a mild detergent, then rinse. By a surf beach or on an island, make that every three months.",
+          "**Start where the rain doesn't reach,** such as under a roof and below the rails. Dulux says sheltered spots can be at higher risk, because the rain doesn't wash the salt off.",
+          "**Clean bare stainless steel every three months** with a cleaner marked suitable for stainless. The government's barrier guide recommends it.",
+          "**Dry the glass** with a soft cloth so it doesn't spot.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "Don't use a water blaster, steel wool, bleach, turps or thinners. Keep sunscreen off the powder coat, because some kinds damage it.",
+      },
+      { kind: "h2", text: "Before you order" },
+      {
+        kind: "p",
+        text: "Tell whoever is quoting how far you are from high tide, and if it's surf or harbour. Then get these in writing:",
+      },
+      {
+        kind: "list",
+        items: [
+          "The name of the powder coat, that its warranty covers your site, and that a Dulux accredited coater is applying it if it's Dulux.",
+          "The stainless grade for the clamps, the screws and the deck bolts.",
+          "An engineer's producer statement (PS1) that covers the wind at your place.",
+          "The washing you have to do to keep the warranties.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Does aluminium rust by the sea?",
+        a: "It doesn't rust like steel, but salt can make small pits in bare aluminium. The powder coat keeps the salt off, so any end that is cut after coating needs sealing.",
+      },
+      {
+        q: "Is frameless glass a bad idea near the beach?",
+        a: "Not if it's designed for the wind at your place. There is less metal to look after, but every clamp matters. Ask for 316 or 2205 stainless, and check the clamps for rust and looseness when you wash them. If one is loose, keep people away from the glass and call your installer. Where the fall is 1 metre or more, frameless glass usually needs a top rail too.",
+      },
+      {
+        q: "Are brown stains on stainless steel dangerous?",
+        a: "Usually not. They are called tea staining, and they affect the look and not the strength. They do mean salt is sitting there, or the grade is too low for the site. Wash it more often, and get deep rust or rust around a bolt or clamp looked at.",
+      },
+      {
+        q: "How long does a balustrade have to last by the sea?",
+        a: "The same as anywhere else. The Building Code normally asks for 50 years from posts and rails, or 15 years where they are easy to reach and replace and you'd notice them failing. Being near the sea doesn't make that any shorter. That is the rule for the design, not a warranty, and it counts on you looking after it.",
+      },
+    ],
+    sources: [BARRIER_GUIDE, BRANZ_COAST, ...DULUX, JURALCO_CARE, JURALCO_MANUAL, UNEX_FRAMELESS, ASSDA_TEA],
+    product: { href: "/balustrades", label: "Balustrades" },
+    related: [
+      { href: "/glass-balustrades", label: "Our glass balustrades" },
+      { href: "/aluminium-balustrades", label: "Our aluminium balustrades" },
+      { href: "/blog/frameless-glass-balustrade-top-rail", label: "Do frameless glass balustrades need a top rail?" },
+      { href: "/building-code/balustrades", label: "Balustrade height and gap rules" },
+    ],
+    published: "2026-12-30",
+    updated: "2026-12-30",
+  },
+  {
+    slug: "replace-balustrade-consent",
+    name: "Do I need consent to replace an old balustrade?",
+    title: "Do I Need Consent to Replace a Balustrade? | NZ",
+    description:
+      "Not on a low deck, and often not higher up if the new balustrade is much like the old one. When you do need a building consent, and what to ask the council.",
+    h1: "Do I need consent to replace an old balustrade?",
+    answer:
+      "Not if nobody could fall more than 1.5 metres from the deck. Higher up, often not, if the new balustrade is much like the old one and goes in the same place. You'll usually need a consent if the old one rotted early or you're moving it, so ask your council before you order.",
+    image: {
+      src: "/images/site/gallery-25.jpg",
+      alt: "Glass balustrade with slim charcoal posts along the edge of a weathered timber deck",
+    },
+    blocks: [
+      { kind: "h2", text: "Low deck? No consent needed" },
+      {
+        kind: "p",
+        text: "If nobody could fall more than 1.5 metres from the deck, even if it collapsed, work on it doesn't need a building consent. That includes any kind of balustrade, as long as it meets the Building Code. Here is [how to measure your deck](/blog/low-deck-balustrade-or-consent).",
+      },
+      {
+        kind: "p",
+        text: "A balustrade that is also your pool fence is different, whatever the height. Start with the [pool fence guide](/building-code/pool-fences).",
+      },
+      { kind: "h2", text: "Higher deck or balcony? It depends on the job" },
+      {
+        kind: "p",
+        text: "This is our reading of the rules, so check with your council before you order. A consent is:",
+      },
+      {
+        kind: "list",
+        items: [
+          "**Usually not needed** to swap a broken panel or a few balusters for the same, or to put up a new balustrade much like the old one in the same place.",
+          "**Could go either way** if you're changing to a different kind, such as balusters to frameless glass.",
+          "**Usually needed** if the old balustrade rotted or rusted early, if you're moving it, or if you're making the deck bigger.",
+        ],
+      },
+      { kind: "h2", text: "What the rule says" },
+      {
+        kind: "p",
+        text: "The Building Act has a list of work you can do without a consent. The first thing on it is repairs and replacements. These are the main tests for a replacement:",
+      },
+      {
+        kind: "list",
+        items: [
+          "The new one is **comparable** to the old one.",
+          "It goes in the **same position**.",
+          "You aren't replacing all or most of something the building relies on for its structure or its fire safety. A balustrade post that also holds up a roof would be one.",
+          "The old one didn't fail before it should have.",
+        ],
+      },
+      {
+        kind: "note",
+        title: "Why we say ask first",
+        text: "MBIE, the government department that looks after the building rules, has a guide to the list. It talks about roofs, cladding and windows but doesn't mention balustrades, and we couldn't find a ruling on a simple swap. Your council might see it differently from us.",
+      },
+      { kind: "h2", text: "What counts as comparable?" },
+      {
+        kind: "p",
+        text: "It doesn't have to be identical. MBIE looks at whether the new one is in the same place, does the same job, suits the materials around it and is about as complicated to put together. A different material can still pass. In 2024 MBIE accepted steel cladding in place of old bitumen sheets. In 2025 it said plastic sheet cladding wouldn't be comparable to timber weatherboards, because it goes together differently.",
+      },
+      {
+        kind: "p",
+        text: "For a balustrade, we'd say new posts and rails fixed to the same part of the deck are a close match. Frameless glass where there used to be posts is a different system. It pushes on the deck edge in a different way, so expect more questions.",
+      },
+      { kind: "h2", text: "What if the old one rotted?" },
+      {
+        kind: "p",
+        text: "Then its age matters. Balustrade posts and rails normally have to last 50 years. That can drop to 15 years where they are easy to reach and replace, and you'd notice them failing. If yours didn't last as long as it had to, the exemption doesn't cover repairing or replacing it.",
+      },
+      {
+        kind: "p",
+        text: "So if it rotted in under 15 years, plan on needing a consent. Between 15 and 50 years it depends how it was built, so ask the council which limit applies to yours.",
+      },
+      {
+        kind: "p",
+        text: "“Like for like” isn't enough on its own. A Bay of Plenty owner was told that, and that no consent was needed, before a job that included rebuilding an upstairs balcony and its balustrade. The outside walls had to last 15 years. MBIE decided in 2014 that water had almost certainly got in sooner, so the work did need a consent.",
+      },
+      { kind: "h2", text: "Does the new one have to meet today's rules?" },
+      {
+        kind: "p",
+        text: "Yes, with or without a consent. At a house, the usual way to comply is at least 1000 mm high on a deck and 900 mm on stairs, with no gap a 100 mm ball could pass through. The rest is in our [balustrade rules guide](/building-code/balustrades).",
+      },
+      {
+        kind: "p",
+        text: "That means you can't copy an old balustrade that is too low or has wide gaps. None of the rulings we read say whether a higher one still counts as comparable, so tell the council if yours has to change.",
+      },
+      {
+        kind: "p",
+        text: "Taking a balustrade off for deck repairs and putting the same one back can be treated differently. In 2009 the owner of a 1990 house was allowed to do that, on a job that was going through a building consent, even though the gaps were too wide for the current rules. The ruling still strongly suggested making it safer.",
+      },
+      { kind: "h2", text: "Before the old one comes off" },
+      {
+        kind: "list",
+        ordered: true,
+        items: [
+          "**Take photos,** with a tape measure showing the height, the gaps and how it is fixed. In a 2025 case the owner and the council disagreed about what the old cladding had been, so MBIE couldn't say if the new work was comparable.",
+          "**Find out how old it is.** Your council's property file may have the original consent.",
+          "**Check the deck edge.** Look for soft or split timber where the posts are fixed. Replacing joists is a bigger job and may need a consent of its own.",
+          "**Ask the council if you need a consent.** Send the photos, say what you want to put up, and get the answer in writing. The decision is yours, and some councils won't confirm it. If you're still not sure, apply for a consent, or ask the council for a discretionary exemption.",
+          "**Ask your installer for a producer statement (PS1).** It is an engineer's written word that the design is strong enough. It should cover the height of the balustrade and what it is fixed to.",
+        ],
+      },
+      {
+        kind: "p",
+        text: "Afterwards, send the council your photos and paperwork for your property file, which helps when you sell. There may be a fee, and it doesn't mean they have checked the work.",
+      },
+      {
+        kind: "note",
+        title: "The consent rules may change",
+        text: "In October 2026 the government started looking at whether more low-risk work could go ahead without a consent. The review is due to report to ministers in early 2027. Until something changes, today's rules apply.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Can I replace my balustrade with glass without a consent?",
+        a: "Yes, if nobody could fall more than 1.5 metres from the deck and it isn't also your pool fence. Higher than that, it depends how close the glass one is to what was there. Glass framed between posts is closer to a balustrade with posts than frameless glass is. Ask your council before you order.",
+      },
+      {
+        q: "Do I have to replace an old balustrade that is lower than 1000 mm?",
+        a: "Usually not, if it met the rules when it was built and you leave it alone. Once you replace it, the new one has to meet the current Building Code.",
+      },
+      {
+        q: "What if it was replaced without a consent and needed one?",
+        a: "The council can issue a notice to fix. You can apply for a certificate of acceptance, but the council can say no. In 2011 Auckland Council was backed when it refused one for repairs to a leaking tiled deck.",
+      },
+    ],
+    sources: [
+      EXEMPT_WORK,
+      F4_AS1,
+      BARRIER_GUIDE,
+      determination(2025, "054", "what comparable means, and proof of what was there before", "31 October 2025"),
+      determination(2024, "019", "replacing cladding with a different material", "30 April 2024"),
+      determination(2014, "002", "balcony and cladding repairs done without a consent", "22 January 2014"),
+      determination(2011, "081", "a certificate of acceptance refused for deck repairs", "9 September 2011"),
+      determination(2009, "60", "putting existing barriers back after deck repairs", "4 August 2009"),
+      CONSENT_REVIEW,
+    ],
+    product: { href: "/balustrades", label: "Balustrades" },
+    related: [
+      { href: "/blog/low-deck-balustrade-or-consent", label: "Low deck? When you need a balustrade and when you need consent" },
+      { href: "/building-code/balustrades", label: "Balustrade height and gap rules" },
+    ],
+    published: "2026-12-29",
+    updated: "2026-12-29",
+  },
+  {
     slug: "low-deck-balustrade-or-consent",
     name: "Low deck? When you need a balustrade and when you need consent",
     title: "Do I Need a Balustrade or Consent for a Low Deck? | NZ",
     description:
-      "From 1 metre a deck needs a balustrade. Over 1.5 metres it needs a building consent. How to measure yours, including on a slope, with a 2025 MBIE ruling.",
+      "From 1 metre a deck needs a balustrade. Over 1.5 metres, building the deck needs a consent too. How to measure yours, including on a slope, with a 2025 MBIE ruling.",
     h1: "Low deck? When you need a balustrade and when you need consent",
     answer:
       "They are two different heights. If someone could fall 1 metre or more from the deck, it needs a balustrade. If they could fall more than 1.5 metres, the deck needs a building consent too. In between, you need the balustrade but usually not the consent.",

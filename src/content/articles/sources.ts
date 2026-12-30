@@ -49,6 +49,59 @@ export const EXEMPT_WORK: Source = {
   url: `${MBIE}/projects-and-consents/building-work-consent-not-required-guidance.pdf`,
 };
 
+export const CONSENT_REVIEW: Source = {
+  label: "Ministry for Regulation, Review to examine building consent exemptions",
+  edition: "6 October 2026",
+  url: "https://www.regulation.govt.nz/news/review-to-examine-building-consent-exemptions/",
+};
+
+export const BRANZ_COAST: Source = {
+  label: "BRANZ Facts, Metal corrosion in New Zealand buildings 1, Corrosion in coastal buildings",
+  edition: "Version 3, April 2021",
+  url: "https://www.branz.co.nz/documents/1207/FS_Metal_Corrosion_1_v3.pdf",
+};
+
+const DULUX_NZ = "https://www.duluxpowders.co.nz";
+const DULUX_READ = "Read 29 December 2026";
+
+/** Which powder coat suits which distance from the sea, what is under warranty, and how to wash it. */
+export const DULUX: Source[] = [
+  { label: "Dulux Powder Coatings, Product range overview", edition: DULUX_READ, url: `${DULUX_NZ}/product-range-overview/` },
+  { label: "Dulux Powder Coatings, Duralloy", edition: DULUX_READ, url: `${DULUX_NZ}/products/duralloy/duralloy-solid/` },
+  { label: "Dulux Powder Coatings, Duralloy +Plus", edition: DULUX_READ, url: `${DULUX_NZ}/products/duralloy-plus/duralloy-plus-solid/` },
+  { label: "Dulux Powder Coatings, Alumi Shield warranty for aluminium", edition: DULUX_READ, url: `${DULUX_NZ}/dulux-alumi-shield-warranty/` },
+  { label: "Dulux Powder Coatings, Warranties", edition: DULUX_READ, url: `${DULUX_NZ}/warranties/` },
+  {
+    label: "Dulux, Care and maintenance of powder coated surfaces, New Zealand (copy on Thermosash's website)",
+    edition: "August 2021",
+    url: "https://thermosash.co.nz/media/u3jfb3sw/dulux_powder_technical_advice_brochure_care-and-maintenance_nz_web_08_21.pdf",
+  },
+];
+
+export const JURALCO_CARE: Source = {
+  label: "Juralco, Balustrade systems care and maintenance",
+  edition: "June 2016",
+  url: "https://www.eboss.co.nz/assets/literature/97/20864/Balustrade-Care-and-Maintenance-sheet.pdf",
+};
+
+export const JURALCO_MANUAL: Source = {
+  label: "Juralco, Stecca balustrade manual (powder coats and distance from high tide)",
+  edition: "July 2026",
+  url: "https://www.eboss.co.nz/assets/literature/97/49043/BA-Stecca-Balustrade-7-26-v1.pdf",
+};
+
+export const UNEX_FRAMELESS: Source = {
+  label: "Unex, Frameless glass balustrades brochure (finish, fixings and warranty)",
+  edition: "May 2026",
+  url: "https://www.eboss.co.nz/assets/literature/312/51683/Unex-Frameless-Glass-Balustrades.pdf",
+};
+
+export const ASSDA_TEA: Source = {
+  label: "Australian Stainless Steel Development Association, Preventing coastal corrosion (tea staining)",
+  edition: "June 2018",
+  url: "https://www.assda.asn.au/blog/141-preventing-coastal-corrosion-tea-staining",
+};
+
 export const determination = (year: number, number: string, about: string, date: string): Source => ({
   label: `MBIE Determination ${year}/${number}, ${about}`,
   edition: date,

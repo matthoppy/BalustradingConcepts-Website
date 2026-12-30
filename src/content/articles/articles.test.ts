@@ -25,6 +25,7 @@ const words = (a: Article) =>
         case "table":
           return [...b.head, ...b.rows.flat()];
         case "diagram":
+        case "photo":
           return [b.caption];
         case "note":
           return [b.title, b.text];
@@ -53,6 +54,7 @@ describe("Building Code guides and blog posts", () => {
     expect(article.description.length).toBeGreaterThan(90);
     expect(article.description.length).toBeLessThanOrEqual(170);
     expect(fs.existsSync(path.resolve("public", `.${article.image.src}`)), article.image.src).toBe(true);
+    for (const b of article.blocks) if (b.kind === "photo") expect(fs.existsSync(path.resolve("public", `.${b.src}`)), b.src).toBe(true);
     expect(article.updated >= article.published).toBe(true);
     // Rules are only worth publishing with the document they came from.
     expect(article.sources.length).toBeGreaterThan(0);
