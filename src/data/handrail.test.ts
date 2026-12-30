@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEND_MARKUP, DEFAULT_DESIGN, PRICE, RULES, USUAL_LANDING, bendCostEach, bendSellEach, checkSize, designFields, geometry, normalise, postCut, postPositions, quote, shownAmounts, sizesNeeded, sizesToCut, type HandrailDesign, type SizeKey } from "./handrail";
+import { BEND_MARKUP, DEFAULT_DESIGN, PRICE, RULES, bendCostEach, bendSellEach, checkSize, designFields, geometry, normalise, postCut, postPositions, quote, shownAmounts, sizesNeeded, sizesOfLanding, sizesToCut, type HandrailDesign, type SizeKey } from "./handrail";
 
 const design = (over: Partial<HandrailDesign> = {}): HandrailDesign => normalise({ ...DEFAULT_DESIGN, ...over });
 const line = (d: HandrailDesign, name: RegExp) => quote(d, geometry(d)).lines.find((l) => name.test(l.name));
@@ -195,7 +195,32 @@ describe("handrail price", () => {
 // Seven steps to a landing and six more, 175 high and 280 deep. One step is 330.19 mm along the slope.
 describe("stairs with a landing", () => {
   const stair = (over: Partial<HandrailDesign> = {}) => design({ place: "landing", risers: 7, risers2: 6, tube: "38", ...over });
+  /** The same with one rail that carries on round the landing. */
+  const round = (over: Partial<HandrailDesign> = {}) => stair({ carry: true, ...over });
   const sum = (list: number[]) => list.reduce((t, n) => t + n, 0);
+
+  it("has no rail on the landing at a home, and one that carries on anywhere else, until the customer says", () => {
+    for (const type of ["wall", "round"] as const) {
+      const rails = (over: Partial<HandrailDesign>) => geometry(stair({ type, ...over })).rails.length;
+      expect(rails({})).toBe(2);
+      expect(rails({ home: true })).toBe(2);
+      expect(rails({ home: false })).toBe(1);
+      expect(rails({ home: true, carry: true })).toBe(1);
+      expect(rails({ home: false, carry: false })).toBe(2);
+      // The flat-top rail does not bend.
+      expect(rails({ type: "vre", home: false })).toBe(2);
+      expect(rails({ type: "wallvre", home: true, carry: true })).toBe(2);
+    }
+  });
+
+  it("adds up a stainless rail for each flight by hand", () => {
+    const d = stair({ home: true });
+    // Rail, brackets, four caps, then two cuts at 4 minutes and seven brackets drilled at 2.
+    const ex = 4.292 * 31 + 7 * 19 + 4 * 7.9 + ((2 * 4 + 7 * 2) / 60) * 65;
+    expect(ex).toBeCloseTo(133.05 + 133 + 31.6 + 23.83, 1);
+    expect(quote(d, geometry(d)).ex).toBeCloseTo(ex, 6);
+    expect(Math.round(quote(d, geometry(d)).total)).toBe(370);
+  });
 
   it("makes a rail for each flight when it is the flat-top, which stops at the landing", () => {
     const g = geometry(stair({ type: "wallvre" }));
@@ -208,7 +233,7 @@ describe("stairs with a landing", () => {
   });
 
   it("carries one rail round the landing: both slopes and the level part between their pitch lines", () => {
-    const g = geometry(stair({ turn: "corner", landing: 2000 }));
+    const g = geometry(round({ turn: "corner", landing1: 900, landing2: 1100 }));
     // The upper pitch line meets the landing one step depth before the first step up.
     expect(g.level).toBe(2000 - 280);
     expect(g.rails).toEqual([Math.round(13 * 330.1893 + 1720)]);
@@ -219,10 +244,18 @@ describe("stairs with a landing", () => {
     expect(g.supports).toBe(7 + 1 + 1);
   });
 
-  it("uses a usual landing until it is measured, and ignores one the rail does not go round", () => {
-    expect(geometry(stair({ turn: "past" })).level).toBe(USUAL_LANDING.past - 280);
-    expect(geometry(stair({ turn: "back" })).level).toBe(4000 - 280);
-    expect(quote(stair({ type: "wallvre", landing: 5000 }), geometry(stair({ type: "wallvre", landing: 5000 }))).total).toBe(quote(stair({ type: "wallvre" }), geometry(stair({ type: "wallvre" }))).total);
+  it("uses a usual side for each one that is not measured", () => {
+    expect(geometry(round({ turn: "past" })).level).toBe(1000 - 280);
+    expect(geometry(round({ turn: "corner" })).level).toBe(2000 - 280);
+    expect(geometry(round({ turn: "back" })).level).toBe(4000 - 280);
+    expect(geometry(round({ turn: "back", landing2: 2400 })).sides).toEqual([1000, 2400, 1000]);
+    // A size left from another kind of landing is not used.
+    expect(geometry(round({ turn: "corner", landing1: 900, landing2: 1100, landing3: 5000 })).sides).toEqual([900, 1100]);
+  });
+
+  it("charges nothing for a landing that has no rail on it, however big", () => {
+    const total = (over: Partial<HandrailDesign>) => quote(stair(over), geometry(stair(over))).total;
+    for (const type of ["wall", "round", "wallvre", "vre"] as const) expect(total({ type, landing1: 3000, landing2: 4000 })).toBe(total({ type }));
   });
 
   it("adds up two flat-top rails by hand", () => {
@@ -235,7 +268,7 @@ describe("stairs with a landing", () => {
   });
 
   it("adds up one stainless rail round a corner by hand", () => {
-    const d = stair({ turn: "corner", landing: 2000 });
+    const d = round({ turn: "corner", landing1: 1000, landing2: 1000 });
     // Four pieces: a slope, a level piece each side of the corner, and a slope. Two angle joints and an elbow.
     const ex = 6.012 * 31 + 9 * 19 + 2 * 7.9 + 2 * 25 + 21.5 + ((4 * 4 + 9 * 2 + 3 * 10) / 60) * 65;
     const q = quote(d, geometry(d));
@@ -246,7 +279,7 @@ describe("stairs with a landing", () => {
   });
 
   it("adds up a coated rail that turns back by hand: four bends, one trip, one joiner", () => {
-    const d = stair({ tube: "44", turn: "back", landing: 3800, rise: 180, going: 270 });
+    const d = round({ tube: "44", turn: "back", landing1: 950, landing2: 1900, landing3: 950, rise: 180, going: 270 });
     const g = geometry(d);
     expect(g.rail).toBe(Math.round(13 * Math.hypot(180, 270) + 3800 - 270));
     // 13 steps at 324.4996 mm is 4218.5, and 3530 level.
@@ -256,7 +289,7 @@ describe("stairs with a landing", () => {
   });
 
   it("adds up a rail on posts round a corner by hand", () => {
-    const d = stair({ type: "round", turn: "corner", landing: 2000 });
+    const d = round({ type: "round", turn: "corner", landing1: 1000, landing2: 1000 });
     const g = geometry(d);
     // On the first tread and the last but one of each flight, then in the middle of each side of the landing.
     expect(g.posts).toEqual([1.5 * 280, 5.5 * 280, 1960 + 500, 1960 + 1500, 3680 + 1.5 * 280, 3680 + 4.5 * 280]);
@@ -273,13 +306,14 @@ describe("stairs with a landing", () => {
 
   it("keeps posts close enough all the way round, and none under a bend", () => {
     for (const turn of ["past", "corner", "back"] as const) {
-      for (const landing of [undefined, 600, 1000, 1500, 2000, 2600, 3800, 4800, 9000]) {
-        const g = geometry(stair({ type: "round", turn, landing }));
+      for (const [landing1, landing2, landing3] of [[], [500, 500, 500], [900, 2000, 900], [1000, 1400, 600], [1550, 3100, 1550], [500, 6000, 3000]]) {
+        const g = geometry(round({ type: "round", turn, landing1, landing2, landing3 }));
         const [lower, upper] = g.flights;
         g.posts.slice(1).forEach((x, i) => expect(x - g.posts[i]).toBeLessThanOrEqual(RULES.postMax + 1e-6));
         expect([...g.posts].sort((a, b) => a - b)).toEqual(g.posts);
-        const long = upper.x + 280 - lower.L;
-        const corners = { past: [], corner: [0.5], back: [0.25, 0.75] }[turn].map((t) => lower.L + long * t);
+        const sides = [landing1 ?? 1000, landing2 ?? (turn === "back" ? 2000 : 1000)];
+        const corners = { past: [], corner: [sides[0]], back: [sides[0], sides[0] + sides[1]] }[turn].map((x) => lower.L + x);
+        expect(upper.x + 280 - lower.L).toBeCloseTo(sum(g.sides), 6);
         for (const corner of corners) for (const x of g.posts) expect(Math.abs(x - corner)).toBeGreaterThan(110);
       }
     }
@@ -288,20 +322,20 @@ describe("stairs with a landing", () => {
   it("costs more the more it turns", () => {
     const all = [...(["38", "44", "51"] as const).map((tube) => ({ type: "wall", tube }) as const), { type: "round" } as const];
     for (const rail of all) {
-      const totals = (["past", "corner", "back"] as const).map((turn) => quote(stair({ ...rail, turn }), geometry(stair({ ...rail, turn }))).total);
+      const totals = (["past", "corner", "back"] as const).map((turn) => quote(round({ ...rail, turn }), geometry(round({ ...rail, turn }))).total);
       expect([...totals].sort((a, b) => a - b)).toEqual(totals);
     }
   });
 
-  it("carries every round rail on round the landing, and gives each flat-top rail its own ends", () => {
+  it("caps one rail that carries on at its two ends, and each separate rail at both of its own", () => {
     for (const type of ["wall", "round"] as const) {
-      const d = stair({ type, shape: "level", start: "return" });
+      const d = round({ type, shape: "level", start: "return" });
       expect(geometry(d).rails).toHaveLength(1);
       expect(line(d, /for a level end/)?.qty).toBe(2);
       // A turned-down end is capped as well.
       expect(line(d, /^End cap/)?.qty).toBe(2);
     }
-    for (const type of ["wallvre", "vre"] as const) {
+    for (const type of ["wall", "round", "wallvre", "vre"] as const) {
       const d = stair({ type });
       expect(geometry(d).rails).toHaveLength(2);
       expect(line(d, /^End cap/)?.qty).toBe(4);
@@ -329,14 +363,20 @@ describe("stairs with a landing", () => {
     const fields = (d: HandrailDesign, assumed: SizeKey[] = []) => designFields(d, geometry(d), quote(d, geometry(d)), assumed);
     const two = fields(stair({ type: "wallvre" }));
     expect(two.handrailMeasured).toBe("7 steps to a landing, then 6 to the top, 175 mm rise, 280 mm going");
-    expect(two.handrailLanding).toBe("The stairs turn one corner. Two rails: each stops at the landing and has these ends");
+    expect(two.handrailLanding).toBe("The stairs turn one corner, to the right on the way up. Two rails, and none on the landing: each stops there and has these ends");
     expect(two.handrailLength).toBe("Lower 2.31 m, upper 1.98 m (4.29 m in all)");
     expect(two.handrailSupports).toBe("7 wall brackets (lower 4, upper 3)");
-    const one = fields(stair({ turn: "corner", install: true }), ["rise", "going", "landing"]);
-    expect(one.handrailLanding).toBe("The stairs turn one corner. One rail carries on round, 2000 mm along the landing, in 4 pieces");
-    expect(fields(stair({ type: "round" })).handrailSupports).toBe("6 posts, cut 933 mm, but 2 on the landing cut 845 mm");
+    expect(two.handrailSite).toBeUndefined();
+    expect(fields(stair({ hand: "left", landing1: 1100, landing2: 1250 })).handrailLanding).toMatch(/to the left on the way up\. Two rails.*these ends\. The landing is 1100 mm to the corner, then 1250 mm to the next step$/);
+    const one = fields(stair({ home: false, landing1: 1100, install: true }), ["rise", "going", "landing2"]);
+    expect(one.handrailLanding).toBe("The stairs turn one corner, to the right on the way up. One rail carries on round, in 4 pieces: 1100 mm to the corner, then 1000 mm to the next step");
+    expect(one.handrailSite).toMatch(/^NOT a home/);
+    expect(fields(stair({ home: true })).handrailSite).toBe("At a home");
+    expect(fields(round({ turn: "back" })).handrailLanding).toMatch(/: 1000 mm to the first corner, 2000 mm to the second, then 1000 mm to the next step$/);
+    expect(fields(round({ type: "round" })).handrailSupports).toBe("6 posts, cut 933 mm, but 2 on the landing cut 845 mm");
     expect(one.handrailChecks).toMatch(/Step size NOT measured: a usual 175 mm rise and 280 mm going/);
-    expect(one.handrailChecks).toMatch(/Landing NOT measured: a usual 2000 mm.*Measure on site/);
+    expect(one.handrailChecks).toMatch(/Landing NOT fully measured: 1100 mm to the corner, then 1000 mm.*Measure on site/);
+    expect(fields(round(), ["landing1", "landing2"]).handrailChecks).toMatch(/Landing NOT measured: 1000 mm to the corner/);
     expect(fields(stair(), ["rise", "going"]).handrailChecks).toMatch(/Get it from the customer before cutting/);
     expect(fields(design()).handrailLanding).toBeUndefined();
   });
@@ -394,8 +434,13 @@ describe("typed measurements", () => {
     expect(sizesToCut(design())).toEqual(["rise", "going"]);
     expect(sizesToCut(design({ measure: "slope" }))).toEqual([]);
     expect(sizesToCut(design({ place: "landing", type: "vre" }))).toEqual(["rise", "going"]);
-    expect(sizesToCut(design({ place: "landing", turn: "corner" }))).toEqual(["rise", "going", "landing"]);
-    expect(sizesToCut(design({ place: "landing", measure: "slope", turn: "back" }))).toEqual(["landing"]);
+    expect(sizesToCut(design({ place: "landing", turn: "corner" }))).toEqual(["rise", "going"]);
+    expect(sizesToCut(design({ place: "landing", turn: "past", carry: true }))).toEqual(["rise", "going", "landing1"]);
+    expect(sizesToCut(design({ place: "landing", turn: "corner", home: false }))).toEqual(["rise", "going", "landing1", "landing2"]);
+    expect(sizesToCut(design({ place: "landing", measure: "slope", turn: "back", carry: true }))).toEqual(["landing1", "landing2", "landing3"]);
+    // Without a rail on it, the landing is only measured to draw it.
+    expect(sizesOfLanding({ place: "landing", turn: "corner" })).toEqual(["landing1", "landing2"]);
+    expect(sizesOfLanding({ place: "stair", turn: "corner" })).toEqual([]);
     expect(sizesToCut(design({ place: "flat" }))).toEqual([]);
   });
 });
@@ -406,7 +451,7 @@ describe("the parts list a customer sees", () => {
       (["straight", "level"] as const).flatMap((shape) =>
         [true, false].flatMap((install) => [
           design({ type, tube, shape, install, start: "return", end: "wall" }),
-          ...(["past", "corner", "back"] as const).map((turn) => design({ type, tube, shape, install, place: "landing", turn })),
+          ...(["past", "corner", "back"] as const).flatMap((turn) => [true, false].map((home) => design({ type, tube, shape, install, place: "landing", turn, home }))),
         ]),
       ),
     ),

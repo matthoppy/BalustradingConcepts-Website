@@ -22,6 +22,7 @@ const ALLOWED = {
   measure: ["steps", "slope"],
   slopeBy: ["angle", "height"],
   turn: ["past", "corner", "back"],
+  hand: ["right", "left"],
   shape: ["straight", "level"],
   tube: ["38", "44", "51"],
   start: ["cap", "return", "wall"],
@@ -41,6 +42,8 @@ export function loadSaved(): Saved {
     const picked: Record<string, unknown> = {};
     for (const [name, values] of Object.entries(ALLOWED)) if ((values as readonly unknown[]).includes(chosen[name])) picked[name] = chosen[name];
     if (typeof chosen.height === "number" && chosen.height >= 900 && chosen.height <= 1000) picked.height = chosen.height;
+    if (typeof chosen.home === "boolean") picked.home = chosen.home;
+    if (typeof chosen.carry === "boolean") picked.carry = chosen.carry;
     if (typeof chosen.install === "boolean") picked.install = chosen.install;
     Object.assign(out.chosen, picked);
     out.fixing = was.fixing === true;

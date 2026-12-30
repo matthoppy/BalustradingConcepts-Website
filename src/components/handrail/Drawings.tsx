@@ -1,5 +1,7 @@
-import { LANDING_SIDES, RULES, carriesOn, isStainless, isVre, onWall, type EndKind, type Flight, type Geometry, type HandrailDesign, type RailType, type SizeKey, type Turn } from "@/data/handrail";
+import { RULES, geometry, carriesOn, isStainless, isVre, onWall, type EndKind, type Flight, type Geometry, type HandrailDesign, type RailType, type SizeKey, type Turn } from "@/data/handrail";
+import { TurnView } from "./TurnView";
 import { NUM_FONT, finish } from "./finish";
+import { bracketSpots, pitchAt, railLines, surfaceAt } from "./layout";
 
 // The Unex VRE rail's shell, 68 × 26, drawn from its section.
 const VRE_SHELL = "M6 25.5q-3.6-.6-4.6-5C-1 10 6 3.2 20 1.7Q34 .4 48 1.7C62 3.2 69 10 66.6 20.5q-1 4.4-4.6 5M6 25.5l1.6-4.2h8.4M62 25.5l-1.6-4.2h-8.4";
@@ -73,8 +75,8 @@ export const RailEndOn = ({ type }: { type: RailType }) => (
   </svg>
 );
 
-/** The side view: the stair or floor, a person for scale, the brackets or posts, the rail and its dimensions. Drawn in millimetres, along the wall, so a landing that turns is opened out flat. `landing` is written on once it is measured. `plain` leaves out the person and the dimensions, for a small picture that only shows the choices. */
-export function SideView({ d, g, bigText = false, plain = false, landing }: { d: HandrailDesign; g: Geometry; bigText?: boolean; plain?: boolean; landing?: number }) {
+/** The side view: the stair or floor, a person for scale, the brackets or posts, the rail and its dimensions. Drawn in millimetres. Stairs that turn at a landing have their own drawing, TurnView. `measured` says whether the length of the landing is the customer's own. `plain` leaves out the person and the dimensions, for a small picture that only shows the choices. */
+export function SideView({ d, g, bigText = false, plain = false, measured = false }: { d: HandrailDesign; g: Geometry; bigText?: boolean; plain?: boolean; measured?: boolean }) {
   const { L, R, ext, flights } = g;
   const H = d.height;
   const vre = isVre(d);
@@ -100,33 +102,11 @@ export function SideView({ d, g, bigText = false, plain = false, landing }: { d:
   const railW = vre ? Math.min(u * 2.4, 58) : d.tube === "38" ? Math.min(u * 2.6, 62) : d.tube === "51" ? Math.min(u * 3.6, 84) : Math.min(u * 3.1, 74);
   const holes = H - RULES.holeDrop; // bracket fixing holes above the pitch line
 
-  /** The pitch line under each separate rail, with the level parts at its ends and on a landing. */
-  const lines: [number, number][][] = [];
-  const over = (f: Flight): [number, number][] => [
-    [f.x, f.y],
-    [f.x + f.L, f.y + f.R],
-  ];
-  const withEnds = (points: [number, number][]): [number, number][] => {
-    const [first, last] = [points[0], points[points.length - 1]];
-    return ext ? [[first[0] - ext, first[1]], ...points, [last[0] + ext, last[1]]] : points;
-  };
-  if (carry) lines.push(withEnds(flights.flatMap(over)));
-  else flights.forEach((f) => lines.push(withEnds(over(f))));
+  const lines = railLines(g);
   const up = H - railW / 2; // centre of the drawn rail above the pitch line; its top is at H
 
-  const pitchY = (x: number) => {
-    let y = 0;
-    for (const f of flights) if (x >= f.x) y = f.y + (f.L ? (f.R * Math.min(x - f.x, f.L)) / f.L : 0);
-    return y;
-  };
-  const surface = (x: number) => {
-    let y = 0;
-    for (const f of flights) {
-      if (x < f.x) break;
-      y = f.y + (x >= f.x + f.L ? f.R : f.steps ? Math.floor((x - f.x) / f.steps.g) * f.steps.r : 0);
-    }
-    return y;
-  };
+  const pitchY = (x: number) => pitchAt(g, x);
+  const surface = (x: number) => surfaceAt(g, x);
 
   // The floors run on past the drawing, for a frame wider than it.
   const far = W * 2;
@@ -141,42 +121,18 @@ export function SideView({ d, g, bigText = false, plain = false, landing }: { d:
 
   const personX = -ext - 720;
 
-  // Where the wall turns at the landing. Two corners are drawn as if the landing is twice as wide as it is deep.
   const landingFrom = flights[0].L;
-  const landingLong = two ? flights[1].x + (flights[1].steps?.g ?? 0) - landingFrom : 0;
-  const folds = !two ? [] : LANDING_SIDES[d.turn].slice(0, -1).map((_, i, sides) => landingFrom + landingLong * sides.slice(0, i + 1).reduce((t, side) => t + side, 0));
+  const landingLong = g.sides.reduce((t, side) => t + side, 0);
 
   // Wall brackets: a round plate on the bracket hole line with a rod up to the rail, square to the rail.
-  const brackets = lines.flatMap((line, which) => {
-    if (!wall) return [];
-    const legs = line.slice(1).map((p, i) => ({ from: line[i], to: p, long: Math.hypot(p[0] - line[i][0], p[1] - line[i][1]) }));
-    const total = legs.reduce((t, leg) => t + leg.long, 0);
-    const n = Math.max(2, g.brackets[which]);
-    const inset = Math.min(150, total / 8);
-    // Joints, bends and corners, along the rail. A bracket stands clear of each.
-    const joints = [...legs.slice(0, -1).map((_, i) => legs.slice(0, i + 1).reduce((t, leg) => t + leg.long, 0)), ...folds.map((x) => x - line[0][0] + legs[0].long - (legs[0].to[0] - legs[0].from[0]))];
-    return Array.from({ length: n }, (_, i) => {
-      let along = inset + ((total - 2 * inset) * i) / (n - 1);
-      const near = joints.find((joint) => Math.abs(joint - along) < 170);
-      if (near !== undefined) along = near + (along < near ? -170 : 170);
-      let leg = legs[0];
-      for (const next of legs) {
-        leg = next;
-        if (along <= next.long || next === legs[legs.length - 1]) break;
-        along -= next.long;
-      }
-      const t = Math.min(1, along / leg.long);
-      const x = leg.from[0] + (leg.to[0] - leg.from[0]) * t;
-      const y = leg.from[1] + (leg.to[1] - leg.from[1]) * t;
-      const angle = Math.atan2(leg.to[1] - leg.from[1], leg.to[0] - leg.from[0]);
-      const arm = n1((up - holes) * Math.cos(angle));
-      return (
-        <g key={`${which}-${i}`} transform={`translate(${X(x)} ${Y(y + up)}) rotate(${n1((-angle * 180) / Math.PI)})`}>
-          <circle cx="0" cy={arm} r={n1(Math.min(u * 2.1, 52))} fill="#9aa0a8" stroke="#5d636c" strokeWidth={u * 0.3} />
-          <path d={`M0 0 v${arm}`} stroke="#5d636c" strokeWidth={n1(Math.min(u * 1.2, 30))} strokeLinecap="round" />
-        </g>
-      );
-    });
+  const brackets = bracketSpots(d, g).map(({ x, y, angle }, i) => {
+    const arm = n1((up - holes) * Math.cos(angle));
+    return (
+      <g key={i} transform={`translate(${X(x)} ${Y(y + up)}) rotate(${n1((-angle * 180) / Math.PI)})`}>
+        <circle cx="0" cy={arm} r={n1(Math.min(u * 2.1, 52))} fill="#9aa0a8" stroke="#5d636c" strokeWidth={u * 0.3} />
+        <path d={`M0 0 v${arm}`} stroke="#5d636c" strokeWidth={n1(Math.min(u * 1.2, 30))} strokeLinecap="round" />
+      </g>
+    );
   });
 
   // Posts: a baseplate, the post, and for a round rail a round stem above the flat post top.
@@ -231,6 +187,7 @@ export function SideView({ d, g, bigText = false, plain = false, landing }: { d:
   const hy1 = hy0 + H;
   const tick = u * 1.6;
   const metres = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
+  const landingSays = measured ? metres(landingLong) : `about ${Number((landingLong / 1000).toFixed(2))} m`;
 
 
   /** The slope of one flight, dimensioned under its steps, and its rail, dimensioned above. */
@@ -268,9 +225,6 @@ export function SideView({ d, g, bigText = false, plain = false, landing }: { d:
   const saysRails = g.rails.length > 1 ? `two handrails, ${metres(g.rails[0])} and ${metres(g.rails[1])} long,` : `the handrail: ${metres(g.rail)} long`;
   return (
     <svg viewBox={`0 0 ${W.toFixed(0)} ${Ht.toFixed(0)}`} role="img" aria-label={`Side view of ${saysRails} with ${g.supports} ${wall ? "wall brackets" : "posts"}`}>
-      {folds.map((x) => (
-        <path key={x} d={`M${X(x)} ${Y(firstFlight.R)} V${Y(firstFlight.R + H + u * 16)}`} stroke="#707a88" strokeWidth={u * 0.5} strokeDasharray={`${u * 3} ${u * 1.6}`} />
-      ))}
       {/* A person gives the stair its scale. */}
       {!plain && (
         <g fill="#b3bbc6">
@@ -281,8 +235,12 @@ export function SideView({ d, g, bigText = false, plain = false, landing }: { d:
       <polygon points={ground.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")} fill="#c9ced6" stroke="#707a88" strokeWidth={u * 0.6} strokeLinejoin="round" />
       {!plain && flights.map(flightWords)}
       {!plain && two && (
-        <text x={X(landingFrom + landingLong / 2)} y={Y(firstFlight.R - small * 1.15)} fontSize={small.toFixed(0)} fontFamily={NUM_FONT} fontWeight="600" fill="#465162" textAnchor="middle">
-          {landing && carry ? fit(`Landing, ${metres(landing)}`, "Landing", landingLong) : "Landing"}
+        <text y={Y(firstFlight.R - small * 1.15)} fontSize={small.toFixed(0)} fontFamily={NUM_FONT} fontWeight="600" fill="#465162" textAnchor="middle">
+          {(fit(`Landing, ${landingSays}`, "", landingLong) ? [`Landing, ${landingSays}`] : ["Landing", landingSays]).map((words, i) => (
+            <tspan key={words} x={X(landingFrom + landingLong / 2)} dy={i ? (small * 1.1).toFixed(0) : 0}>
+              {words}
+            </tspan>
+          ))}
         </text>
       )}
       {brackets}
@@ -296,7 +254,7 @@ export function SideView({ d, g, bigText = false, plain = false, landing }: { d:
       {/* Stainless that goes round a landing is joined where it changes direction. */}
       {carry &&
         isStainless(d) &&
-        [flights[0].L, ...folds, flights[1].x].map((x) => <path key={x} d={`M${X(x)} ${Y(pitchY(x) + up + railW * 0.95)} V${Y(pitchY(x) + up - railW * 0.95)}`} stroke={INK} strokeWidth={n1(Math.min(u * 0.8, 20))} />)}
+        [flights[0].L, flights[1].x].map((x) => <path key={x} d={`M${X(x)} ${Y(pitchY(x) + up + railW * 0.95)} V${Y(pitchY(x) + up - railW * 0.95)}`} stroke={INK} strokeWidth={n1(Math.min(u * 0.8, 20))} />)}
       {lines.map((line, i) => (
         <g key={i}>
           {endMark(d.start, line[0], -1)}
@@ -367,9 +325,8 @@ const INK = "#1b2430";
 
 /*
  * The stair pictures on the first question and the landing question: a small stair seen from above
- * one corner, with its rail. x runs across the first flight, y up it, z up. Boxes are listed from
- * the back to the front, so each is drawn over the ones behind it. Walls are drawn only where they
- * stand behind the stair; a wall in front of it would hide the steps.
+ * one corner, with its rail, turning the same way as TurnView. x runs across the first flight, y up
+ * it, z up. Boxes are listed from the back to the front, so each is drawn over the ones behind it.
  */
 type P3 = [x: number, y: number, z: number];
 type Box = { x: [number, number]; y: [number, number]; z: number };
@@ -379,7 +336,12 @@ const UP = 6;
 const WIDE = 26;
 const N = 4;
 const RAIL_UP = 25;
-const at = ([x, y, z]: P3): [number, number] => [(y - x) * 0.87, -(x + y) * 0.5 - z];
+/** Straight stairs climb to the right. A corner is seen from the right, and stairs that turn back from the left, so that nothing is hidden. */
+const VIEW: Record<"ahead" | "corner" | "back", (p: P3) => [number, number]> = {
+  ahead: ([x, y, z]) => [(y - x) * 0.87, -(x + y) * 0.5 - z],
+  corner: ([x, y, z]) => [(x + y) * 0.87, (x - y) * 0.5 - z],
+  back: ([x, y, z]) => [(x - y) * 0.87, -(x + y) * 0.5 - z],
+};
 
 /** `near` is a wall in front of the stair, drawn see-through. */
 function stairParts(kind: StairKind): { boxes: Box[]; walls: P3[][]; near?: P3[]; rails: P3[][] } {
@@ -408,14 +370,13 @@ function stairParts(kind: StairKind): { boxes: Box[]; walls: P3[][]; near?: P3[]
     };
   }
   const first: P3[] = [[0, 0, RAIL_UP], [0, top, h]];
-  const near: P3[] = [[0, -12, 0], [0, back, 0], [0, back, roof], [0, -12, roof]];
+  const left: P3[] = [[0, -12, 0], [0, back, 0], [0, back, roof], [0, -12, roof]];
   if (kind === "corner") {
     const end = WIDE + N * GO + 12;
-    const upper = Array.from({ length: N }, (_, i): Box => ({ x: [WIDE + i * GO, WIDE + (i + 1) * GO + (i === N - 1 ? 12 : 0)], y: [top, back], z: z + (i + 1) * UP })).reverse();
+    const upper = Array.from({ length: N }, (_, i): Box => ({ x: [WIDE + i * GO, WIDE + (i + 1) * GO + (i === N - 1 ? 12 : 0)], y: [top, back], z: z + (i + 1) * UP }));
     return {
-      boxes: [...upper, { x: [0, WIDE], y: [top, back], z }, ...lower],
-      walls: [[[0, back, 0], [end, back, 0], [end, back, roof], [0, back, roof]]],
-      near,
+      boxes: [{ x: [0, WIDE], y: [top, back], z }, ...lower, ...upper],
+      walls: [[[0, back, 0], [end, back, 0], [end, back, roof], [0, back, roof]], left],
       rails: [[...first, [0, back, h], [WIDE - GO, back, h], [WIDE + (N - 1) * GO, back, h + z]]],
     };
   }
@@ -426,44 +387,47 @@ function stairParts(kind: StairKind): { boxes: Box[]; walls: P3[][]; near?: P3[]
       [[0, back, 0], [2 * WIDE, back, 0], [2 * WIDE, back, roof], [0, back, roof]],
       [[2 * WIDE, back, 0], [2 * WIDE, 0, 0], [2 * WIDE, 0, roof], [2 * WIDE, back, roof]],
     ],
-    near,
+    near: left,
     rails: [[...first, [0, back, h], [2 * WIDE, back, h], [2 * WIDE, top + GO, h], [2 * WIDE, top - (N - 1) * GO, h + z]]],
   };
 }
 
-const face = (points: P3[]) => points.map((p) => at(p).map((v) => v.toFixed(1)).join(" ")).join(" L");
-
-/** A small stair with its rail. `measure` shows the tape run round the landing instead. */
-export function StairArt({ kind, measure = false }: { kind: StairKind; measure?: boolean }) {
+/** A small stair with its rail. `carry` runs the rail round the landing, and not only up each set of steps. */
+export function StairArt({ kind, carry = false, hand = "right" }: { kind: StairKind; carry?: boolean; hand?: HandrailDesign["hand"] }) {
   const { boxes, walls, near, rails } = stairParts(kind);
+  const mirror = hand === "left" && (kind === "corner" || kind === "back") ? -1 : 1;
+  const at = (p: P3): [number, number] => {
+    const [x, y] = VIEW[kind === "corner" || kind === "back" ? kind : "ahead"](p);
+    return [x * mirror, y];
+  };
+  const face = (points: P3[]) => points.map((p) => at(p).map((v) => v.toFixed(1)).join(" ")).join(" L");
+  const lines = kind === "straight" || kind === "flat" || carry ? rails : rails.flatMap((line) => [line.slice(0, 2), line.slice(-2)]);
   const floor: P3[] = [[0, -12, 0], [WIDE, -12, 0], [WIDE, GO, 0], [0, GO, 0]];
-  const all = [...boxes.flatMap(({ x, y, z }) => [at([x[0], y[0], 0]), at([x[0], y[1], 0]), at([x[1], y[0], z]), at([x[1], y[1], z])]), ...[...rails, ...walls, near ?? [], floor].flat().map(at)];
+  const all = [...boxes.flatMap(({ x, y, z }) => [at([x[0], y[0], 0]), at([x[1], y[0], 0]), at([x[0], y[1], 0]), at([x[1], y[0], z]), at([x[1], y[1], z])]), ...[...rails, ...walls, near ?? [], floor].flat().map(at)];
   const xs = all.map(([x]) => x);
   const ys = all.map(([, y]) => y);
   const pad = 5;
   const [x0, x1, y0, y1] = [Math.min(...xs) - pad, Math.max(...xs) + pad, Math.min(...ys) - pad, Math.max(...ys) + pad];
-  const high = N * UP;
-  const back = N * GO + WIDE;
-  const side = kind === "past" ? WIDE - 1 : 1;
-  const tape: P3[] = [[side, N * GO, high], [side, kind === "past" ? back : back - 1, high]];
-  if (kind === "corner") tape.push([WIDE, back - 1, high]);
-  if (kind === "back") tape.push([2 * WIDE - 1, back - 1, high], [2 * WIDE - 1, N * GO, high]);
   return (
     <svg viewBox={[x0, y0, x1 - x0, y1 - y0].map((v) => v.toFixed(1)).join(" ")} aria-hidden="true">
       {walls.map((points, i) => (
         <path key={i} d={`M${face(points)}Z`} fill={i ? "#dfe4ea" : "#e9ecf0"} stroke="#cdd3db" strokeWidth=".8" strokeLinejoin="round" />
       ))}
       {kind !== "flat" && <path d={`M${face(floor)}Z`} fill="#dfe4ea" />}
-      {boxes.map(({ x: [a, b], y: [c, e], z }, i) => (
-        <g key={i} stroke={LINE} strokeWidth=".8" strokeLinejoin="round">
-          <path d={`M${face([[a, c, 0], [a, e, 0], [a, e, z], [a, c, z]])}Z`} fill="#b9c0ca" />
-          <path d={`M${face([[a, c, 0], [b, c, 0], [b, c, z], [a, c, z]])}Z`} fill="#ccd2da" />
-          <path d={`M${face([[a, c, z], [b, c, z], [b, e, z], [a, e, z]])}Z`} fill="#fbfcfd" />
-        </g>
-      ))}
+      {boxes.map(({ x: [a, b], y: [c, e], z }, i) => {
+        const side = kind === "corner" ? b : a;
+        return (
+          <g key={i} stroke={LINE} strokeWidth=".8" strokeLinejoin="round">
+            <path d={`M${face([[side, c, 0], [side, e, 0], [side, e, z], [side, c, z]])}Z`} fill="#b9c0ca" />
+            <path d={`M${face([[a, c, 0], [b, c, 0], [b, c, z], [a, c, z]])}Z`} fill="#ccd2da" />
+            <path d={`M${face([[a, c, z], [b, c, z], [b, e, z], [a, e, z]])}Z`} fill="#fbfcfd" />
+          </g>
+        );
+      })}
       {near && <path d={`M${face(near)}Z`} fill="#8fa0b5" fillOpacity=".16" stroke="#8fa0b5" strokeWidth=".8" strokeLinejoin="round" />}
-      {!measure && rails.map((line, i) => <path key={i} d={`M${face(line)}`} fill="none" stroke={INK} strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" />)}
-      {measure && <path d={`M${face(tape)}`} fill="none" stroke={BLUE} strokeWidth="4" strokeLinejoin="round" />}
+      {lines.map((line, i) => (
+        <path key={i} d={`M${face(line)}`} fill="none" stroke={INK} strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" />
+      ))}
     </svg>
   );
 }
@@ -527,11 +491,101 @@ export function MeasureGuide({ d, keys, active: typing, typed, only }: { d: Hand
     );
   }
 
-  if (first === "landing") {
+  if (first === "landing1") {
+    // The landing from above, with the tape along each side of it that a rail would follow.
+    const W = 340;
+    const flip = d.hand === "left" && d.turn !== "past";
+    const X = (x: number) => (flip ? W - x : x);
+    const [l, t, r, b] = d.turn === "past" ? [96, 40, 244, 130] : d.turn === "corner" ? [40, 30, 200, 170] : [30, 30, 310, 140];
+    const [low, high] = [d.turn === "past" ? 10 : b + 66, d.turn === "corner" ? 330 : d.turn === "past" ? 330 : b + 66];
+    const mid = (l + r) / 2;
+    const rect = (x0: number, y0: number, x1: number, y1: number, paint: string) => <path d={`M${X(x0)} ${y0}H${X(x1)}V${y1}H${X(x0)}Z`} fill={paint} stroke={LINE} strokeWidth="1.4" strokeLinejoin="round" />;
+    /** The edges of the steps, across the way they climb. */
+    const treads = (from: number, to: number, edge: (v: number) => string) => {
+      const n = Math.floor(Math.abs(to - from) / 22);
+      return <path d={Array.from({ length: n }, (_, i) => edge(from + Math.sign(to - from) * 22 * (i + 1))).join("")} stroke={LINE} strokeWidth="1.2" />;
+    };
+    const level = (y0: number, y1: number) => (x: number) => `M${X(x)} ${y0}V${y1}`;
+    const across = (x0: number, x1: number) => (y: number) => `M${X(x0)} ${y}H${X(x1)}`;
+    const gap = 15;
+    const tapes: { key: SizeKey; from: [number, number]; to: [number, number]; name: string; at: [number, number]; anchor: "start" | "middle" | "end" }[] =
+      d.turn === "past"
+        ? [{ key: "landing1", from: [l, t + gap], to: [r, t + gap], name: "Landing", at: [mid, t + gap + 22], anchor: "middle" }]
+        : d.turn === "corner"
+          ? [
+              { key: "landing1", from: [l + gap, b], to: [l + gap, t], name: "To the corner", at: [l + gap + 10, b - 18], anchor: "start" },
+              { key: "landing2", from: [l, t + gap], to: [r, t + gap], name: "After the corner", at: [mid + 12, t + gap + 20], anchor: "middle" },
+            ]
+          : [
+              { key: "landing1", from: [l + gap, b], to: [l + gap, t], name: "First side", at: [l + gap + 10, b - 14], anchor: "start" },
+              { key: "landing2", from: [l, t + gap], to: [r, t + gap], name: "Across the back", at: [mid, t + gap + 20], anchor: "middle" },
+              { key: "landing3", from: [r - gap, t], to: [r - gap, b], name: "Last side", at: [r - gap - 10, b - 14], anchor: "end" },
+            ];
+    const other = { start: "end", middle: "middle", end: "start" } as const;
+    const tape = ({ key, from: [x0, y0], to: [x1, y1] }: (typeof tapes)[number]) => {
+      const end = (x: number, y: number) => (y0 === y1 ? `M${X(x)} ${y - 9}v18` : `M${X(x) - 9} ${y}h18`);
+      return <path key={key} d={`M${X(x0)} ${y0}L${X(x1)} ${y1}${end(x0, y0)}${end(x1, y1)}`} fill="none" stroke={tone(key)} strokeWidth={weight(key) + 0.5} />;
+    };
+    /** A square corner, in from where the two tapes meet. */
+    const square = (x: number, dir: 1 | -1) => (
+      <g key={x}>
+        <path d={`M${X(x + dir * (gap + 15))} ${t + gap}V${t + gap + 15}H${X(x + dir * gap)}`} fill="none" stroke={INK} strokeWidth="1.5" />
+        {only === undefined && (
+          <text x={X(x + dir * (gap + 20))} y={t + gap + 41} fontSize="14" fontWeight="700" fill={INK} textAnchor={(dir === 1) !== flip ? "start" : "end"} fontFamily={NUM_FONT}>
+            90°
+          </text>
+        )}
+      </g>
+    );
+    const walls = d.turn === "past" ? `M10 ${t - 4}H330` : d.turn === "corner" ? `M${X(l - 4)} ${low}V${t - 4}H${X(high)}` : `M${X(l - 4)} ${low}V${t - 4}H${X(r + 4)}V${high}`;
+    const say = (x: number, y: number, words: string) =>
+      only === undefined && (
+        <text x={X(x)} y={y} fontSize="13" fontWeight="600" fill="#465162" textAnchor="middle" fontFamily={NUM_FONT} stroke={FILL} strokeWidth="5" paintOrder="stroke">
+          {words}
+        </text>
+      );
     return (
-      <div role="img" aria-label="Run the tape along the floor where the rail goes, from the front edge of the landing round to the next step up" className="round">
-        <StairArt kind={d.turn} measure />
-      </div>
+      <svg viewBox={`0 ${t - 14} ${W} ${(d.turn === "past" ? b : b + 66) - t + 20}`} role="img" aria-label={d.turn === "past" ? "From above: measure along the landing, from its front edge to the next step up" : `From above: measure each side of the landing where the rail would go, ${d.turn === "corner" ? "up to the corner, then from the corner to the next step up" : "to the first corner, across the back, then back to the next step up"}`}>
+        {d.turn === "past" ? (
+          <>
+            {rect(low, t, l, b, FILL)}
+            {rect(r, t, high, b, FILL)}
+            {treads(l, low, level(t, b))}
+            {treads(r, high, level(t, b))}
+          </>
+        ) : (
+          <>
+            {rect(l, b, d.turn === "corner" ? r : mid - 5, low, FILL)}
+            {treads(b, low, across(l, d.turn === "corner" ? r : mid - 5))}
+            {d.turn === "corner" ? rect(r, t, high, b, FILL) : rect(mid + 5, b, r, high, FILL)}
+            {d.turn === "corner" ? treads(r, high, level(t, b)) : treads(b, high, across(mid + 5, r))}
+          </>
+        )}
+        {rect(l, t, r, b, "#fbfcfd")}
+        {onWall(d) && <path d={walls} fill="none" stroke="#707a88" strokeWidth="8" />}
+        {d.turn !== "past" && square(l, 1)}
+        {d.turn === "back" && square(r, -1)}
+        {[...tapes].sort((a, z) => Number(a.key === active) - Number(z.key === active)).map(tape)}
+        {tapes.map(({ key, at: [x, y], name, anchor }) => (
+          <g key={key}>{text(key, X(x), y, shown(key, name, " mm"), flip ? other[anchor] : anchor)}</g>
+        ))}
+        {d.turn === "past" ? (
+          <>
+            {say(48, b - 12, "Steps up")}
+            {say(287, b - 12, "Steps up")}
+          </>
+        ) : d.turn === "corner" ? (
+          <>
+            {say((l + r) / 2, b + 38, "Steps up to it")}
+            {say(265, b - 16, "Steps after it")}
+          </>
+        ) : (
+          <>
+            {say((l + mid) / 2, b + 38, "Steps up to it")}
+            {say((mid + r) / 2, b + 38, "Steps after it")}
+          </>
+        )}
+      </svg>
     );
   }
 
@@ -541,6 +595,10 @@ export function MeasureGuide({ d, keys, active: typing, typed, only }: { d: Hand
       const n = Number(typed[key]);
       return Number.isInteger(n) && n >= 2 && n <= 40 ? n : undefined;
     };
+    if (landing && d.turn !== "past") {
+      const shown: HandrailDesign = { ...d, measure: "steps", rise: 175, going: 280, risers: said("risers") ?? 7, risers2: said("risers2") ?? 6 };
+      return <TurnView d={shown} g={geometry(shown)} count={[tone("risers"), tone("risers2")]} />;
+    }
     const lower = said("risers") ?? (landing ? (said("risers2") ? 7 : 3) : 5);
     const upper = landing ? (said("risers2") ?? (said("risers") ? 6 : 3)) : 0;
     const all = lower + upper;

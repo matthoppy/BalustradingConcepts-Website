@@ -29,6 +29,7 @@ export const FIELD_LABELS: Record<string, string> = {
   handrailMeasured: 'Measured',
   handrailShape: 'Rail shape',
   handrailLanding: 'At the landing',
+  handrailSite: 'Where the stairs are',
   handrailLength: 'Rail length',
   handrailPitch: 'Pitch',
   handrailSupports: 'Supports',

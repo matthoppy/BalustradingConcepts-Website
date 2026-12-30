@@ -12,7 +12,7 @@
  * - On posts, a round rail sits on a round stem above a flat-topped 50 mm post.
  *
  * Stairs with a landing (Matt, 30 Dec 2026: "include landing as a style") are two flights with the
- * same step size. Either each flight has its own rail, or one round wall rail carries on round the
+ * same step size. Either each flight has its own rail, or one round rail carries on round the
  * landing. Everything is worked out along the wall, as if it were opened out flat.
  */
 
@@ -44,8 +44,20 @@ export interface HandrailDesign {
   /** Height the stair climbs, mm. */
   srise: number;
   turn: Turn;
-  /** Along the landing where the rail goes, from its front edge round to the first step up, mm. Left out until it is measured: see USUAL_LANDING. */
-  landing?: number;
+  /** Whether the stairs are at a home. Only asked where there is a landing, and unset until it is. */
+  home?: boolean;
+  /** One rail that carries on round the landing, or a rail for each flight. Unset until the customer picks: see carriesOn. */
+  carry?: boolean;
+  /** The way the stairs turn at the landing, seen from the bottom. Only for the drawing: it changes no size and no price. */
+  hand: "right" | "left";
+  /**
+   * Each side of the landing along the rail, mm, in the order a rail going up meets them: from its
+   * front edge to the corner, then on to the next corner or the first step up. Left out until
+   * they are measured: see USUAL_LANDING.
+   */
+  landing1?: number;
+  landing2?: number;
+  landing3?: number;
   /** Length of a level rail, mm. */
   flat: number;
   shape: "straight" | "level";
@@ -72,6 +84,7 @@ export const DEFAULT_DESIGN: HandrailDesign = {
   angle: 32,
   srise: 2100,
   turn: "corner",
+  hand: "right",
   flat: 3000,
   shape: "straight",
   tube: "44",
@@ -84,22 +97,31 @@ export const DEFAULT_DESIGN: HandrailDesign = {
 
 /** Corners the wall turns at the landing. */
 export const CORNERS: Record<Turn, number> = { past: 0, corner: 1, back: 2 };
-/** Along the rail at a landing 1 m deep and wide: past it, round one corner, or out, across both flights and back. Used until it is measured, and to draw a landing the rail does not go round. */
-export const USUAL_LANDING: Record<Turn, number> = { past: 1000, corner: 2000, back: 4000 };
+/** The sides of a landing 1 m deep and wide: past it, round one corner, or out, across both flights and back. Used until they are measured. */
+export const USUAL_LANDING: Record<Turn, number[]> = { past: [1000], corner: [1000, 1000], back: [1000, 2000, 1000] };
+type LandingKey = "landing1" | "landing2" | "landing3";
+/** The sides there are to measure. */
+export const LANDING_KEYS: Record<Turn, LandingKey[]> = { past: ["landing1"], corner: ["landing1", "landing2"], back: ["landing1", "landing2", "landing3"] };
+/** Each side of the landing as measured, or a usual one. */
+export const landingSides = (d: HandrailDesign): number[] => LANDING_KEYS[d.turn].map((key, i) => d[key] ?? USUAL_LANDING[d.turn][i]);
 
 export const isStairs = (d: Pick<HandrailDesign, "place">) => d.place !== "flat";
+/** The flat-top rail does not bend, so it always stops at the landing. */
+export const canCarryOn = (d: Pick<HandrailDesign, "place" | "type">) => d.place === "landing" && (d.type === "wall" || d.type === "round");
 /**
- * One rail that carries on round a landing, and is never sold as separate rails where it can do that
- * (Matt, 30 Dec 2026: "by default the handrail will be continuous", "not separate"). D1/AS1 6.0.3
- * requires it on accessible stairs. At home 6.0.1 (comment) only wants it wherever possible, so the
- * page does not say it is required. The flat-top rail does not bend, so it still stops at the landing.
+ * One rail that carries on round a landing. At a home there is no rail on the landing unless the
+ * customer asks for one; anywhere else there is unless they say not (Matt, 30 Dec 2026, once he had
+ * seen what it adds to the price: "go back to have not on the landing by default", "or ask if its
+ * residential"). D1/AS1 6.0.3 requires it on accessible stairs only. For the rest 6.0.1 (comment)
+ * wants it wherever possible, so the page does not say it is required.
  */
-export const carriesOn = (d: Pick<HandrailDesign, "place" | "type">) => d.place === "landing" && (d.type === "wall" || d.type === "round");
+export const carriesOn = (d: Pick<HandrailDesign, "place" | "type" | "home" | "carry">) => canCarryOn(d) && (d.carry ?? d.home === false);
 
 /** The measurements a customer types in. */
-export type SizeKey = "risers" | "risers2" | "rise" | "going" | "slope" | "slope2" | "angle" | "srise" | "landing" | "flat";
+export type SizeKey = "risers" | "risers2" | "rise" | "going" | "slope" | "slope2" | "angle" | "srise" | LandingKey | "flat";
 
 const STEP_COUNT = { min: 2, max: 40, unit: "steps", usual: "Enter 2 to 40 steps." } as const;
+const SIDE = { min: 500, max: 6000, unit: "mm", usual: "Enter 500 to 6,000 mm." } as const;
 const ALONG = { min: 500, max: 12000, unit: "mm", usual: "Enter 500 to 12,000 mm." } as const;
 
 /** What each measurement may be, and the words for one that cannot be right. */
@@ -112,7 +134,9 @@ export const SIZES: Record<SizeKey, { min: number; max: number; unit: "steps" | 
   slope2: ALONG,
   angle: { min: 10, max: 60, unit: "°", usual: "Most stairs are between 20° and 45°." },
   srise: { min: 100, max: 6000, unit: "mm", usual: "Enter 100 to 6,000 mm." },
-  landing: { min: 600, max: 12000, unit: "mm", usual: "Enter 600 to 12,000 mm." },
+  landing1: SIDE,
+  landing2: SIDE,
+  landing3: SIDE,
   flat: { min: 300, max: 20000, unit: "mm", usual: "Enter 300 to 20,000 mm." },
 };
 
@@ -125,10 +149,13 @@ export function sizesNeeded(d: Pick<HandrailDesign, "place" | "measure" | "slope
 }
 
 /** What else we must have before the rail is cut. A customer can send these with the order, or later. */
-export function sizesToCut(d: Pick<HandrailDesign, "place" | "measure" | "type">): SizeKey[] {
+export function sizesToCut(d: Pick<HandrailDesign, "place" | "measure" | "type" | "turn" | "home" | "carry">): SizeKey[] {
   if (d.place === "flat") return [];
-  return [...(d.measure === "steps" ? (["rise", "going"] as const) : []), ...(carriesOn(d) ? (["landing"] as const) : [])];
+  return [...(d.measure === "steps" ? (["rise", "going"] as const) : []), ...(carriesOn(d) ? LANDING_KEYS[d.turn] : [])];
 }
+
+/** The sides of the landing, to draw it as it is. Only cut to where the rail carries on round it. */
+export const sizesOfLanding = (d: Pick<HandrailDesign, "place" | "turn">): SizeKey[] => (d.place === "landing" ? LANDING_KEYS[d.turn] : []);
 
 export interface SizeCheck {
   /** The number to use. Missing when nothing usable has been typed. */
@@ -317,6 +344,8 @@ export interface Geometry {
   slope: number;
   /** Level section at each end of a rail, mm. */
   ext: number;
+  /** Each side of the landing, mm. Empty without one. */
+  sides: number[];
   /** Level rail between the flights when one rail carries on round the landing, mm. */
   level: number;
   /** Length of each separate rail, bottom one first, mm. */
@@ -361,6 +390,7 @@ export function geometry(d: HandrailDesign): Geometry {
   const carry = carriesOn(d);
   let flights: Flight[];
   let level = 0;
+  const sides = d.place === "landing" ? landingSides(d) : [];
   if (d.place === "flat") {
     flights = [{ x: 0, y: 0, L: d.flat, R: 0, steps: null, slope: d.flat }];
   } else if (d.place === "stair") {
@@ -371,8 +401,7 @@ export function geometry(d: HandrailDesign): Geometry {
     const lower = flightFrom(d, d.risers, d.slope, d.srise * share);
     const upper = flightFrom(d, d.risers2, d.slope2, d.srise * (1 - share));
     // The upper pitch line meets the landing one going before the first step up, as it does at the bottom floor.
-    const along = (carry && d.landing) || USUAL_LANDING[d.turn];
-    level = Math.max(0, along - (upper.steps?.g ?? 0));
+    level = Math.max(0, sides.reduce((t, side) => t + side, 0) - (upper.steps?.g ?? 0));
     flights = [lower, { ...upper, x: lower.L + level, y: lower.R }];
   }
   const last = flights[flights.length - 1];
@@ -385,12 +414,12 @@ export function geometry(d: HandrailDesign): Geometry {
   const [first] = flights;
   const pitch = first.R > 0 ? (Math.atan2(first.R, first.L) * 180) / Math.PI : 0;
   const onFlights = onWall(d) ? [] : flights.map((f) => postPositions(f.L, f.steps).map((x) => f.x + x));
-  const onLanding = carry && onFlights.length ? landingPositions(onFlights[0].slice(-1)[0], onFlights[1][0], flights[0].L, d.landing ?? USUAL_LANDING[d.turn], d.turn) : [];
+  const onLanding = carry && onFlights.length ? landingPositions(onFlights[0].slice(-1)[0], onFlights[1][0], flights[0].L, sides) : [];
   const posts = [...(onFlights[0] ?? []), ...onLanding, ...onFlights.slice(1).flat()];
   // A corner needs a bracket on each side of it, so each one adds a bracket.
   const brackets = onWall(d) ? rails.map((mm) => Math.ceil(mm / RULES.bracketMax) + 1 + (carry ? CORNERS[d.turn] : 0)) : [];
   const supports = onWall(d) ? brackets.reduce((t, n) => t + n, 0) : posts.length;
-  return { flights, L, R, steps: first.steps, slope, ext, level: carry ? level : 0, rails, rail, pitch, supports, brackets, posts, landingPosts: onLanding.length };
+  return { flights, L, R, steps: first.steps, slope, ext, sides, level: carry ? level : 0, rails, rail, pitch, supports, brackets, posts, landingPosts: onLanding.length };
 }
 
 /** Posts stand in the centre of a tread: the bottom one on the first tread, the top one the same distance in from the top. */
@@ -414,19 +443,15 @@ export function postPositions(L: number, steps: Steps | null): number[] {
   }
 }
 
-/** How far each side of a landing runs, as a share of its length. A landing that turns back is taken as twice as wide as it is deep. */
-export const LANDING_SIDES: Record<Turn, number[]> = { past: [1], corner: [0.5, 0.5], back: [0.25, 0.5, 0.25] };
-
 /**
  * Posts on a landing that the rail carries on round: none where the posts on the steps are already
  * close enough, otherwise one in the middle of each side, or more on a long one, so that none
  * stands under a bend. `from` and `to` are the posts either side of it, on the steps.
  */
-function landingPositions(from: number, to: number, start: number, long: number, turn: Turn): number[] {
+function landingPositions(from: number, to: number, start: number, sides: number[]): number[] {
   if (to - from <= RULES.postMax) return [];
   let x = start;
-  return LANDING_SIDES[turn].flatMap((share) => {
-    const side = long * share;
+  return sides.flatMap((side) => {
     const n = Math.ceil(side / RULES.postMax);
     const at = Array.from({ length: n }, (_, i) => x + (side * (i + 0.5)) / n);
     x += side;
@@ -583,13 +608,22 @@ export function measuredText(d: HandrailDesign): string {
 const TURN_NAME: Record<Turn, string> = { past: "The stairs go straight on", corner: "The stairs turn one corner", back: "The stairs turn back on themselves" };
 const metresText = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
 
+/** The sides of the landing in words, in the order a rail going up meets them. */
+export function landingText(d: HandrailDesign): string {
+  const [a, b, c] = landingSides(d);
+  if (d.turn === "past") return `${a} mm along the landing`;
+  if (d.turn === "corner") return `${a} mm to the corner, then ${b} mm to the next step`;
+  return `${a} mm to the first corner, ${b} mm to the second, then ${c} mm to the next step`;
+}
+
 /** What was not measured and is a usual size for now, in words, for the office. */
 export function assumedText(d: HandrailDesign, assumed: SizeKey[]): string[] {
   const out: string[] = [];
   const then = d.install ? "Measure on site." : "Get it from the customer before cutting.";
   const steps = assumed.filter((key) => key === "rise" || key === "going").map((key) => (key === "rise" ? `${d.rise} mm rise` : `${d.going} mm going`));
   if (steps.length) out.push(`Step size NOT measured: a usual ${steps.join(" and ")} was used. ${then}`);
-  if (assumed.includes("landing")) out.push(`Landing NOT measured: a usual ${USUAL_LANDING[d.turn]} mm along the rail was used. ${then}`);
+  const guessed = LANDING_KEYS[d.turn].filter((key) => assumed.includes(key)).length;
+  if (guessed) out.push(`Landing NOT ${guessed < LANDING_KEYS[d.turn].length ? "fully " : ""}measured: ${landingText(d)} was used, with usual sizes where there were none. ${then}`);
   return out;
 }
 
@@ -605,7 +639,8 @@ export function designFields(d: HandrailDesign, g: Geometry, q: Quote, assumed: 
     handrailRail: rail,
     handrailMeasured: measuredText(d),
     handrailShape: isStairs(d) ? (d.shape === "level" ? "Level ends top and bottom" : "Straight") : "Level",
-    ...(d.place === "landing" ? { handrailLanding: `${TURN_NAME[d.turn]}. ${carriesOn(d) ? `One rail carries on round, ${d.landing ?? USUAL_LANDING[d.turn]} mm along the landing, in ${q.pieces} pieces` : "Two rails: each stops at the landing and has these ends"}` } : {}),
+    ...(d.place === "landing" ? { handrailLanding: `${TURN_NAME[d.turn]}${d.turn === "past" ? "" : `, to the ${d.hand} on the way up`}. ${carriesOn(d) ? `One rail carries on round, in ${q.pieces} pieces: ${landingText(d)}` : `Two rails, and none on the landing: each stops there and has these ends${LANDING_KEYS[d.turn].every((key) => d[key]) ? `. The landing is ${landingText(d)}` : ""}`}` } : {}),
+    ...(d.place === "landing" && d.home !== undefined ? { handrailSite: d.home ? "At a home" : "NOT a home: a public place or workplace. Check what the Building Code needs" } : {}),
     handrailLength: g.rails.length > 1 ? `Lower ${metresText(g.rails[0])}, upper ${metresText(g.rails[1])} (${metresText(g.rail)} in all)` : metresText(g.rail),
     handrailPitch: g.R > 0 ? `${g.pitch.toFixed(1)}°` : "Level",
     handrailSupports: `${g.supports} ${onWall(d) ? "wall brackets" : `posts, cut ${postCut(d, g)} mm${g.landingPosts ? `, but ${g.landingPosts} on the landing cut ${postCut(d, g, true)} mm` : ""}`}${onWall(d) && g.rails.length > 1 ? ` (lower ${g.brackets[0]}, upper ${g.brackets[1]})` : ""}`,

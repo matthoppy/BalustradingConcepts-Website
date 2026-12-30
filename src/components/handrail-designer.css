@@ -61,6 +61,7 @@
 .hrd .q b { font-family: var(--num); font-size: 21px; font-weight: 600; }
 .hrd .hint { color: var(--soft); font-size: 14px; margin: 14px 0 0; }
 .hrd .hint.flush { margin-top: 0; }
+.hrd .hint.between { margin: 18px 0 12px; }
 .hrd .hint a, .hrd .link { color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .hrd .link { background: none; border: 0; padding: 10px 0; font-size: 14.5px; text-align: left; }
 
@@ -105,9 +106,6 @@
 
 /* Measuring. */
 .hrd #hr-sizes > .guide { border: 1px solid var(--line); }
-.hrd .guide .round { padding: 10px; }
-.hrd .guide .round svg { height: 210px; }
-.hrd .size .mini .round svg { height: auto; }
 /* A size that can wait, in a panel of its own so it does not look like one that is needed. */
 .hrd .extra { margin-top: 18px; padding: 14px 14px 4px; background: var(--tint); }
 .hrd .extra h3 { margin: 0 0 2px; font-size: 17px; font-weight: 700; }
@@ -196,6 +194,8 @@
 .hrd .stage > svg { overflow: visible; display: block; width: 100%; height: auto; max-height: max(260px, min(56vh, calc(100vh - var(--nav) - 430px))); }
 .hrd .profile { position: absolute; top: 10px; left: 10px; width: clamp(118px, 21%, 180px); background: var(--paper); border: 1px solid var(--ink); padding: 6px 8px 8px; }
 /* Under a stair there is only solid drawing, so the section sits there, clear of the rail and the person. */
+/* Stairs that turn stand taller than they are wide, so they get more of the height. */
+.hrd .stage.turns > svg { max-height: max(280px, min(60vh, calc(100vh - var(--nav) - 340px))); }
 .hrd .stage.climbs .profile { top: auto; left: auto; right: 10px; bottom: 10px; width: 128px; }
 .hrd .stage.climbs .profile h3 { display: none; }
 .hrd .profile h3 { margin: 0; font-size: 11.5px; font-weight: 600; color: var(--soft); }

@@ -197,31 +197,72 @@ describe("the handrail designer", () => {
     expect(sent().message).toMatch(/Step size NOT measured/);
   });
 
-  it("prices stairs with a landing as one rail that goes round it", async () => {
-    const { sent } = catchOrder();
+  /** Stairs with a landing and a corner, seven steps and six more, up to the style. */
+  const landing = (home: RegExp) => {
     open();
     fireEvent.click(screen.getByRole("button", { name: /Landing, then a corner/ }));
     onWall();
+    next();
+    // Whether it is a home changes what they start with, so it is asked and never assumed.
+    expect(heading()).toBe("Where is it going?");
+    expect(screen.getByText(/Pick yes or no to carry on/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: home }));
     next();
     next();
     expect(screen.getAllByText("Fill this in to carry on.")).toHaveLength(2);
     type(/Steps up to the landing/, "7");
     type(/Steps after the landing/, "6");
+  };
+  const chosen = (name: RegExp) => screen.getByRole("button", { name }).getAttribute("aria-pressed");
+
+  it("starts a home with no rail on the landing, and lets them have one that goes round it", async () => {
+    const { sent } = catchOrder();
+    landing(/^Yes, a home/);
     next();
     fireEvent.click(screen.getByRole("button", { name: /Stainless, slim/ }));
-    expect(screen.getByText(/One rail carries on round the landing without a break\. It comes in 4 pieces/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /A rail for each set of steps/ })).not.toBeInTheDocument();
+    expect(chosen(/None on the landing/)).toBe("true");
+    expect(screen.getAllByText("$370").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /One rail, all the way.*4 pieces/ }));
+    expect(chosen(/One rail, all the way/)).toBe("true");
     expect(screen.getAllByText("$591").length).toBeGreaterThan(0);
     next();
-    // The step and the landing are both still to be measured.
+    // The step and each side of the landing are still to be measured.
     details();
     oneStep();
-    type(/Length round the landing/, "2000");
+    type(/Landing, up to the corner/, "1100");
+    type(/Landing, after the corner/, "900");
     order();
     await waitFor(() => expect(screen.getByText("Thanks")).toBeInTheDocument());
-    expect(sent().fields.handrailLanding).toMatch(/one corner\. One rail carries on round, 2000 mm along the landing/);
+    expect(sent().fields.handrailLanding).toMatch(/One rail carries on round, in 4 pieces: 1100 mm to the corner, then 900 mm to the next step/);
+    expect(sent().fields.handrailSite).toBe("At a home");
     expect(sent().message).toMatch(/At the landing: The stairs turn one corner/);
     expect(sent().fields.handrailPrice).toMatch(/^\$591 incl\. GST/);
+  });
+
+  it("starts anywhere else with one rail that goes round the landing", () => {
+    landing(/^No, a public place/);
+    next();
+    expect(chosen(/One rail, all the way/)).toBe("true");
+    // The flat-top rail has no choice to make.
+    fireEvent.click(screen.getByRole("button", { name: /^Flat-top rail/ }));
+    expect(screen.queryByRole("button", { name: /One rail, all the way/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/The flat-top rail can't bend/)).toBeInTheDocument();
+  });
+
+  it("draws the corner, with each side of the landing as it is measured", () => {
+    landing(/^Yes, a home/);
+    const drawing = () => screen.getByRole("img", { name: /The stairs climb to a landing and turn/ });
+    expect(drawing().getAttribute("aria-label")).toMatch(/a 90 degree corner to the right/);
+    expect(within(drawing()).getByText("90°")).toBeInTheDocument();
+    expect(within(drawing()).getAllByText("about 1 m")).toHaveLength(2);
+    type(/Landing, up to the corner/, "1100");
+    expect(within(drawing()).getByText("1.10 m")).toBeInTheDocument();
+    expect(within(drawing()).getAllByText("about 1 m")).toHaveLength(1);
+    type(/Landing, after the corner/, "1250");
+    expect(within(drawing()).getByText("1.25 m")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mine turn left" }));
+    expect(drawing().getAttribute("aria-label")).toMatch(/a 90 degree corner to the left/);
+    expect(screen.getByRole("button", { name: "Mine turn right" })).toBeInTheDocument();
   });
 
   it("asks for the steps again when the kind of stair changes, because the first count stops at the landing", () => {
@@ -229,6 +270,7 @@ describe("the handrail designer", () => {
     count();
     fireEvent.click(within(screen.getByRole("navigation", { name: "Steps" })).getByRole("button", { name: /Stairs/ }));
     fireEvent.click(screen.getByRole("button", { name: /Landing, then straight on/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Yes, a home/ }));
     next();
     expect(screen.getByLabelText(/Steps up to the landing/)).toHaveValue("");
   });
