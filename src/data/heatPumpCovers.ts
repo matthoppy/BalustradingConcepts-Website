@@ -4,10 +4,8 @@
 // unit sizes; anything else is made to measure.
 // Size codes: HP<width>-<height> plus L (Louvre) or S (Slat), e.g. HP1100-875L.
 
-/** Range name for our heat pump covers (Matt, 13 Dec 2026). */
-export const RANGE_NAME = "AirScreen";
+// The covers go by their style names only, Louvre and Slat (Matt, 30 Dec 2026).
 export const RANGE_TAGLINE = "Designed to conceal. Engineered to breathe.";
-export const rangeStyleName = (styleName: string) => `${RANGE_NAME} ${styleName}`;
 
 export interface CoverStyle {
   name: string;
@@ -114,7 +112,7 @@ export const sizesByStyle: Record<string, CoverSize[]> = {
 };
 
 export const sizeLabel = (styleName: string, size: CoverSize) =>
-  `${rangeStyleName(styleName)} ${size.name} (${size.code}) — ${size.width} x ${size.depth} x ${size.height} mm`;
+  `${styleName} ${size.name} (${size.code}) — ${size.width} x ${size.depth} x ${size.height} mm`;
 
 // Representative Dulux powdercoat colours (hex values indicative only —
 // final colour confirmed from physical swatches at quote stage).
