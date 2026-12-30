@@ -6,10 +6,13 @@ import {
   PRICES_CONFIRMED,
   RULES,
   SIZES,
+  canCarryOn,
+  carriesOn,
   checkSize,
   designFields,
   geometry,
   isStainless,
+  isStairs,
   isVre,
   mayNeedBarrier,
   barrierNote,
@@ -20,22 +23,24 @@ import {
   quote,
   shownAmounts,
   sizesNeeded,
+  sizesToCut,
   type Colour,
   type EndKind,
   type HandrailDesign,
   type RailType,
   type SizeKey,
   type Tube,
+  type Turn,
 } from "@/data/handrail";
-import { EndArt, MeasureGuide, PlaceArt, RailEndOn, RailProfile, ShapeArt, SideView } from "./handrail/Drawings";
+import { EndArt, MeasureGuide, RailEndOn, RailProfile, ShapeArt, SideView, StairArt, type StairKind } from "./handrail/Drawings";
 import { COLOUR, SATIN, finish } from "./handrail/finish";
-import { clearSaved, fresh, loadSaved, save, type Saved } from "./handrail/saved";
+import { clearSaved, fresh, loadSaved, save, type Saved, type Typed } from "./handrail/saved";
 import "./handrail-designer.css";
 
 const TURNSTILE_SITE_KEY = "0x4AAAAAADOAJJhmHWvuf7PX";
 
 /** One question at a time. The number in the address (?step=2) follows, so the phone's back button goes back a question. */
-const STEPS = ["Where", "Measure", "Style", "Ends", "Order"] as const;
+const STEPS = ["Stairs", "Size", "Style", "Order"] as const;
 const LAST = STEPS.length;
 
 /**
@@ -78,21 +83,46 @@ const ENDS: { kind: EndKind; name: string; text: string }[] = [
   { kind: "wall", name: "Into a wall", text: "Fixes to a wall at the end" },
 ];
 
+/** The first question. A landing is picked with the way the stairs go from it, so every drawing after this is of the right stairs. */
+const PLACES: { place: HandrailDesign["place"]; turn?: Turn; name: string; art: StairKind }[] = [
+  { place: "stair", name: "Straight stairs", art: "straight" },
+  { place: "landing", turn: "past", name: "Landing, then straight on", art: "past" },
+  { place: "landing", turn: "corner", name: "Landing, then a corner", art: "corner" },
+  { place: "landing", turn: "back", name: "Landing, then back again", art: "back" },
+  { place: "flat", name: "On the level, no steps", art: "flat" },
+];
+
 /** What each measurement is called, and how to take it. */
-const SIZE_WORDS: Record<SizeKey, { name: string; how: string; eg: string }> = {
+interface SizeWords {
+  name: string;
+  how: string;
+  eg: string;
+}
+const SIZE_WORDS: Record<SizeKey, SizeWords> = {
   risers: { name: "How many steps?", how: "Count every step up, including the last one onto the top floor.", eg: "13" },
+  risers2: { name: "Steps after the landing", how: "Start again at one, up to and including the last one onto the top floor.", eg: "6" },
   rise: { name: "Height of one step", how: "From the top of one step to the top of the next.", eg: "175" },
   going: { name: "Depth of one step", how: "From the front edge of one step to the front edge of the next, held level.", eg: "280" },
   slope: { name: "Length along the steps", how: "Hold the tape at the edge of the top floor. Run it straight down over the front edges of the steps until it touches the bottom floor.", eg: "4000" },
+  slope2: { name: "Length along the upper steps", how: "The same again, from the edge of the top floor down to the landing.", eg: "2000" },
   angle: { name: "Angle of the stairs", how: "Lay a straight board down the front edges of the steps. Put a phone on it with its level app open, or an angle finder.", eg: "32" },
   srise: { name: "Height of the stairs", how: "Straight up, from the bottom floor to the top floor.", eg: "2100" },
+  landing: { name: "Length round the landing", how: "Run the tape along the wall at floor level, from the front edge of the landing round to the next step up.", eg: "2000" },
   flat: { name: "Length of the rail", how: "From where the rail starts to where it stops.", eg: "3000" },
 };
+/** The same measurements on stairs with a landing, where the first set of steps stops at the landing. */
+const LANDING_WORDS: Partial<Record<SizeKey, SizeWords>> = {
+  risers: { name: "Steps up to the landing", how: "Count every step up, including the last one onto the landing.", eg: "7" },
+  slope: { name: "Length along the lower steps", how: "Hold the tape at the front edge of the landing. Run it straight down over the front edges of the steps until it touches the bottom floor.", eg: "2300" },
+};
+
+/** The stair drawn and priced before anything is typed. */
+const TYPICAL: Record<HandrailDesign["place"], Partial<HandrailDesign>> = { stair: {}, landing: { risers: 7, risers2: 6, slope: 2300, slope2: 2000 }, flat: {} };
 
 const metres = (mm: number) => `${(Math.round(mm / 10) / 100).toFixed(2)} m`;
 
-/** A choice shown as a picture, with either the whole price of the handrail if it is picked, or what it adds. */
-function Option({ on, onPick, title, text, price, extra, children, className = "" }: { on: boolean; onPick: () => void; title: string; text?: string; price?: number; extra?: number; children?: ReactNode; className?: string }) {
+/** A choice shown as a picture, with the whole price of the handrail if it is picked. */
+function Option({ on, onPick, title, text, price, children, className = "" }: { on: boolean; onPick: () => void; title: string; text?: string; price?: number; children?: ReactNode; className?: string }) {
   return (
     <button type="button" className={`card ${className}`} aria-pressed={on} onClick={onPick}>
       {children}
@@ -101,7 +131,6 @@ function Option({ on, onPick, title, text, price, extra, children, className = "
         {text && <small>{text}</small>}
       </span>
       {price !== undefined && <span className="cost">{money(price)}</span>}
-      {extra !== undefined && <span className="cost">{Math.round(extra) === 0 ? "No extra" : `${extra < 0 ? "−" : "+"}${money(Math.abs(extra))}`}</span>}
     </button>
   );
 }
@@ -121,36 +150,40 @@ function useNarrow(query: string) {
 }
 
 const HandrailDesigner = () => {
-  const [{ chosen, typed, fixing }, setState] = useState<Saved>(loadSaved);
+  const [{ chosen, typed, placed, fixing }, setState] = useState<Saved>(loadSaved);
   const set = (change: Partial<HandrailDesign>) => setState((was) => ({ ...was, chosen: { ...was.chosen, ...change } }));
-  useEffect(() => save({ chosen, typed, fixing }), [chosen, typed, fixing]);
+  useEffect(() => save({ chosen, typed, placed, fixing }), [chosen, typed, placed, fixing]);
 
-  // Until every measurement is in, the drawing and the price are for a typical stair and say so.
+  // Until the steps are counted, the drawing and the price are for a typical stair and say so. From then
+  // on it is the customer's own stair, on usual steps until they measure one of theirs.
   const needed = sizesNeeded(chosen);
-  const checks = Object.fromEntries(needed.map((key) => [key, checkSize(key, typed[key] ?? "")])) as Partial<Record<SizeKey, ReturnType<typeof checkSize>>>;
-  const measured = needed.every((key) => checks[key]?.value !== undefined);
+  const toCut = sizesToCut(normalise(chosen));
+  const checks = Object.fromEntries([...needed, ...toCut].map((key) => [key, checkSize(key, typed[key] ?? "")])) as Partial<Record<SizeKey, ReturnType<typeof checkSize>>>;
+  const known = (key: SizeKey) => checks[key]?.value !== undefined;
+  const measured = needed.every(known);
+  const assumed = toCut.filter((key) => !known(key));
+  const exact = measured && assumed.length === 0;
   const d = useMemo(() => {
     const sizes: Partial<Record<SizeKey, number>> = {};
-    for (const key of sizesNeeded(chosen)) {
+    const must = sizesNeeded(chosen);
+    for (const key of [...must, ...sizesToCut(normalise(chosen))]) {
       const { value } = checkSize(key, typed[key] ?? "");
       if (value !== undefined) sizes[key] = value;
     }
-    const all = sizesNeeded(chosen).every((key) => sizes[key] !== undefined);
-    return normalise(all ? { ...chosen, ...sizes } : chosen);
+    return normalise(must.every((key) => sizes[key] !== undefined) ? { ...chosen, ...sizes } : { ...chosen, ...TYPICAL[chosen.place] });
   }, [chosen, typed]);
   const g = useMemo(() => geometry(d), [d]);
   const q = useMemo(() => quote(d, g), [d, g]);
-  const totalWith = (change: Partial<HandrailDesign>) => {
+  const quoteWith = (change: Partial<HandrailDesign>) => {
     const other = normalise({ ...d, ...change });
-    return quote(other, geometry(other)).total;
+    return quote(other, geometry(other));
   };
-
-  /** What a choice adds to the plainest version of the same thing. */
-  const extraFor = (change: Partial<HandrailDesign>, plain: Partial<HandrailDesign>) => totalWith(change) - totalWith(plain);
+  const totalWith = (change: Partial<HandrailDesign>) => quoteWith(change).total;
 
   const vre = isVre(d);
   const wall = onWall(d);
-  const stairs = d.place === "stair";
+  const stairs = isStairs(d);
+  const landing = d.place === "landing";
   const railFor = (onTheWall: boolean, flatTop: boolean): RailType => (onTheWall ? (flatTop ? "wallvre" : "wall") : flatTop ? "vre" : "round");
   const [fill, edge] = finish(d);
 
@@ -158,7 +191,7 @@ const HandrailDesigner = () => {
   const phone = useNarrow("(max-width: 599px)");
 
   const [params, setParams] = useSearchParams();
-  const reach = !fixing ? 1 : measured ? LAST : 2;
+  const reach = !placed || !fixing ? 1 : measured ? LAST : 2;
   const step = Math.min(Math.max(1, Math.round(Number(params.get("step"))) || 1), reach);
   const go = (to: number) => setParams(to === 1 ? {} : { step: String(to) });
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -170,26 +203,55 @@ const HandrailDesigner = () => {
     headingRef.current?.focus({ preventScroll: true });
   }, [step]);
 
+  // The sizes still to come when the last step opens stay on it once they are filled in, to be seen and changed.
+  // The landing is only ever asked here, once it is known that the rail goes round it.
+  const [cutKeys, setCutKeys] = useState<SizeKey[]>([]);
+  const [cutStep, setCutStep] = useState(0);
+  if (cutStep !== step) {
+    setCutStep(step);
+    setCutKeys(step === LAST ? toCut.filter((key) => key === "landing" || !known(key)) : []);
+  }
+
   // A measurement is only questioned once the customer has left it, or tried to carry on.
   const [left, setLeft] = useState<Partial<Record<SizeKey, boolean>>>({});
   const [active, setActive] = useState<SizeKey | null>(null);
   const type = (key: SizeKey, text: string) => setState((was) => ({ ...was, typed: { ...was.typed, [key]: text } }));
+  // A count or length that stops at a landing is not the one that goes to the top floor, and a landing
+  // measured round a corner is not one measured straight past, so those are asked again.
+  const goingTo = (place: HandrailDesign["place"], turn: Turn = chosen.turn) => {
+    const again: Typed = {};
+    if (place !== chosen.place && place !== "flat" && chosen.place !== "flat") Object.assign(again, { risers: "", slope: "" });
+    if (turn !== chosen.turn) again.landing = "";
+    setState((was) => ({ ...was, placed: true, chosen: { ...was.chosen, place, turn }, typed: { ...was.typed, ...again } }));
+    setLeft({});
+  };
   // Wall or posts changes the whole handrail, so it is asked and never assumed.
   const [skipped, setSkipped] = useState(false);
   const fixTo = (onTheWall: boolean) => setState((was) => ({ ...was, fixing: true, chosen: { ...was.chosen, type: railFor(onTheWall, vre) } }));
+  /** Points out measurements that are missing or cannot be right, and goes to the first. */
+  const ask = (keys: SizeKey[]) => {
+    setLeft((was) => ({ ...was, ...Object.fromEntries(keys.map((key) => [key, true])) }));
+    const input = document.getElementById(`hr-${keys[0]}`);
+    input?.focus({ preventScroll: true });
+    // Once the message under it is there, bring the question, its box and the message into view together.
+    // The step size may have been folded away, and only takes the cursor once it is open.
+    requestAnimationFrame(() => {
+      if (document.activeElement !== input) input?.focus({ preventScroll: true });
+      input?.closest(".size")?.scrollIntoView?.({ block: "center" });
+    });
+  };
   const next = () => {
-    if (step === 1 && !fixing) {
+    if (step === 1 && !(placed && fixing)) {
       setSkipped(true);
-      requestAnimationFrame(() => document.getElementById("hr-fixing")?.scrollIntoView?.({ block: "center" }));
+      requestAnimationFrame(() => document.getElementById(placed ? "hr-fixing" : "hr-place")?.scrollIntoView?.({ block: "center" }));
       return;
     }
-    if (step === 2 && !measured) {
-      setLeft(Object.fromEntries(needed.map((key) => [key, true])));
-      const first = needed.find((key) => checks[key]?.value === undefined);
-      const input = document.getElementById(`hr-${first}`);
-      input?.focus({ preventScroll: true });
-      // Once the message under it is there, bring the question, its box and the message into view together.
-      requestAnimationFrame(() => input?.closest(".size")?.scrollIntoView?.({ block: "center" }));
+    // What is on this screen and either missing or not possible.
+    const here = step === 2 ? [...needed, ...toCut.filter((key) => key !== "landing")] : [];
+    const wrong = here.filter((key) => !known(key) && (needed.includes(key) || checks[key]?.problem));
+    if (wrong.length) {
+      if (wrong[0] === "rise" || wrong[0] === "going") setTape(true);
+      ask(wrong);
       return;
     }
     go(step + 1);
@@ -212,22 +274,25 @@ const HandrailDesigner = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const action = d.install ? "Book a site measure" : "Order this handrail";
+  const action = d.install ? "Book a site measure" : "Send my order";
 
   const send = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const impossible = assumed.filter((key) => checks[key]?.problem);
+    if (impossible.length) {
+      ask(impossible);
+      return;
+    }
     if (!captcha) {
       toast({ title: "One moment", description: "Wait for the security check above the button to finish, then try again.", variant: "destructive" });
       return;
     }
     const form = new FormData(event.currentTarget);
     const field = (name: string) => String(form.get(name) ?? "").trim();
-    const design = designFields(d, g, q);
+    const design = designFields(d, g, q, assumed);
     const fields: Record<string, string> = {
       ...design,
       siteAddress: field("siteAddress"),
-      siteSuburb: field("siteSuburb"),
-      sitePostcode: field("sitePostcode"),
       otherNotes: field("otherNotes"),
     };
     const message = [
@@ -240,6 +305,7 @@ const HandrailDesigner = () => {
       `Rail: ${design.handrailType} (${design.handrailRail})`,
       `Measured: ${design.handrailMeasured}`,
       `Shape: ${design.handrailShape}`,
+      ...(design.handrailLanding ? [`At the landing: ${design.handrailLanding}`] : []),
       `Rail length: ${design.handrailLength}, pitch ${design.handrailPitch}`,
       `Supports: ${design.handrailSupports}`,
       `Ends: ${design.handrailEnds}`,
@@ -252,7 +318,7 @@ const HandrailDesigner = () => {
       ...(barrier && !d.install ? ["Customer ticked: the drop is under 1 m, or there is already a barrier."] : []),
       `Price shown: ${design.handrailPrice}`,
       "",
-      `${d.install ? "Site" : "Delivery"} address: ${[fields.siteAddress, fields.siteSuburb, fields.sitePostcode].filter(Boolean).join(", ") || "N/A"}`,
+      `${d.install ? "Site" : "Delivery"} address: ${fields.siteAddress || "N/A"}`,
       `Notes: ${fields.otherNotes || "N/A"}`,
     ].join("\n");
 
@@ -291,17 +357,27 @@ const HandrailDesigner = () => {
     }
   };
 
+  const stepMeasured = known("rise") && known("going");
+  /** Nothing about the steps is a guess. */
+  const sized = measured && (!stairs || d.measure === "slope" || stepMeasured);
+  const stepText = stepMeasured ? `each ${d.rise} mm high and ${d.going} mm deep` : "usual size";
+  const angleText = d.slopeBy === "angle" ? `at ${d.angle}°` : `climbing ${metres(d.srise)}`;
   const sizeText = !stairs
     ? `${metres(d.flat)} long`
     : d.measure === "steps"
-      ? `${d.risers} steps, each ${d.rise} mm high and ${d.going} mm deep`
-      : d.slopeBy === "angle"
-        ? `${metres(d.slope)} along the steps, at ${d.angle}°`
-        : `${metres(d.slope)} along the steps, climbing ${metres(d.srise)}`;
+      ? `${landing ? `${d.risers} steps, a landing, then ${d.risers2} steps` : `${d.risers} steps`}, ${stepText}`
+      : `${landing ? `${metres(d.slope)} along the lower steps and ${metres(d.slope2)} along the upper` : `${metres(d.slope)} along the steps`}, ${angleText}`;
+  const landingText = carriesOn(d) && d.landing && known("landing") ? `. The wall at the landing is ${d.landing} mm` : "";
   const finishName = isStainless(d) ? `satin stainless, ${d.tube} mm` : `${d.colour} powder coated aluminium`;
   const endName = (kind: EndKind) => ENDS.find((e) => e.kind === kind)?.name.toLowerCase();
-  const [startName, stopName] = stairs ? ["Bottom end", "Top end"] : ["Left end", "Right end"];
-  const priceName = !measured ? (stairs ? "A typical stair" : "A typical 3 m rail") : PRICES_CONFIRMED ? "Your price" : "Example price";
+  const [startName, stopName] = !stairs ? ["Left end", "Right end"] : g.rails.length > 1 ? ["Bottom of each rail", "Top of each rail"] : ["Bottom end", "Top end"];
+  const priceName = !measured ? (landing ? "A typical landing stair" : stairs ? "A typical stair" : "A typical 3 m rail") : !exact ? "Close to" : "Your price";
+
+  const [tape, setTape] = useState(() => Boolean(typed.rise || typed.going));
+  // The usual ends and height suit most people, so they are folded away.
+  const [more, setMore] = useState(false);
+  const SAME_ENDS: Record<EndKind, string> = { cap: "Plain ends", return: "Turned-down ends", wall: "Both ends into a wall" };
+  const endsText = `${d.start === d.end ? SAME_ENDS[d.start] : `${startName} ${endName(d.start)}, ${stopName.toLowerCase()} ${endName(d.end)}`}${stairs && d.shape === "level" ? ", level top and bottom" : ""}, ${d.height} mm high`;
 
   const barrier = mayNeedBarrier(d, g);
   const notes = measured && q.notes.length > 0 && (
@@ -312,24 +388,38 @@ const HandrailDesigner = () => {
     </ul>
   );
 
-  const amounts = shownAmounts(q);
-  const sheet = (
-    <div className="sheet">
-      <div className={wall ? "stage wall" : "stage"}>
-        <SideView d={d} g={g} bigText={phone} />
-        {!measured && <p className="example">{stairs ? "A typical stair. Yours is drawn here once you measure it." : "A typical rail. Yours is drawn here once you measure it."}</p>}
-        <div className="profile">
-          <h3>The rail, cut through</h3>
-          <RailProfile d={d} />
-        </div>
+  // What the drawing is of, until it is exactly their stair.
+  const caption = [
+    !measured ? (stairs ? "A typical stair. Count your steps to see yours." : "A typical rail. Yours is drawn here once you measure it.") : !exact ? (!sized ? "Your step count, with steps of a usual size." : "Your steps, with a landing of a usual size.") : "",
+    landing && d.turn !== "past" ? `The stairs turn at ${d.turn === "back" ? "each" : "the"} dashed line. They are drawn opened out flat.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const drawing = (withProfile: boolean) => (
+    <>
+      <div className={`stage${wall ? " wall" : ""}${stairs ? " climbs" : ""}`}>
+        <SideView d={d} g={g} bigText={phone} landing={known("landing") ? d.landing : undefined} />
+        {withProfile && (
+          <div className="profile">
+            <h3>The rail, cut through</h3>
+            <RailProfile d={d} />
+          </div>
+        )}
       </div>
+      {caption && <p className="example">{caption}</p>}
+    </>
+  );
+
+  const amounts = shownAmounts(q);
+  const breakdown = (
+    <>
       <dl className="facts">
         <div>
-          <dt>Rail length</dt>
-          <dd>{metres(g.rail)}</dd>
+          <dt>{g.rails.length > 1 ? "Two rails" : "Rail length"}</dt>
+          <dd>{g.rails.length > 1 ? `${g.rails.map((mm) => (mm / 1000).toFixed(2)).join(" + ")} m` : metres(g.rail)}</dd>
         </div>
         <div>
-          <dt>Stair angle</dt>
+          <dt>{stairs ? "Stair angle" : "The rail runs"}</dt>
           <dd>{g.R > 0 ? `${g.pitch.toFixed(1)}°` : "Level"}</dd>
         </div>
         <div>
@@ -366,18 +456,93 @@ const HandrailDesigner = () => {
           {!d.install && <div className="sub">Delivery is not included. We confirm it with you.</div>}
         </div>
       </div>
-    </div>
+    </>
   );
 
-  // Why an end that needs a bend costs what it does, and the cheaper way.
-  const bends = d.type === "wall" && !isStainless(d) && (
+  // Why a rail that turns costs what it does in each material, and the cheaper way.
+  const turns = d.type === "wall" && (carriesOn(d) || (stairs && d.shape === "level") || d.start === "return" || d.end === "return");
+  const bends = turns && (
     <p className="hint">
-      Coated aluminium has to go out to be bent, so level and turned-down ends cost more.{" "}
-      <button type="button" className="link" onClick={() => go(3)}>
-        They cost less in stainless
-      </button>
-      .
+      Black, silver and white are aluminium, which goes out to be bent. Stainless uses ready-made corner pieces, so it costs less.
+      {!isStainless(d) && (
+        <>
+          {" "}
+          <button type="button" className="link" onClick={() => set({ tube: "38" })}>
+            Switch to stainless
+          </button>{" "}
+          for {money(totalWith({ tube: "38" }))}.
+        </>
+      )}
     </p>
+  );
+  // A second way to measure the same stair, so a slip in either one shows up.
+  const tapeCheck = sized && (
+    <>
+      <h3>Does this look right?</h3>
+      <p>
+        {!stairs
+          ? `A level rail, ${metres(d.flat)} long.`
+          : d.measure === "steps"
+            ? `Check it with your tape. From the edge of the ${landing ? "landing" : "top floor"}, straight down over the front edges of the steps to the bottom floor, should be close to ${metres(g.flights[0].slope)}.${landing ? ` From the top floor down to the landing should be close to ${metres(g.flights[1].slope)}.` : ""} If not, check your count and your step size.`
+            : `By these numbers your stairs climb ${metres(g.R)} from floor to floor. If that isn't close, measure again.`}
+      </p>
+    </>
+  );
+
+  /** A box for each measurement, with how to take it. On a phone each has its own small picture, unless `mini` is off. */
+  const sizeBoxes = (keys: SizeKey[], { form, mini = true }: { form?: string; mini?: boolean } = {}) =>
+    keys.map((key) => {
+      const words = (landing && LANDING_WORDS[key]) || SIZE_WORDS[key];
+      const check = checks[key];
+      const wrong = left[key] ? (check?.problem ?? (check?.value === undefined ? "Fill this in to carry on." : undefined)) : undefined;
+      return (
+        <div className={wrong ? "size wrong" : "size"} key={key}>
+          {phone && mini && (
+            <div className="mini" aria-hidden="true">
+              <MeasureGuide d={d} keys={keys} active={active} typed={typed} only={key} />
+            </div>
+          )}
+          <label htmlFor={`hr-${key}`}>
+            <b>{words.name}</b>
+            <small>{words.how}</small>
+          </label>
+          <div className="box">
+            <input
+              id={`hr-${key}`}
+              type="text"
+              inputMode={SIZES[key].unit === "steps" ? "numeric" : "decimal"}
+              autoComplete="off"
+              form={form}
+              placeholder={`e.g. ${words.eg}`}
+              value={typed[key] ?? ""}
+              aria-invalid={Boolean(wrong)}
+              aria-describedby={wrong ? `hr-${key}-wrong` : undefined}
+              onChange={(e) => type(key, e.target.value)}
+              onFocus={() => setActive(key)}
+              onBlur={() => {
+                setActive(null);
+                if ((typed[key] ?? "").trim() !== "") setLeft((was) => ({ ...was, [key]: true }));
+              }}
+            />
+            <span>{SIZES[key].unit}</span>
+          </div>
+          {wrong && (
+            <p className="problem" id={`hr-${key}-wrong`} role="alert">
+              {wrong}{" "}
+              {check?.fix !== undefined && (
+                <button type="button" onClick={() => type(key, String(check.fix))}>
+                  Use {check.fix} mm
+                </button>
+              )}
+            </p>
+          )}
+        </div>
+      );
+    });
+  const guide = (keys: SizeKey[]) => (
+    <div className="guide">
+      <MeasureGuide d={d} keys={keys} active={active} typed={typed} />
+    </div>
   );
 
   const heading = (text: string, lede?: string) => (
@@ -394,9 +559,9 @@ const HandrailDesigner = () => {
       <div className="steps">
         <header className="top">
           <h1>Design your handrail</h1>
-          <p className="lede">Five short questions. You see the drawing and the price as you go.</p>
-          {!PRICES_CONFIRMED && <p className="proto">Preview. Prices are examples until supplier costs are confirmed.</p>}
+          <p className="lede">Count your steps, pick a look and see your price.</p>
         </header>
+        {!PRICES_CONFIRMED && <p className="proto">Preview. Prices are examples until supplier costs are confirmed.</p>}
 
         <nav className="track" aria-label="Steps">
           <ol>
@@ -411,13 +576,13 @@ const HandrailDesigner = () => {
           </ol>
         </nav>
 
-        {narrow && step === 4 && (
+        {narrow && step === 3 && (
           <div className="peek" aria-hidden="true">
             <SideView d={d} g={g} plain />
             <dl>
-              <dt>Long</dt>
+              <dt>{g.rails.length > 1 ? "Two rails" : "Rail"}</dt>
               <dd>{metres(g.rail)}</dd>
-              <dt>High</dt>
+              <dt>Height</dt>
               <dd>{d.height} mm</dd>
             </dl>
           </div>
@@ -426,23 +591,24 @@ const HandrailDesigner = () => {
         {step === 1 && (
           <section className="step">
             {heading("Where is it going?")}
-            <div className="cards two" role="group" aria-label="Where is it going?">
-              <Option on={stairs} onPick={() => set({ place: "stair" })} title="On stairs" text="Inside or outside, any number of steps">
-                <PlaceArt place="stair" />
-              </Option>
-              <Option on={!stairs} onPick={() => set({ place: "flat" })} title="On the level" text="A hallway, landing or path">
-                <PlaceArt place="flat" />
-              </Option>
+            <div id="hr-place" className="cards three places" role="group" aria-label="Where is it going?">
+              {PLACES.map(({ place, turn, name, art }) => (
+                <Option key={art} on={placed && chosen.place === place && (turn === undefined || chosen.turn === turn)} onPick={() => goingTo(place, turn)} title={name}>
+                  <StairArt kind={art} />
+                </Option>
+              ))}
+              <div className="card other">
+                <b>Something else?</b>
+                <small>
+                  Curved stairs, a ramp, two landings? Ring <a href="tel:+6498288858">09 828 8858</a> or <Link to="/contact">send a photo</Link>.
+                </small>
+              </div>
             </div>
-            <div className="aside">
-              <img src="/images/handrails/job-1709.webp" alt="" width={1100} height={825} />
-              <p>
-                <b>A turn, a landing or a ramp?</b>
-                <span>
-                  We price those for you. Ring <a href="tel:+6498288858">09 828 8858</a> or <Link to="/contact">send us a photo</Link>.
-                </span>
+            {!placed && skipped && (
+              <p className="warn" role="alert">
+                Pick the one most like yours to carry on.
               </p>
-            </div>
+            )}
 
             <h3 className="q">What will it fix to?</h3>
             <div id="hr-fixing" className="cards two" role="group" aria-label="What will it fix to?">
@@ -468,19 +634,11 @@ const HandrailDesigner = () => {
 
         {step === 2 && (
           <section className="step">
-            {heading(stairs ? "Measure your stairs" : "Measure the length", "You need a tape measure. If you have to go and find one, your design is still here on this device when you come back.")}
-            {stairs && (
-              <div className="tabs" role="group" aria-label="How to measure">
-                <button type="button" aria-pressed={d.measure === "steps"} onClick={() => set({ measure: "steps" })}>
-                  <b>Measure one step</b>
-                  <small>The easy way</small>
-                </button>
-                <button type="button" aria-pressed={d.measure === "slope"} onClick={() => set({ measure: "slope" })}>
-                  <b>Measure the slope</b>
-                  <small>With a phone level</small>
-                </button>
-              </div>
-            )}
+            {!stairs
+              ? heading("Measure the length")
+              : d.measure === "steps"
+                ? heading("Count your steps", "That's enough for a price. No tape measure needed yet.")
+                : heading("Measure along the slope", "You need a tape measure, and a phone or an angle finder.")}
             <form
               id="hr-sizes"
               noValidate
@@ -489,80 +647,49 @@ const HandrailDesigner = () => {
                 next();
               }}
             >
-              {!phone && (
-                <div className="guide">
-                  <MeasureGuide d={d} active={active} typed={typed} />
-                </div>
+              {stairs && d.measure === "steps" ? (
+                <>
+                  {guide(needed)}
+                  {sizeBoxes(needed, { mini: false })}
+                  <details className="more" open={tape} onToggle={(e) => setTape(e.currentTarget.open)}>
+                    <summary>
+                      <b>Got a tape measure? Add your step size</b>
+                      <small>{stepMeasured ? stepText.replace("each", "Each step") : "Optional. Until then we use a usual step, 175 mm high and 280 mm deep"}</small>
+                    </summary>
+                    {!phone && guide(["rise", "going"])}
+                    {sizeBoxes(["rise", "going"])}
+                  </details>
+                </>
+              ) : (
+                <>
+                  {!phone && guide(needed)}
+                  {sizeBoxes(needed)}
+                </>
               )}
-              {needed.map((key) => {
-                const words = SIZE_WORDS[key];
-                const check = checks[key];
-                const wrong = left[key] ? (check?.problem ?? (check?.value === undefined ? "Fill this in to carry on." : undefined)) : undefined;
-                return (
-                  <div className={wrong ? "size wrong" : "size"} key={key}>
-                    {phone && (
-                      <div className="mini" aria-hidden="true">
-                        <MeasureGuide d={d} active={active} typed={typed} only={key} />
-                      </div>
-                    )}
-                    <label htmlFor={`hr-${key}`}>
-                      <b>{words.name}</b>
-                      <small>{words.how}</small>
-                    </label>
-                    <div className="box">
-                      <input
-                        id={`hr-${key}`}
-                        type="text"
-                        inputMode={key === "risers" ? "numeric" : "decimal"}
-                        autoComplete="off"
-                        placeholder={`e.g. ${words.eg}`}
-                        value={typed[key] ?? ""}
-                        aria-invalid={Boolean(wrong)}
-                        aria-describedby={wrong ? `hr-${key}-wrong` : undefined}
-                        onChange={(e) => type(key, e.target.value)}
-                        onFocus={() => setActive(key)}
-                        onBlur={() => {
-                          setActive(null);
-                          if ((typed[key] ?? "").trim() !== "") setLeft((was) => ({ ...was, [key]: true }));
-                        }}
-                      />
-                      <span>{SIZES[key].unit}</span>
-                    </div>
-                    {wrong && (
-                      <p className="problem" id={`hr-${key}-wrong`} role="alert">
-                        {wrong}{" "}
-                        {check?.fix !== undefined && (
-                          <button type="button" onClick={() => type(key, String(check.fix))}>
-                            Use {check.fix} mm
-                          </button>
-                        )}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
             </form>
-            {stairs && d.measure === "slope" && (
-              <button type="button" className="link" onClick={() => set({ slopeBy: d.slopeBy === "angle" ? "height" : "angle" })}>
-                {d.slopeBy === "angle" ? "I don't know the angle. I'll measure the height." : "I'll use the angle instead."}
-              </button>
-            )}
-            {measured && (
-              <div className="check" role="status">
-                <h3>Does this look right?</h3>
-                <p>
-                  {!stairs
-                    ? `A level rail, ${metres(d.flat)} long.`
-                    : d.measure === "steps"
-                      ? `Check it with your tape. From the edge of the top floor, straight down over the front edges of the steps to the bottom floor, should be close to ${metres(g.slope)}. If it isn't, count the steps again.`
-                      : `By these numbers your stairs climb ${metres(g.R)} from floor to floor. If that isn't close, measure again.`}
-                </p>
-                {narrow && (
-                  <div className={wall ? "stage wall" : "stage"}>
-                    <SideView d={d} g={g} bigText={phone} />
-                  </div>
+            {stairs && (
+              <div className="ways">
+                {d.measure === "slope" && (
+                  <button type="button" className="link" onClick={() => set({ slopeBy: d.slopeBy === "angle" ? "height" : "angle" })}>
+                    {d.slopeBy === "angle" ? "I don't know the angle. I'll measure the height." : "I'll use the angle instead."}
+                  </button>
                 )}
+                <button type="button" className="link" onClick={() => set({ measure: d.measure === "steps" ? "slope" : "steps" })}>
+                  {d.measure === "steps" ? "I'd rather measure along the slope" : "I'd rather count the steps"}
+                </button>
+              </div>
+            )}
+            {sized && (
+              <div className="check" role="status">
+                {tapeCheck}
+                {narrow && (!stairs || d.measure === "slope") && drawing(false)}
                 {narrow && notes}
+              </div>
+            )}
+            {/* On a phone the notes are under the drawing, which comes later. This one cannot wait. */}
+            {narrow && measured && !sized && barrier && (
+              <div className="warn">
+                <p>{barrierNote(g)}</p>
               </div>
             )}
           </section>
@@ -570,17 +697,48 @@ const HandrailDesigner = () => {
 
         {step === 3 && (
           <section className="step">
-            {heading("Choose the style", "The price on each one is for your whole handrail.")}
+            {heading("Choose the style", "Each price is for your whole handrail.")}
             <div className="cards two" role="group" aria-label="Rail shape">
               {[false, true].map((flatTop) => {
                 const rail = railFor(wall, flatTop);
                 return (
-                  <Option key={rail} className="type" on={d.type === rail} onPick={() => set({ type: rail })} title={flatTop ? "Flat-top rail" : "Round rail"} text={flatTop ? `Wider, 68 mm across.${wall ? " The rail and its brackets cost more" : ""}` : "Easy to wrap a hand around"} price={totalWith({ type: rail })}>
+                  <Option key={rail} className="type" on={d.type === rail} onPick={() => set({ type: rail })} title={flatTop ? "Flat-top rail" : "Round rail"} text={flatTop ? `Wider, 68 mm across.${carriesOn(d) ? " Two rails, as it can't bend round the landing" : wall ? " The rail and its brackets cost more" : ""}` : "Easy to wrap a hand around"} price={totalWith({ type: rail })}>
                     <RailEndOn type={rail} />
                   </Option>
                 );
               })}
             </div>
+
+            {landing && (
+              <>
+                <h3 className="q">At the landing</h3>
+                {canCarryOn(d) ? (
+                  <>
+                    <div className="cards two landings" role="group" aria-label="At the landing">
+                      {[false, true].map((carry) => {
+                        const { pieces } = quoteWith({ carry });
+                        return (
+                          <Option key={String(carry)} on={d.carry === carry} onPick={() => set({ carry })} title={carry ? "One rail, all the way" : "A rail for each set of steps"} text={carry ? `Comes in ${pieces} pieces that join together` : "The simplest to fit"} price={quoteWith({ carry }).total}>
+                            <StairArt kind={d.turn} carry={carry} />
+                          </Option>
+                        );
+                      })}
+                    </div>
+                    <p className="hint">The Building Code guide prefers one rail without a break, wherever it can be done.</p>
+                  </>
+                ) : (
+                  <p className="hint flush">
+                    {wall ? "The flat-top rail can't bend, so there is one for each set of steps. A round rail can go all the way." : "There is a rail for each set of steps."}
+                    {!wall && (
+                      <>
+                        {" "}
+                        Want one that goes all the way? Ring <a href="tel:+6498288858">09 828 8858</a>.
+                      </>
+                    )}
+                  </p>
+                )}
+              </>
+            )}
 
             <h3 className="q">{d.type === "wall" ? "Colour and material" : "Colour"}</h3>
             <div className="list" role="group" aria-label="Colour and material">
@@ -595,37 +753,24 @@ const HandrailDesigner = () => {
                 );
               })}
             </div>
+            {bends}
 
-            {photos.length > 0 && (
-              <>
-                <h3 className="q">Ones we've made</h3>
-                <div className="jobs">
-                  {photos.map((p) => (
-                    <button key={p.file} type="button" onClick={() => setZoomed(p)} aria-label={`Enlarge photo: ${p.alt}`}>
-                      <img src={photoUrl(p)} alt={p.alt} loading="lazy" width={p.portrait ? 825 : 1100} height={p.portrait ? 1100 : 825} />
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </section>
-        )}
-
-        {step === 4 && (
-          <section className="step">
-            {heading("Ends and height", "We've picked the usual. Change what you like, or carry on.")}
+            <details className="more" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
+              <summary>
+                <b>Ends and height</b>
+                <small>{endsText}</small>
+              </summary>
             {stairs && (
               <>
                 <h3 className="q first">How should it run?</h3>
                 <div className="cards two" role="group" aria-label="How should it run?">
-                  <Option on={d.shape === "straight"} onPick={() => set({ shape: "straight" })} title="Straight" text="Follows the stairs" extra={0}>
+                  <Option on={d.shape === "straight"} onPick={() => set({ shape: "straight" })} title="Straight" text="Follows the stairs" price={totalWith({ shape: "straight" })}>
                     <ShapeArt shape="straight" stroke={fill} edge={edge} />
                   </Option>
-                  <Option on={d.shape === "level"} onPick={() => set({ shape: "level" })} title="Level ends" text={`Runs level for ${RULES.ext} mm, top and bottom`} extra={extraFor({ shape: "level" }, { shape: "straight" })}>
+                  <Option on={d.shape === "level"} onPick={() => set({ shape: "level" })} title="Level ends" text={`Runs level for ${RULES.ext} mm, top and bottom`} price={totalWith({ shape: "level" })}>
                     <ShapeArt shape="level" stroke={fill} edge={edge} />
                   </Option>
                 </div>
-                {bends}
               </>
             )}
             {(
@@ -638,7 +783,7 @@ const HandrailDesigner = () => {
                 <h3 className={stairs || which === "end" ? "q" : "q first"}>{name}</h3>
                 <div className={vre ? "cards two ends" : "cards three ends"} role="group" aria-label={name}>
                   {ENDS.filter((e) => !(vre && e.kind === "return")).map((e) => (
-                    <Option key={e.kind} on={d[which] === e.kind} onPick={() => set({ [which]: e.kind })} title={e.name} text={e.text} extra={extraFor({ [which]: e.kind }, { [which]: "cap" })}>
+                    <Option key={e.kind} on={d[which] === e.kind} onPick={() => set({ [which]: e.kind })} title={e.name} text={e.text} price={totalWith({ [which]: e.kind })}>
                       <EndArt kind={e.kind} left={which === "start"} stroke={fill} edge={edge} />
                     </Option>
                   ))}
@@ -646,7 +791,6 @@ const HandrailDesigner = () => {
               </div>
             ))}
 
-            {!stairs && bends}
 
             <h3 className="q">
               <label htmlFor="hr-height">
@@ -668,26 +812,57 @@ const HandrailDesigner = () => {
                 </>
               )}
             </p>
+            </details>
+
+            {photos.length > 0 && (
+              <>
+                <h3 className="q">Ones we've made</h3>
+                <div className="jobs">
+                  {photos.map((p) => (
+                    <button key={p.file} type="button" onClick={() => setZoomed(p)} aria-label={`Enlarge photo: ${p.alt}`}>
+                      <img src={photoUrl(p)} alt={p.alt} loading="lazy" width={p.portrait ? 825 : 1100} height={p.portrait ? 1100 : 825} />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </section>
         )}
 
-        {step === 5 && (
+        {step === LAST && (
           <section className="step">
             {heading("Check and order")}
+            {narrow && <div className="yours">{drawing(false)}</div>}
             <h3 className="q first">Who's fitting it?</h3>
             <div className="cards two" role="group" aria-label="Who's fitting it?">
               <Option on={!d.install} onPick={() => set({ install: false })} title="I'll fit it" text="It comes cut and drilled, with fixings and instructions" price={totalWith({ install: false })} />
-              <Option on={d.install} onPick={() => set({ install: true })} title="Fit it for me" text="Auckland only. We measure on site, then confirm the price" price={totalWith({ install: true })} />
+              <Option on={d.install} onPick={() => set({ install: true })} title="Fit it for me" text="Auckland only. We measure on site and confirm the price" price={totalWith({ install: true })} />
             </div>
+
+            {!d.install && cutKeys.length > 0 && (
+              <div className="extra">
+                <h3>{cutKeys.length > 2 ? "Measure one step and the landing" : cutKeys[0] === "landing" ? "Measure the landing" : "Measure one step"}</h3>
+                <p>We check this with you before we cut anything. No tape measure handy? Leave it, and we'll ask.</p>
+                {[cutKeys.filter((key) => key !== "landing"), cutKeys.filter((key) => key === "landing")].map(
+                  (keys) =>
+                    keys.length > 0 && (
+                      <div key={keys[0]}>
+                        {!phone && guide(keys)}
+                        {sizeBoxes(keys, { form: "hr-order" })}
+                      </div>
+                    ),
+                )}
+                {exact && cutKeys.includes("rise") && <div className="check">{tapeCheck}</div>}
+              </div>
+            )}
 
             <h3 className="q">Your handrail</h3>
             <dl className="summary">
               {(
                 [
-                  [1, "Where", `${stairs ? "Stairs" : "Level"}, ${wall ? "on a wall" : "on posts"}`],
-                  [2, "Size", sizeText],
-                  [3, "Style", `${vre ? "Flat-top" : "Round"}, ${finishName}`],
-                  [4, "Ends", `${stairs ? `${d.shape === "level" ? "Level ends" : "Straight"}. ` : ""}${startName.replace(" end", "")} ${endName(d.start)}, ${stopName.replace(" end", "").toLowerCase()} ${endName(d.end)}. ${d.height} mm high`],
+                  [1, "Where", `${PLACES.find((p) => p.place === d.place && (p.turn === undefined || p.turn === d.turn))?.name.replace(", no steps", "")}, ${wall ? "on a wall" : "on posts"}`],
+                  [2, "Size", `${sizeText}${landingText}`],
+                  [3, "Style", `${vre ? "Flat-top" : "Round"}, ${finishName}.${landing ? ` ${carriesOn(d) ? `One rail all the way, in ${q.pieces} pieces` : "A rail for each set of steps"}.` : ""} ${endsText}`],
                 ] as const
               ).map(([to, name, text]) => (
                 <div key={name}>
@@ -703,8 +878,8 @@ const HandrailDesigner = () => {
             </dl>
             {narrow && (
               <details className="more">
-                <summary>See the drawing and what you get</summary>
-                {sheet}
+                <summary>See what you get</summary>
+                <div className="sheet">{breakdown}</div>
               </details>
             )}
 
@@ -741,15 +916,7 @@ const HandrailDesigner = () => {
                 </label>
                 <label className="f wide" htmlFor="hr-address">
                   {d.install ? "Site address" : "Delivery address"}
-                  <input id="hr-address" name="siteAddress" type="text" required autoComplete="street-address" />
-                </label>
-                <label className="f" htmlFor="hr-suburb">
-                  Suburb
-                  <input id="hr-suburb" name="siteSuburb" type="text" autoComplete="address-level2" />
-                </label>
-                <label className="f" htmlFor="hr-postcode">
-                  Postcode
-                  <input id="hr-postcode" name="sitePostcode" type="text" inputMode="numeric" autoComplete="postal-code" />
+                  <input id="hr-address" name="siteAddress" type="text" required autoComplete="street-address" placeholder="Street, suburb and postcode" />
                 </label>
                 <label className="f wide" htmlFor="hr-notes">
                   Anything we should know? (optional)
@@ -809,7 +976,14 @@ const HandrailDesigner = () => {
         </button>
       )}
 
-      {!narrow && <div className="view">{sheet}</div>}
+      {!narrow && (
+        <div className="view">
+          <div className="sheet">
+            {drawing(true)}
+            {breakdown}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

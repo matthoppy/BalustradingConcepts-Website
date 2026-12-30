@@ -10,15 +10,18 @@ export type Typed = Partial<Record<SizeKey, string>>;
 export interface Saved {
   chosen: HandrailDesign;
   typed: Typed;
+  /** True once a kind of stair has been picked. */
+  placed: boolean;
   /** True once wall or posts has been picked. */
   fixing: boolean;
 }
 
 const ALLOWED = {
   type: ["wall", "wallvre", "round", "vre"],
-  place: ["stair", "flat"],
+  place: ["stair", "landing", "flat"],
   measure: ["steps", "slope"],
   slopeBy: ["angle", "height"],
+  turn: ["past", "corner", "back"],
   shape: ["straight", "level"],
   tube: ["38", "44", "51"],
   start: ["cap", "return", "wall"],
@@ -26,21 +29,23 @@ const ALLOWED = {
   colour: ["black", "silver", "white"],
 } as const;
 
-export const fresh = (): Saved => ({ chosen: { ...DEFAULT_DESIGN }, typed: {}, fixing: false });
+export const fresh = (): Saved => ({ chosen: { ...DEFAULT_DESIGN }, typed: {}, placed: false, fixing: false });
 
 /** What was saved, taking only values the designer still offers. */
 export function loadSaved(): Saved {
   const out = fresh();
   try {
-    const was = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as { chosen?: Record<string, unknown>; typed?: Record<string, unknown>; fixing?: unknown } | null;
+    const was = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as { chosen?: Record<string, unknown>; typed?: Record<string, unknown>; placed?: unknown; fixing?: unknown } | null;
     if (!was) return out;
     const chosen = was.chosen ?? {};
     const picked: Record<string, unknown> = {};
     for (const [name, values] of Object.entries(ALLOWED)) if ((values as readonly unknown[]).includes(chosen[name])) picked[name] = chosen[name];
     if (typeof chosen.height === "number" && chosen.height >= 900 && chosen.height <= 1000) picked.height = chosen.height;
     if (typeof chosen.install === "boolean") picked.install = chosen.install;
+    if (typeof chosen.carry === "boolean") picked.carry = chosen.carry;
     Object.assign(out.chosen, picked);
     out.fixing = was.fixing === true;
+    out.placed = was.placed === true || out.fixing;
     for (const key of Object.keys(SIZES) as SizeKey[]) {
       const text = was.typed?.[key];
       if (typeof text === "string") out.typed[key] = text.slice(0, 8);

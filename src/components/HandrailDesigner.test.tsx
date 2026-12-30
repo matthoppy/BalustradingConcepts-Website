@@ -30,6 +30,7 @@ const type = (label: RegExp, value: string) => {
   fireEvent.change(input, { target: { value } });
   fireEvent.blur(input);
 };
+const straight = () => fireEvent.click(screen.getByRole("button", { name: /Straight stairs/ }));
 const onWall = () => fireEvent.click(screen.getByRole("button", { name: /A wall beside it/ }));
 const onPosts = () => fireEvent.click(screen.getByRole("button", { name: /^Posts/ }));
 /** Picks up a design that already has wall or posts chosen. */
@@ -37,10 +38,20 @@ const started = (path: string) => {
   localStorage.setItem("handrail-design-1", JSON.stringify({ fixing: true }));
   return open(path);
 };
-const measure = () => {
-  type(/How many steps/, "13");
+const count = () => type(/How many steps/, "13");
+const oneStep = () => {
   type(/Height of one step/, "175");
   type(/Depth of one step/, "280");
+};
+const details = () => {
+  for (const [label, value] of [["Name", "Test Person"], ["Phone", "021 000 000"], ["Email", "test@example.com"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  fireEvent.change(screen.getByLabelText(/address/), { target: { value: "1 Test Street" } });
+};
+const order = () => fireEvent.click(screen.getByRole("button", { name: /^(Send my order|Book a site measure)$/ }));
+const catchOrder = () => {
+  const fetched = vi.fn().mockResolvedValue({ ok: true });
+  vi.stubGlobal("fetch", fetched);
+  return { fetched, sent: () => JSON.parse(fetched.mock.calls[0][1].body) };
 };
 
 describe("the handrail designer", () => {
@@ -50,96 +61,185 @@ describe("the handrail designer", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("asks one question at a time and will not price a stair that has not been measured", () => {
+  it("gives a price from nothing but where it goes, what it fixes to and a step count", () => {
     open();
     expect(heading()).toBe("Where is it going?");
     expect(screen.getAllByText("A typical stair").length).toBeGreaterThan(0);
     next();
     expect(heading()).toBe("Where is it going?");
+    expect(screen.getByText("Pick the one most like yours to carry on.")).toBeInTheDocument();
     expect(screen.getByText("Pick a wall or posts to carry on.")).toBeInTheDocument();
+    straight();
+    next();
+    expect(heading()).toBe("Where is it going?");
     onWall();
     next();
-    expect(heading()).toBe("Measure your stairs");
+    expect(heading()).toBe("Count your steps");
     next();
-    expect(heading()).toBe("Measure your stairs");
-    expect(screen.getAllByText("Fill this in to carry on.")).toHaveLength(3);
-    measure();
+    expect(heading()).toBe("Count your steps");
+    expect(screen.getAllByText("Fill this in to carry on.")).toHaveLength(1);
+    count();
+    expect(screen.getAllByText("Close to").length).toBeGreaterThan(0);
     next();
     expect(heading()).toBe("Choose the style");
+    next();
+    expect(heading()).toBe("Check and order");
   });
 
   it("gives each step its own button, so the press that opens a step cannot also submit it", () => {
     open();
+    straight();
     onWall();
     const first = screen.getByRole("button", { name: "Next" });
     next();
     const second = screen.getByRole("button", { name: "Next" });
     expect(second).not.toBe(first);
-    measure();
+    count();
     next();
+    const third = screen.getByRole("button", { name: "Next" });
     next();
-    const fourth = screen.getByRole("button", { name: "Next" });
-    next();
-    expect(screen.getByRole("button", { name: "Order this handrail" })).not.toBe(fourth);
+    expect(screen.getByRole("button", { name: "Send my order" })).not.toBe(third);
   });
 
   it("does not let a link skip a question", () => {
-    const { unmount } = open("/handrails?step=5");
+    const { unmount } = open("/handrails?step=4");
     expect(heading()).toBe("Where is it going?");
     unmount();
-    started("/handrails?step=5");
-    expect(heading()).toBe("Measure your stairs");
+    started("/handrails?step=4");
+    expect(heading()).toBe("Count your steps");
   });
 
-  it("spots centimetres and offers the millimetres", () => {
+  it("spots centimetres and offers the millimetres, and will not carry on with a size that cannot be right", () => {
     started("/handrails?step=2");
+    count();
     type(/Height of one step/, "17.5");
+    next();
+    expect(heading()).toBe("Count your steps");
     fireEvent.click(screen.getByRole("button", { name: "Use 175 mm" }));
     expect(screen.getByLabelText(/Height of one step/)).toHaveValue("175");
+    next();
+    expect(heading()).toBe("Choose the style");
+  });
+
+  it("still takes a length along the slope", () => {
+    started("/handrails?step=2");
+    fireEvent.click(screen.getByRole("button", { name: /measure along the slope/ }));
+    type(/Length along the steps/, "4292");
+    type(/Angle of the stairs/, "32");
+    next();
+    next();
+    expect(heading()).toBe("Check and order");
+    expect(screen.queryByText("Measure one step")).toBeNull();
+    expect(screen.getByText("4.29 m along the steps, at 32°")).toBeInTheDocument();
   });
 
   it("keeps the design for a customer who leaves and comes back", () => {
     const { unmount } = started("/handrails?step=2");
-    measure();
+    count();
     unmount();
     open("/handrails?step=3");
     expect(heading()).toBe("Choose the style");
     fireEvent.click(screen.getByRole("button", { name: /Stainless, slim/ }));
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Steps" })).getByRole("button", { name: /Measure/ }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Steps" })).getByRole("button", { name: /Size/ }));
     expect(screen.getByLabelText(/How many steps/)).toHaveValue("13");
   });
 
-  it("sends the order with the customer's own measurements and price", async () => {
-    const fetched = vi.fn().mockResolvedValue({ ok: true });
-    vi.stubGlobal("fetch", fetched);
+  it("asks for the step size with an order, and sends the customer's own measurements and price", async () => {
+    const { fetched, sent } = catchOrder();
     open();
+    straight();
     onWall();
     next();
-    measure();
+    count();
     next();
     fireEvent.click(screen.getByRole("button", { name: /Stainless, slim/ }));
     next();
-    next();
-    expect(heading()).toBe("Check and order");
+    details();
+    expect(screen.getByText("Measure one step")).toBeInTheDocument();
+    type(/Height of one step/, "17.5");
+    order();
+    expect(fetched).not.toHaveBeenCalled();
+    oneStep();
     expect(screen.getByText("13 steps, each 175 mm high and 280 mm deep")).toBeInTheDocument();
-    for (const [label, value] of [["Name", "Test Person"], ["Phone", "021 000 000"], ["Email", "test@example.com"], ["Delivery address", "1 Test Street"]]) {
-      fireEvent.change(screen.getByLabelText(label), { target: { value } });
-    }
-    fireEvent.click(screen.getByRole("button", { name: "Order this handrail" }));
+    order();
     await waitFor(() => expect(screen.getByText("Thanks")).toBeInTheDocument());
-    const sent = JSON.parse(fetched.mock.calls[0][1].body);
-    expect(sent).toMatchObject({ kind: "handrail", captchaToken: "token", name: "Test Person" });
-    expect(sent.fields).toMatchObject({ handrailMeasured: "13 steps, 175 mm rise, 280 mm going", handrailRail: "38 mm stainless rail, satin", siteAddress: "1 Test Street" });
-    expect(sent.fields.handrailPrice).toMatch(/^\$322 incl\. GST/);
+    expect(sent()).toMatchObject({ kind: "handrail", captchaToken: "token", name: "Test Person" });
+    expect(sent().fields).toMatchObject({ handrailMeasured: "13 steps, 175 mm rise, 280 mm going", handrailRail: "38 mm stainless rail, satin", siteAddress: "1 Test Street", handrailChecks: "None" });
+    expect(sent().fields.handrailPrice).toMatch(/^\$322 incl\. GST/);
     expect(localStorage.length).toBe(0);
+  });
+
+  it("takes an order with nothing measured, and has the office ask before it is cut", async () => {
+    const { sent } = catchOrder();
+    started("/handrails?step=2");
+    count();
+    next();
+    next();
+    details();
+    order();
+    await waitFor(() => expect(screen.getByText("Thanks")).toBeInTheDocument());
+    expect(sent().fields.handrailChecks).toMatch(/Step size NOT measured: a usual 175 mm rise and 280 mm going was used\. Get it from the customer before cutting\./);
+    expect(sent().message).toMatch(/SUPPLY ONLY[\s\S]*Step size NOT measured/);
+  });
+
+  it("books a site measure from a step count alone, and tells the office what was not measured", async () => {
+    const { sent } = catchOrder();
+    started("/handrails?step=2");
+    count();
+    next();
+    next();
+    fireEvent.click(screen.getByRole("button", { name: /Fit it for me/ }));
+    expect(screen.queryByText("Measure one step")).toBeNull();
+    details();
+    order();
+    await waitFor(() => expect(screen.getByText("Thanks")).toBeInTheDocument());
+    expect(sent().fields.handrailChecks).toMatch(/Step size NOT measured/);
+    expect(sent().message).toMatch(/Step size NOT measured/);
+  });
+
+  it("prices stairs with a landing, as two rails or as one that goes round it", async () => {
+    const { sent } = catchOrder();
+    open();
+    fireEvent.click(screen.getByRole("button", { name: /Landing, then a corner/ }));
+    onWall();
+    next();
+    next();
+    expect(screen.getAllByText("Fill this in to carry on.")).toHaveLength(2);
+    type(/Steps up to the landing/, "7");
+    type(/Steps after the landing/, "6");
+    next();
+    fireEvent.click(screen.getByRole("button", { name: /Stainless, slim/ }));
+    expect(screen.getByRole("button", { name: /A rail for each set of steps/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByText("$370").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /One rail, all the way.*4 pieces/ }));
+    expect(screen.getAllByText("$591").length).toBeGreaterThan(0);
+    next();
+    // The step and the landing are both still to be measured.
+    details();
+    oneStep();
+    type(/Length round the landing/, "2000");
+    order();
+    await waitFor(() => expect(screen.getByText("Thanks")).toBeInTheDocument());
+    expect(sent().fields.handrailLanding).toMatch(/one corner\. One rail carries on round, 2000 mm along the wall/);
+    expect(sent().message).toMatch(/At the landing: The stairs turn one corner/);
+    expect(sent().fields.handrailPrice).toMatch(/^\$591 incl\. GST/);
+  });
+
+  it("asks for the steps again when the kind of stair changes, because the first count stops at the landing", () => {
+    started("/handrails?step=2");
+    count();
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Steps" })).getByRole("button", { name: /Stairs/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Landing, then straight on/ }));
+    next();
+    expect(screen.getByLabelText(/Steps up to the landing/)).toHaveValue("");
   });
 
   it("asks about a barrier before posts are ordered for stairs that climb over a metre", () => {
     open();
+    straight();
     onPosts();
     next();
-    measure();
-    next();
+    count();
     next();
     next();
     expect(heading()).toBe("Check and order");

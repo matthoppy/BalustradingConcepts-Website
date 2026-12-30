@@ -10,28 +10,48 @@
  * - Posts stand in the centre of a tread. The bottom post is on the first tread and the top post is
  *   the same distance in from the top, with the others at 1.5 m or closer.
  * - On posts, a round rail sits on a round stem above a flat-topped 50 mm post.
+ *
+ * Stairs with a landing (Matt, 30 Dec 2026: "include landing as a style") are two flights with the
+ * same step size. Either each flight has its own rail, or one round wall rail carries on round the
+ * landing. Everything is worked out along the wall, as if it were opened out flat.
  */
 
 export type RailType = "wall" | "wallvre" | "round" | "vre";
 export type Tube = "38" | "44" | "51";
 export type EndKind = "cap" | "return" | "wall";
 export type Colour = "black" | "silver" | "white";
+/** Where the wall goes at a landing: straight past it, round one corner, or round two and back the way it came. */
+export type Turn = "past" | "corner" | "back";
 
 export interface HandrailDesign {
   type: RailType;
-  place: "stair" | "flat";
+  place: "stair" | "landing" | "flat";
   /** How a stair is measured: by counting steps, or along the slope. */
   measure: "steps" | "slope";
+  /** Steps up, or steps up to the landing. */
   risers: number;
+  /** Steps from the landing to the top. */
+  risers2: number;
   rise: number;
   going: number;
-  /** Length along the slope, mm. */
+  /** Length along the slope, mm: the whole stair, or up to the landing. */
   slope: number;
+  /** Length along the slope from the landing to the top, mm. */
+  slope2: number;
   /** What is known with the slope length. */
   slopeBy: "angle" | "height";
   angle: number;
   /** Height the stair climbs, mm. */
   srise: number;
+  turn: Turn;
+  /**
+   * One rail that carries on round the landing, not one for each flight. D1/AS1 6.0.1 (comment)
+   * wants a handrail continuous wherever possible, and 6.0.3 requires it on accessible stairs, so
+   * this is always offered where the rail can do it.
+   */
+  carry: boolean;
+  /** Along the wall at the landing, from its front edge round to the first step up, mm. Left out until it is measured: see USUAL_LANDING. */
+  landing?: number;
   /** Length of a level rail, mm. */
   flat: number;
   shape: "straight" | "level";
@@ -49,12 +69,16 @@ export const DEFAULT_DESIGN: HandrailDesign = {
   place: "stair",
   measure: "steps",
   risers: 13,
+  risers2: 6,
   rise: 175,
   going: 280,
   slope: 4000,
+  slope2: 2000,
   slopeBy: "angle",
   angle: 32,
   srise: 2100,
+  turn: "corner",
+  carry: false,
   flat: 3000,
   shape: "straight",
   tube: "44",
@@ -65,25 +89,47 @@ export const DEFAULT_DESIGN: HandrailDesign = {
   install: false,
 };
 
+/** Corners the wall turns at the landing. */
+export const CORNERS: Record<Turn, number> = { past: 0, corner: 1, back: 2 };
+/** Along the wall at a landing 1 m deep and wide: past it, round one corner, or out, across both flights and back. Used until it is measured, and to draw a landing the rail does not go round. */
+export const USUAL_LANDING: Record<Turn, number> = { past: 1000, corner: 2000, back: 4000 };
+
+export const isStairs = (d: Pick<HandrailDesign, "place">) => d.place !== "flat";
+/** One rail that carries on round a landing. */
+export const carriesOn = (d: Pick<HandrailDesign, "place" | "carry">) => d.place === "landing" && d.carry;
+
 /** The measurements a customer types in. */
-export type SizeKey = "risers" | "rise" | "going" | "slope" | "angle" | "srise" | "flat";
+export type SizeKey = "risers" | "risers2" | "rise" | "going" | "slope" | "slope2" | "angle" | "srise" | "landing" | "flat";
+
+const STEP_COUNT = { min: 2, max: 40, unit: "steps", usual: "Enter 2 to 40 steps." } as const;
+const ALONG = { min: 500, max: 12000, unit: "mm", usual: "Enter 500 to 12,000 mm." } as const;
 
 /** What each measurement may be, and the words for one that cannot be right. */
 export const SIZES: Record<SizeKey, { min: number; max: number; unit: "steps" | "mm" | "°"; usual: string }> = {
-  risers: { min: 2, max: 40, unit: "steps", usual: "Enter 2 to 40 steps." },
+  risers: STEP_COUNT,
+  risers2: STEP_COUNT,
   rise: { min: 100, max: 250, unit: "mm", usual: "One step is usually 150 to 200 mm high." },
   going: { min: 200, max: 450, unit: "mm", usual: "One step is usually 250 to 350 mm deep." },
-  slope: { min: 500, max: 12000, unit: "mm", usual: "Enter 500 to 12,000 mm." },
+  slope: ALONG,
+  slope2: ALONG,
   angle: { min: 10, max: 60, unit: "°", usual: "Most stairs are between 20° and 45°." },
   srise: { min: 100, max: 6000, unit: "mm", usual: "Enter 100 to 6,000 mm." },
+  landing: { min: 600, max: 12000, unit: "mm", usual: "Enter 600 to 12,000 mm." },
   flat: { min: 300, max: 20000, unit: "mm", usual: "Enter 300 to 20,000 mm." },
 };
 
-/** The measurements this design is worked out from. */
+/** The measurements a price needs. Counting the steps is enough: until a step is measured, it is priced on a usual one. */
 export function sizesNeeded(d: Pick<HandrailDesign, "place" | "measure" | "slopeBy">): SizeKey[] {
   if (d.place === "flat") return ["flat"];
-  if (d.measure === "steps") return ["risers", "rise", "going"];
-  return ["slope", d.slopeBy === "angle" ? "angle" : "srise"];
+  const landing = d.place === "landing";
+  if (d.measure === "steps") return landing ? ["risers", "risers2"] : ["risers"];
+  return ["slope", ...(landing ? (["slope2"] as const) : []), d.slopeBy === "angle" ? "angle" : "srise"];
+}
+
+/** What else we must have before the rail is cut. A customer can send these with the order, or later. */
+export function sizesToCut(d: Pick<HandrailDesign, "place" | "measure" | "carry">): SizeKey[] {
+  if (d.place === "flat") return [];
+  return [...(d.measure === "steps" ? (["rise", "going"] as const) : []), ...(carriesOn(d) ? (["landing"] as const) : [])];
 }
 
 export interface SizeCheck {
@@ -102,7 +148,7 @@ export function checkSize(key: SizeKey, typed: string): SizeCheck {
   const { min, max, unit, usual } = SIZES[key];
   const v = Number(text);
   if (!Number.isFinite(v) || v <= 0) return { problem: "Enter a number." };
-  if (key === "risers" && !Number.isInteger(v)) return { problem: "Enter a whole number of steps." };
+  if (unit === "steps" && !Number.isInteger(v)) return { problem: "Enter a whole number of steps." };
   if (v >= min && v <= max) return { value: v };
   if (unit === "mm" && v < min) {
     for (const [times, name, short] of [[10, "centimetres", "cm"], [1000, "metres", "m"]] as const) {
@@ -226,9 +272,13 @@ export const isVre = (d: HandrailDesign) => d.type === "vre" || d.type === "wall
 /** Only the round wall rail comes in stainless; it is satin, so it takes no colour. */
 export const isStainless = (d: HandrailDesign) => d.type === "wall" && d.tube !== "44";
 
-/** Choices that cannot go together are put right: post-top connectors take the 44.5 rail, and the flat-top rail has no return bends. */
+/** Only a round wall rail can turn corners: the flat-top rail does not bend, and rails on posts are priced flight by flight. */
+export const canCarryOn = (d: Pick<HandrailDesign, "type">) => d.type === "wall";
+
+/** Choices that cannot go together are put right: post-top connectors take the 44.5 rail, the flat-top rail has no return bends, and only a round wall rail carries on round a landing. */
 export function normalise(d: HandrailDesign): HandrailDesign {
   const out = { ...d };
+  if (!canCarryOn(out)) out.carry = false;
   if (out.type === "round") out.tube = "44";
   if (isVre(out)) {
     if (out.start === "return") out.start = "cap";
@@ -247,57 +297,102 @@ export interface Steps {
   drawnOnly?: boolean;
 }
 
-export interface Geometry {
+/** One straight run: a flight of steps, or the whole of a level rail. */
+export interface Flight {
+  /** Where its pitch line starts, along the wall from the bottom of the stair and up from the bottom floor, mm. */
+  x: number;
+  y: number;
   /** Run on plan, mm. */
   L: number;
-  /** Total rise, mm. */
+  /** Rise, mm. */
   R: number;
   steps: Steps | null;
   /** Length of the pitch line, mm. */
   slope: number;
-  /** Level section at each end, mm. */
+}
+
+export interface Geometry {
+  flights: Flight[];
+  /** Run on plan along the wall, with the landing opened out flat, mm. */
+  L: number;
+  /** Total rise, mm. */
+  R: number;
+  /** Steps of the first flight. */
+  steps: Steps | null;
+  /** Length of the pitch lines, mm. */
+  slope: number;
+  /** Level section at each end of a rail, mm. */
   ext: number;
-  /** Rail length to order, mm. */
+  /** Level rail between the flights when one rail carries on round the landing, mm. */
+  level: number;
+  /** Length of each separate rail, bottom one first, mm. */
+  rails: number[];
+  /** Rail length to order, all rails, mm. */
   rail: number;
   /** Degrees. */
   pitch: number;
   /** Wall brackets, or posts. */
   supports: number;
-  /** Post positions on plan from the bottom of the stair, mm. Empty for wall rails. */
+  /** Wall brackets on each separate rail. */
+  brackets: number[];
+  /** Post positions along the wall from the bottom of the stair, mm. Empty for wall rails. */
   posts: number[];
 }
 
-export function geometry(d: HandrailDesign): Geometry {
+/** One flight from its own numbers, starting at 0, 0. */
+function flightFrom(d: HandrailDesign, risers: number, along: number, climb: number): Flight {
+  if (d.measure === "steps") {
+    const n = Math.max(1, risers);
+    const L = n * d.going;
+    const R = n * d.rise;
+    return { x: 0, y: 0, L, R, steps: { n, r: d.rise, g: d.going }, slope: Math.hypot(L, R) };
+  }
   let L: number;
   let R: number;
-  let steps: Steps | null = null;
-  if (d.place === "flat") {
-    L = d.flat;
-    R = 0;
-  } else if (d.measure === "steps") {
-    const n = Math.max(1, d.risers);
-    L = n * d.going;
-    R = n * d.rise;
-    steps = { n, r: d.rise, g: d.going };
+  if (d.slopeBy === "angle") {
+    const a = (d.angle * Math.PI) / 180;
+    R = along * Math.sin(a);
+    L = along * Math.cos(a);
   } else {
-    if (d.slopeBy === "angle") {
-      const a = (d.angle * Math.PI) / 180;
-      R = d.slope * Math.sin(a);
-      L = d.slope * Math.cos(a);
-    } else {
-      R = Math.min(d.srise, d.slope * 0.95);
-      L = Math.sqrt(d.slope * d.slope - R * R);
-    }
-    const n = Math.max(1, Math.round(R / 175));
-    steps = { n, r: R / n, g: L / n, drawnOnly: true };
+    R = Math.min(climb, along * 0.95);
+    L = Math.sqrt(along * along - R * R);
   }
-  const slope = Math.hypot(L, R);
+  const n = Math.max(1, Math.round(R / 175));
+  return { x: 0, y: 0, L, R, steps: { n, r: R / n, g: L / n, drawnOnly: true }, slope: Math.hypot(L, R) };
+}
+
+export function geometry(d: HandrailDesign): Geometry {
+  const carry = carriesOn(d);
+  let flights: Flight[];
+  let level = 0;
+  if (d.place === "flat") {
+    flights = [{ x: 0, y: 0, L: d.flat, R: 0, steps: null, slope: d.flat }];
+  } else if (d.place === "stair") {
+    flights = [flightFrom(d, d.risers, d.slope, d.srise)];
+  } else {
+    // Both flights climb at the same angle, so each takes its share of the height.
+    const share = d.slope / (d.slope + d.slope2);
+    const lower = flightFrom(d, d.risers, d.slope, d.srise * share);
+    const upper = flightFrom(d, d.risers2, d.slope2, d.srise * (1 - share));
+    // The upper pitch line meets the landing one going before the first step up, as it does at the bottom floor.
+    const along = (carry && d.landing) || USUAL_LANDING[d.turn];
+    level = Math.max(0, along - (upper.steps?.g ?? 0));
+    flights = [lower, { ...upper, x: lower.L + level, y: lower.R }];
+  }
+  const last = flights[flights.length - 1];
+  const L = last.x + last.L;
+  const R = last.y + last.R;
+  const slope = flights.reduce((t, f) => t + f.slope, 0);
   const ext = R > 0 && d.shape === "level" ? RULES.ext : 0;
-  const rail = Math.round(slope + 2 * ext);
-  const pitch = R > 0 ? (Math.atan2(R, L) * 180) / Math.PI : 0;
-  const posts = onWall(d) ? [] : postPositions(L, steps);
-  const supports = onWall(d) ? Math.ceil(rail / RULES.bracketMax) + 1 : posts.length;
-  return { L, R, steps, slope, ext, rail, pitch, supports, posts };
+  const rails = carry ? [Math.round(slope + level + 2 * ext)] : flights.map((f) => Math.round(f.slope + 2 * ext));
+  const rail = rails.reduce((t, n) => t + n, 0);
+  const [first] = flights;
+  const pitch = first.R > 0 ? (Math.atan2(first.R, first.L) * 180) / Math.PI : 0;
+  const posts = onWall(d) ? [] : flights.flatMap((f) => postPositions(f.L, f.steps).map((x) => f.x + x));
+  // A corner needs a bracket on each side of it, so each one adds a bracket.
+  const brackets = onWall(d) ? rails.map((mm) => Math.ceil(mm / RULES.bracketMax) + 1 + (carry ? CORNERS[d.turn] : 0)) : [];
+  const supports = onWall(d) ? brackets.reduce((t, n) => t + n, 0) : posts.length;
+  return { flights, L, R, steps: first.steps, slope, ext, level: carry ? level : 0, rails, rail, pitch, supports, brackets, posts };
 }
 
 /** Posts stand in the centre of a tread: the bottom one on the first tread, the top one the same distance in from the top. */
@@ -338,6 +433,8 @@ export interface QuoteLine {
 export interface Quote {
   lines: QuoteLine[];
   notes: string[];
+  /** Pieces the rail comes in, all rails. */
+  pieces: number;
   ex: number;
   gst: number;
   total: number;
@@ -352,9 +449,19 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
   const lines: QuoteLine[] = [];
   const notes: string[] = [];
   const m = g.rail / 1000;
-  const pieces = Math.max(1, Math.ceil(g.rail / RULES.bar));
+  const carry = carriesOn(d);
+  const corners = carry ? CORNERS[d.turn] : 0;
+  const lengths = (mm: number) => Math.max(1, Math.ceil(mm / RULES.bar));
+  const sum = (list: number[]) => list.reduce((t, n) => t + n, 0);
+  // Lengths of rail to cut, and the plain joins between them. Stainless that carries on round a
+  // landing is cut at every joint and corner; anything else is cut only where a rail is over one length.
+  const joinedAtLanding = carry && isStainless(d);
+  const parts = joinedAtLanding ? [...g.flights.map((f) => f.slope), g.level] : g.rails;
+  const joins = sum(parts.map((mm) => lengths(mm) - 1));
+  const pieces = joins + parts.length + (joinedAtLanding ? corners : 0);
   const ends = [d.start, d.end];
-  const count = (v: EndKind) => ends.filter((e) => e === v).length;
+  // Two rails have the same ends as each other.
+  const count = (v: EndKind) => ends.filter((e) => e === v).length * g.rails.length;
   const add = (qty: number, name: string, each: number) => {
     if (qty > 0) lines.push({ qty, name, amount: qty * each });
   };
@@ -385,20 +492,27 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
     // Corners in stainless tube are fitted elbows and angle joints. The stainless elbows do not
     // suit aluminium tube, so that goes to the bender, who charges less per bend the more there
     // are in the job (Matt, 24 Dec 2026). The Unex rail on posts takes Unex stock bends.
-    const levelBends = g.ext ? 2 : 0;
+    const levelBends = g.ext ? 2 * g.rails.length : 0;
+    // Onto the landing and off it again.
+    const landingBends = carry ? 2 : 0;
+    const bends = levelBends + landingBends + corners + count("return");
     if (stainless) {
-      joints = levelBends + count("return");
+      joints = bends;
       add(levelBends, "Angle joint for a level end", PRICE.angleJoint);
+      add(landingBends, "Angle joint at the landing", PRICE.angleJoint);
+      add(corners, "90° elbow for a corner", PRICE.elbow);
       add(count("return"), "90° elbow for a return", PRICE.elbow);
     } else {
-      const bendEach = d.type === "wall" ? bendSellEach(levelBends + count("return")) : PRICE.bend;
+      const bendEach = d.type === "wall" ? bendSellEach(bends) : PRICE.bend;
       add(levelBends, "Bend in the rail for a level end", bendEach);
+      add(landingBends, "Bend in the rail at the landing", bendEach);
+      add(corners, "90° corner bend", bendEach);
       add(count("return"), "90° return bend", bendEach);
-      if (d.type === "wall" && levelBends + count("return") > 0)
+      if (d.type === "wall" && bends > 0)
         lines.push({ qty: "", name: "Tube taken to the bender and back", amount: (RULES.bendRunMin / 60) * PRICE.prepPerHour });
     }
     add(count("wall"), "Wall connector", PRICE.wallRound);
-    add(pieces - 1, "Rail joiner", stainless ? PRICE.joinerStainless : PRICE.joiner);
+    add(joins, "Rail joiner", stainless ? PRICE.joinerStainless : PRICE.joiner);
   }
   const prepMin = (pieces + posts) * RULES.cutMin + g.supports * RULES.drillMin + joints * RULES.jointMin;
   lines.push({ qty: "", name: "Cut to size and drilled, ready to fit", amount: (prepMin / 60) * PRICE.prepPerHour });
@@ -411,9 +525,11 @@ export function quote(d: HandrailDesign, g: Geometry): Quote {
   if (g.steps && !g.steps.drawnOnly && (g.steps.r > 190 || g.steps.g < 250))
     notes.push("Steps over 190 mm high, or under 250 mm deep, are unusual. Check your measurements.");
   if (mayNeedBarrier(d, g)) notes.push(barrierNote(g));
-  if (pieces > 1) notes.push(`The rail is over 6 m, so it comes in ${pieces} pieces with a joiner.`);
+  if (joinedAtLanding) notes.push(`The rail comes in ${pieces} pieces that join at the landing. We check the landing sizes with you before we cut them.`);
+  else if (carry) notes.push(`The rail comes in ${pieces === 1 ? "one piece" : `${pieces} pieces`}. We check the landing sizes with you before we bend it${pieces === 1 ? "" : ", and tell you where it joins"}.`);
+  else if (joins > 0) notes.push(g.rails.length > 1 ? "A rail over 6 m comes in pieces with a joiner." : `The rail is over 6 m, so it comes in ${pieces} pieces with a joiner.`);
   const ex = lines.reduce((t, l) => t + l.amount, 0);
-  return { lines, notes, ex, gst: ex * PRICE.gst, total: ex * (1 + PRICE.gst) };
+  return { lines, notes, pieces, ex, gst: ex * PRICE.gst, total: ex * (1 + PRICE.gst) };
 }
 
 export const money = (n: number) => "$" + n.toLocaleString("en-NZ", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
@@ -434,31 +550,47 @@ export const qtyText = (l: QuoteLine) => (typeof l.qty === "number" ? `${l.qty} 
 /** How the stair was measured, in words, for the office. */
 export function measuredText(d: HandrailDesign): string {
   if (d.place === "flat") return `Level, ${d.flat} mm long`;
-  if (d.measure === "steps") return `${d.risers} steps, ${d.rise} mm rise, ${d.going} mm going`;
-  return d.slopeBy === "angle" ? `${d.slope} mm along the slope at ${d.angle}°` : `${d.slope} mm along the slope, climbing ${d.srise} mm`;
+  const landing = d.place === "landing";
+  if (d.measure === "steps") return `${landing ? `${d.risers} steps to a landing, then ${d.risers2} to the top` : `${d.risers} steps`}, ${d.rise} mm rise, ${d.going} mm going`;
+  const along = landing ? `${d.slope} mm along the slope to a landing, then ${d.slope2} mm to the top` : `${d.slope} mm along the slope`;
+  return d.slopeBy === "angle" ? `${along}${landing ? "," : ""} at ${d.angle}°` : `${along}, climbing ${d.srise} mm${landing ? " in all" : ""}`;
+}
+
+const TURN_NAME: Record<Turn, string> = { past: "The stairs go straight on", corner: "The stairs turn one corner", back: "The stairs turn back on themselves" };
+const metresText = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
+
+/** What was not measured and is a usual size for now, in words, for the office. */
+export function assumedText(d: HandrailDesign, assumed: SizeKey[]): string[] {
+  const out: string[] = [];
+  const then = d.install ? "Measure on site." : "Get it from the customer before cutting.";
+  const steps = assumed.filter((key) => key === "rise" || key === "going").map((key) => (key === "rise" ? `${d.rise} mm rise` : `${d.going} mm going`));
+  if (steps.length) out.push(`Step size NOT measured: a usual ${steps.join(" and ")} was used. ${then}`);
+  if (assumed.includes("landing")) out.push(`Landing NOT measured: a usual ${USUAL_LANDING[d.turn]} mm along the wall was used. ${then}`);
+  return out;
 }
 
 const END_NAME: Record<EndKind, string> = { cap: "Cap", return: "Return", wall: "Into wall" };
 const COLOUR_NAME: Record<Colour, string> = { black: "Black", silver: "Silver", white: "White" };
 
 /** The whole design by field name, as the office sees it on the enquiry. */
-export function designFields(d: HandrailDesign, g: Geometry, q: Quote): Record<string, string> {
+export function designFields(d: HandrailDesign, g: Geometry, q: Quote, assumed: SizeKey[] = []): Record<string, string> {
   const amounts = shownAmounts(q);
   const rail = isVre(d) ? "Unex VRE flat-top, 68 × 26 mm" : d.type === "round" ? "Unex LRR, 44.5 mm round" : TUBE_NAME[d.tube];
   return {
     handrailType: RAIL_NAME[d.type],
     handrailRail: rail,
     handrailMeasured: measuredText(d),
-    handrailShape: d.place === "stair" ? (d.shape === "level" ? "Level ends top and bottom" : "Straight") : "Level",
-    handrailLength: `${(g.rail / 1000).toFixed(2)} m`,
+    handrailShape: isStairs(d) ? (d.shape === "level" ? "Level ends top and bottom" : "Straight") : "Level",
+    ...(d.place === "landing" ? { handrailLanding: `${TURN_NAME[d.turn]}. ${carriesOn(d) ? `One rail carries on round, ${d.landing ?? USUAL_LANDING[d.turn]} mm along the wall at the landing, in ${q.pieces} pieces` : "Two rails: each stops at the landing and has these ends"}` } : {}),
+    handrailLength: g.rails.length > 1 ? `Lower ${metresText(g.rails[0])}, upper ${metresText(g.rails[1])} (${metresText(g.rail)} in all)` : metresText(g.rail),
     handrailPitch: g.R > 0 ? `${g.pitch.toFixed(1)}°` : "Level",
-    handrailSupports: `${g.supports} ${onWall(d) ? "wall brackets" : `posts, cut ${postCut(d, g)} mm`}`,
+    handrailSupports: `${g.supports} ${onWall(d) ? "wall brackets" : `posts, cut ${postCut(d, g)} mm`}${onWall(d) && g.rails.length > 1 ? ` (lower ${g.brackets[0]}, upper ${g.brackets[1]})` : ""}`,
     handrailEnds: `Bottom: ${END_NAME[d.start]}. Top: ${END_NAME[d.end]}`,
     handrailColour: isStainless(d) ? "Satin stainless" : COLOUR_NAME[d.colour],
     handrailHeight: `${d.height} mm to the top of the rail`,
     handrailFitting: d.install ? "Supply and install" : "Supply only",
     handrailParts: q.lines.map((l, i) => `${qtyText(l)} ${l.name}: ${money(amounts[i])}`.trim()).join("\n"),
-    handrailChecks: q.notes.join("\n") || "None",
+    handrailChecks: [...assumedText(d, assumed), ...q.notes].join("\n") || "None",
     handrailPrice: `${money(q.total)} incl. GST (${money(q.ex)} + GST)${PRICES_CONFIRMED ? "" : ", example price"}`,
   };
 }

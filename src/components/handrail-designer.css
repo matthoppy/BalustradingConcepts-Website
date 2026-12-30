@@ -38,14 +38,14 @@
 .hrd h2:focus { outline: none; }
 
 .hrd .steps { min-width: 0; }
-.hrd .top { padding: 0 0 20px; }
+.hrd .top { padding: 0 0 12px; }
 .hrd .top h1 { margin: 0 0 8px; font-size: clamp(30px, 3.4vw, 40px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
 .hrd .lede { margin: 0; font-size: 16px; color: var(--soft); max-width: 46ch; }
 .hrd:not(.at-1) .top .lede { display: none; }
-.hrd .top .proto { display: inline-block; margin: 12px 0 0; padding: 6px 10px; background: var(--warn-wash); color: var(--warn); font-size: 12.5px; font-weight: 600; }
+.hrd .proto { display: inline-block; margin: 0 0 16px; padding: 6px 10px; background: var(--warn-wash); color: var(--warn); font-size: 12.5px; font-weight: 600; }
 
-/* Where the customer is in the five questions. Anything already reached can be gone back to. */
-.hrd .track ol { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* Where the customer is in the four questions. Anything already reached can be gone back to. */
+.hrd .track ol { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .hrd .track button { width: 100%; background: none; border: 0; border-top: 4px solid var(--line); padding: 8px 2px 6px; display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--ink); text-align: left; }
 .hrd .track button span { font-family: var(--num); font-size: 16px; color: var(--soft); }
 .hrd .track button.done { border-color: var(--ink); }
@@ -55,11 +55,12 @@
 
 .hrd .step h2 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.015em; }
 .hrd .step h2 + .lede { margin-top: 6px; }
-.hrd .step h2 + .cards, .hrd .step .lede + .cards, .hrd .step .lede + .tabs, .hrd .step .lede + form { margin-top: 16px; }
+.hrd .step h2 + .cards, .hrd .step .lede + .cards, .hrd .step .lede + form { margin-top: 16px; }
 .hrd .q { margin: 26px 0 10px; font-size: 17px; font-weight: 700; line-height: 1.3; }
 .hrd .q.first { margin-top: 18px; }
 .hrd .q b { font-family: var(--num); font-size: 21px; font-weight: 600; }
 .hrd .hint { color: var(--soft); font-size: 14px; margin: 14px 0 0; }
+.hrd .hint.flush { margin-top: 0; }
 .hrd .hint a, .hrd .link { color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .hrd .link { background: none; border: 0; padding: 10px 0; font-size: 14.5px; text-align: left; }
 
@@ -79,16 +80,15 @@
 /* The picked one is ticked as well as tinted, so it does not rest on colour alone. */
 .hrd .card[aria-pressed="true"]::after { content: ""; position: absolute; top: -2px; right: -2px; width: 26px; height: 26px; background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E"); }
 .hrd .card.photo { padding: 0 0 12px; gap: 10px; }
+.hrd .places .card svg { height: 118px; max-height: none; }
+.hrd .places .card.other { background: var(--tint); border-color: var(--tint); justify-content: center; gap: 4px; }
+.hrd .places .card.other a { color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.hrd .yours { margin-top: 14px; border: 2px solid var(--ink); }
+.hrd .landings .card svg { height: 132px; max-height: none; }
 .hrd .card.photo img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .hrd .card.photo .words { padding: 0 12px; }
 
-/* What this page cannot price, said before the customer spends time on it. */
-.hrd .aside { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 10px; background: var(--tint); }
-.hrd .aside img { width: 100%; height: 100%; min-height: 70px; object-fit: cover; display: block; }
-.hrd .aside p { margin: 0; padding: 10px 12px 10px 0; font-size: 14px; line-height: 1.4; }
-.hrd .aside b { display: block; font-size: 15px; }
-.hrd .aside a, .hrd .warn a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-.hrd .aside a { color: var(--blue); }
+.hrd .warn a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .hrd .warn p { margin: 0 0 8px; }
 .hrd form > .warn { margin: 0 0 14px; }
 .hrd .warn label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; color: var(--ink); }
@@ -105,12 +105,16 @@
 .hrd .card.line .dot.t38 { width: 28px; height: 28px; margin: 0 4px; }
 
 /* Measuring. */
-.hrd .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.hrd .tabs button { background: var(--tint); border: 2px solid var(--line); border-bottom: 2px solid var(--ink); padding: 9px 12px; text-align: left; display: flex; flex-direction: column; }
-.hrd .tabs button b { font-size: 15px; line-height: 1.3; }
-.hrd .tabs button small { font-size: 13px; color: var(--soft); }
-.hrd .tabs button[aria-pressed="true"] { background: var(--paper); border: 2px solid var(--ink); border-bottom: 0; padding-bottom: 11px; }
-.hrd .tabs + form { border: 2px solid var(--ink); border-top: 0; margin-top: 0; padding: 14px 14px 4px; }
+.hrd #hr-sizes > .guide { border: 1px solid var(--line); }
+.hrd .guide .round { padding: 10px; }
+.hrd .guide .round svg { height: 210px; }
+.hrd .size .mini .round svg { height: auto; }
+/* A size that can wait, in a panel of its own so it does not look like one that is needed. */
+.hrd .extra { margin-top: 18px; padding: 14px 14px 4px; background: var(--tint); }
+.hrd .extra h3 { margin: 0 0 2px; font-size: 17px; font-weight: 700; }
+.hrd .extra p { margin: 0 0 10px; font-size: 14px; }
+.hrd .extra .guide { background: var(--paper); margin-bottom: 4px; }
+.hrd .ways { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; }
 .hrd .guide svg { width: 100%; height: auto; display: block; }
 .hrd .size { display: grid; grid-template-columns: minmax(0, 1fr) 148px; gap: 4px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
 .hrd .guide + .size { border-top: 0; }
@@ -137,7 +141,8 @@
 .hrd .check h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
 .hrd .check p { margin: 0; }
 .hrd .check .stage { margin-top: 12px; border: 2px solid var(--ink); }
-.hrd .check .notes { border: 2px solid var(--ink); border-top: 0; }
+.hrd .check .example { border: 2px solid var(--ink); border-top: 0; }
+.hrd .check .notes { margin-top: 12px; border: 0; }
 
 .hrd input[type="range"] { width: 100%; height: 32px; accent-color: var(--blue); }
 .hrd .jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -165,6 +170,9 @@
 .hrd .fields input, .hrd .fields textarea { scroll-margin: calc(var(--nav) + 50px) 0 120px; }
 .hrd .more { margin-top: 14px; }
 .hrd .more summary { padding: 12px; border: 2px solid var(--line); font-weight: 700; cursor: pointer; }
+.hrd .more summary small { display: block; padding-left: 1.1em; font-size: 13.5px; font-weight: 400; color: var(--soft); }
+.hrd .more summary:hover { border-color: var(--ink); }
+.hrd .step > .more { margin-top: 26px; }
 .hrd .more[open] summary { margin-bottom: 12px; }
 .hrd .step > .notes { margin-top: 14px; border: 0; }
 .hrd .after { display: flex; justify-content: space-between; margin-top: 10px; }
@@ -183,14 +191,22 @@
 /* The drawing sheet. */
 .hrd .view { position: sticky; top: calc(var(--nav) + 12px); min-width: 0; }
 .hrd .sheet { border: 2px solid var(--ink); background: var(--paper); }
-.hrd .stage { position: relative; background: var(--tint); }
+.hrd .stage { position: relative; background: var(--tint); overflow: hidden; }
 .hrd .stage.wall { background: #e9ecf0; }
-.hrd .stage .example { position: absolute; right: 10px; bottom: 10px; margin: 0; max-width: 60%; padding: 6px 10px; background: var(--paper); border: 1px solid var(--ink); font-size: 13px; font-weight: 600; }
-.hrd .stage > svg { display: block; width: 100%; height: auto; max-height: max(260px, min(56vh, calc(100vh - var(--nav) - 430px))); }
+.hrd .example { margin: 0; padding: 7px 12px; background: var(--paper); border-top: 1px solid var(--ink); font-size: 13.5px; font-weight: 600; }
+.hrd .stage > svg { overflow: visible; display: block; width: 100%; height: auto; max-height: max(260px, min(56vh, calc(100vh - var(--nav) - 430px))); }
 .hrd .profile { position: absolute; top: 10px; left: 10px; width: clamp(118px, 21%, 180px); background: var(--paper); border: 1px solid var(--ink); padding: 6px 8px 8px; }
+/* Under a stair there is only solid drawing, so the section sits there, clear of the rail and the person. */
+.hrd .stage.climbs .profile { top: auto; left: auto; right: 10px; bottom: 10px; width: 128px; }
+.hrd .stage.climbs .profile h3 { display: none; }
 .hrd .profile h3 { margin: 0; font-size: 11.5px; font-weight: 600; color: var(--soft); }
 .hrd .profile svg { display: block; width: 100%; height: auto; }
 .hrd .profile b { display: block; font-size: 12px; line-height: 1.3; }
+/* A level rail fills its drawing from end to end, so its section goes in a strip below. */
+.hrd .stage:not(.climbs) .profile { position: relative; top: auto; left: auto; width: auto; display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 12px; align-items: center; border: 0; border-top: 1px solid var(--ink); padding: 4px 12px; }
+.hrd .stage:not(.climbs) .profile h3 { grid-column: 2; align-self: end; }
+.hrd .stage:not(.climbs) .profile svg { grid-row: 1 / 3; }
+.hrd .stage:not(.climbs) .profile b { grid-column: 2; align-self: start; }
 .hrd .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); margin: 0; }
 .hrd .facts div { padding: 8px 12px 9px; border-left: 1px solid var(--ink); min-width: 0; display: flex; flex-direction: column-reverse; }
 .hrd .facts div:first-child { border-left: 0; }
@@ -217,7 +233,7 @@
   .hrd .price { grid-template-columns: minmax(0, 1fr); }
   .hrd .bar { margin: 28px -16px 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
   .hrd .bar .next { padding: 14px 30px; }
-  .hrd.at-5 .bar .next { padding: 14px 20px; }
+  .hrd.at-4 .bar .next { padding: 14px 20px; }
   .hrd .bar .back { padding: 12px 14px; }
   /* The drawing stays in sight while a style or an end is picked. */
   .hrd .peek { position: sticky; top: var(--nav); z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0 -16px 18px; background: #e9ecf0; border-block: 2px solid var(--ink); }
@@ -227,8 +243,13 @@
   .hrd .peek dd { margin: 0 0 4px; font-family: var(--num); font-size: 21px; font-weight: 600; line-height: 1.15; }
 }
 @media (max-width: 520px) {
-  .hrd .track ol { grid-template-columns: 1fr 1.25fr .95fr .95fr .95fr; }
-  .hrd .track button { font-size: 12.5px; gap: 4px; }
+  .hrd .cards.places { gap: 8px; }
+  .hrd .places .card { padding: 9px; }
+  .hrd .places .card b { font-size: 14px; }
+  .hrd .places .card svg { height: 100px; }
+  .hrd .landings .card { padding: 10px; }
+  .hrd .landings .card svg { height: 118px; }
+    .hrd .track button { font-size: 12.5px; gap: 4px; }
   .hrd .ends { gap: 8px; }
   .hrd .ends .card { padding: 9px; }
   .hrd .ends .card b { font-size: 14px; }
@@ -238,6 +259,8 @@
   .hrd .facts div:nth-child(n + 3) { border-top: 1px solid var(--ink); }
   .hrd .facts dd { font-size: 22px; }
   .hrd .stage { display: flex; flex-direction: column; }
+  .hrd .stage.climbs .profile { inset: auto; width: auto; }
+  .hrd .stage.climbs .profile h3 { display: block; }
   .hrd .profile { position: static; width: auto; display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 10px; align-items: center; border: 0; border-top: 1px solid var(--ink); padding: 4px 12px; }
   .hrd .profile h3 { grid-column: 2; align-self: end; }
   .hrd .profile svg { grid-row: 1 / 3; }

@@ -1,15 +1,23 @@
-import { RULES, isStainless, isVre, onWall, type EndKind, type Geometry, type HandrailDesign, type RailType, type SizeKey } from "@/data/handrail";
+import { CORNERS, RULES, carriesOn, isStainless, isVre, onWall, type EndKind, type Flight, type Geometry, type HandrailDesign, type RailType, type SizeKey, type Turn } from "@/data/handrail";
 import { NUM_FONT, finish } from "./finish";
 
 // The Unex VRE rail's shell, 68 × 26, drawn from its section.
 const VRE_SHELL = "M6 25.5q-3.6-.6-4.6-5C-1 10 6 3.2 20 1.7Q34 .4 48 1.7C62 3.2 69 10 66.6 20.5q-1 4.4-4.6 5M6 25.5l1.6-4.2h8.4M62 25.5l-1.6-4.2h-8.4";
 
 /** The four rails, end-on and to scale with each other (1 unit = 2 mm). Wall brackets are a round plate on the wall with a round rod arm. */
+const FLAT_WIDTH = (x: number) => (
+  <>
+    <path d={`M${x} 3h34M${x} .5v5M${x + 34} .5v5`} stroke="#1359cd" strokeWidth="1" />
+    <text x={x + 38} y="6.5" fontSize="10" fontWeight="600" fill="#1359cd" fontFamily={NUM_FONT}>
+      68 mm
+    </text>
+  </>
+);
 const RAIL_ART: Record<RailType, JSX.Element> = {
   wall: (
     <>
-      <rect x="0" y="0" width="34" height="110" fill="#c9ced6" />
-      <path d="M34 0V110" stroke="#707a88" strokeWidth="1.5" />
+      <rect x="0" y="-4" width="34" height="114" fill="#c9ced6" />
+      <path d="M34 -4V110" stroke="#707a88" strokeWidth="1.5" />
       <rect x="34" y="58" width="3.5" height="30" rx="1.5" fill="#5d636c" />
       <path d="M37 73H56Q70 73 70 59V31" fill="none" stroke="#5d636c" strokeWidth="6" />
       <rect x="62" y="29.5" width="16" height="3" fill="#5d636c" />
@@ -18,12 +26,13 @@ const RAIL_ART: Record<RailType, JSX.Element> = {
   ),
   wallvre: (
     <>
-      <rect x="0" y="0" width="34" height="110" fill="#c9ced6" />
-      <path d="M34 0V110" stroke="#707a88" strokeWidth="1.5" />
+      <rect x="0" y="-4" width="34" height="114" fill="#c9ced6" />
+      <path d="M34 -4V110" stroke="#707a88" strokeWidth="1.5" />
       <rect x="34" y="58" width="3.5" height="30" rx="1.5" fill="#5d636c" />
       <path d="M37 73H62Q76 73 76 59V27" fill="none" stroke="#5d636c" strokeWidth="6" />
       <rect x="66" y="24.5" width="20" height="3" fill="#5d636c" />
       <rect x="62.5" y="21" width="27" height="3.5" fill="#5d636c" />
+      {FLAT_WIDTH(59)}
       <g transform="translate(59 8) scale(.5)">
         <path d={VRE_SHELL} fill="none" stroke="#1c1c1e" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round" />
       </g>
@@ -51,6 +60,7 @@ const RAIL_ART: Record<RailType, JSX.Element> = {
       <path d="M49 79.5l32-3M49 85.5l32-3" stroke="#1c1c1e" strokeWidth="1" />
       <rect x="42.5" y="94" width="45" height="6" fill="#5d636c" />
       <rect x="51.5" y="21" width="27" height="3.5" fill="#5d636c" />
+      {FLAT_WIDTH(48)}
       <g transform="translate(48 8) scale(.5)">
         <path d={VRE_SHELL} fill="none" stroke="#1c1c1e" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round" />
       </g>
@@ -58,77 +68,123 @@ const RAIL_ART: Record<RailType, JSX.Element> = {
   ),
 };
 export const RailEndOn = ({ type }: { type: RailType }) => (
-  <svg viewBox="0 0 130 110" aria-hidden="true">
+  <svg viewBox="0 -4 130 114" aria-hidden="true">
     {RAIL_ART[type]}
   </svg>
 );
 
-/** The side view: the stair or floor, a person for scale, the brackets or posts, the rail and its dimensions. Drawn in millimetres. `plain` leaves out the person and the dimensions, for a small picture that only shows the choices. */
-export function SideView({ d, g, bigText = false, plain = false }: { d: HandrailDesign; g: Geometry; bigText?: boolean; plain?: boolean }) {
-  const { L, R, steps, ext } = g;
+/** The side view: the stair or floor, a person for scale, the brackets or posts, the rail and its dimensions. Drawn in millimetres, along the wall, so a landing that turns is opened out flat. `landing` is written on once it is measured. `plain` leaves out the person and the dimensions, for a small picture that only shows the choices. */
+export function SideView({ d, g, bigText = false, plain = false, landing }: { d: HandrailDesign; g: Geometry; bigText?: boolean; plain?: boolean; landing?: number }) {
+  const { L, R, ext, flights } = g;
   const H = d.height;
   const vre = isVre(d);
   const wall = onWall(d);
+  const carry = carriesOn(d);
+  const two = flights.length > 1;
   const minX = -ext - (plain ? 420 : 1150);
   const maxX = L + ext + (plain ? 420 : 650);
-  const minY = plain ? -120 : -260;
-  const maxY = R + H + (plain ? 160 : 420);
+  const maxY = plain ? R + H + 160 : Math.max(R + H + 420, 1800);
   const W = maxX - minX;
-  const Ht = maxY - minY;
-  const X = (x: number) => Number((x - minX).toFixed(1));
-  const Y = (y: number) => Number((maxY - y).toFixed(1));
   const n1 = (v: number) => Number(v.toFixed(1));
+  const X = (x: number) => n1(x - minX);
+  const Y = (y: number) => n1(maxY - y);
   const u = W / 260; // one drawing unit
   const fs = Math.max(u * 6, 68) * (bigText ? 1.7 : 1.3); // dimensions stay readable on a phone
+  const small = fs * 0.85;
+  // Room under the stair for the length written along the lowest steps.
+  const lowest = flights[0].R / 2 - (flights[0].steps?.r ?? 0) - small * 1.6 - (flights[0].R / Math.max(1, flights[0].slope)) * Math.min(flights[0].slope, small * 9.5) * 0.5;
+  const minY = plain ? -120 : Math.min(-260, lowest - 40);
+  const Ht = maxY - minY;
   const [fill, edge] = finish(d);
-  const railW = vre ? u * 2.4 : u * (d.tube === "38" ? 2.6 : d.tube === "51" ? 3.6 : 3.1);
-  const pitchY = (x: number) => (L ? (R * Math.min(Math.max(x, 0), L)) / L : 0);
-  const railY = (x: number) => pitchY(x) + H - railW / 2; // centre of the drawn rail; its top is at H
+  // Thicker than life so it shows, but never so thick that it hides its own brackets.
+  const railW = vre ? Math.min(u * 2.4, 58) : d.tube === "38" ? Math.min(u * 2.6, 62) : d.tube === "51" ? Math.min(u * 3.6, 84) : Math.min(u * 3.1, 74);
   const holes = H - RULES.holeDrop; // bracket fixing holes above the pitch line
-  const surface = (x: number) => {
-    if (x < 0) return 0;
-    if (x >= L) return R;
-    return steps ? Math.floor(x / steps.g) * steps.r : L ? (R * x) / L : 0;
-  };
-  const rad = (g.pitch * Math.PI) / 180;
 
-  const ground: [number, number][] = [
-    [minX, minY],
-    [minX, 0],
+  /** The pitch line under each separate rail, with the level parts at its ends and on a landing. */
+  const lines: [number, number][][] = [];
+  const over = (f: Flight): [number, number][] => [
+    [f.x, f.y],
+    [f.x + f.L, f.y + f.R],
   ];
-  if (steps) for (let i = 1; i <= steps.n; i++) ground.push([i * steps.g, (i - 1) * steps.r], [i * steps.g, i * steps.r]);
-  else ground.push([0, 0], [L, R]);
-  ground.push([maxX, R], [maxX, minY]);
+  const withEnds = (points: [number, number][]): [number, number][] => {
+    const [first, last] = [points[0], points[points.length - 1]];
+    return ext ? [[first[0] - ext, first[1]], ...points, [last[0] + ext, last[1]]] : points;
+  };
+  if (carry) lines.push(withEnds(flights.flatMap(over)));
+  else flights.forEach((f) => lines.push(withEnds(over(f))));
+  const up = H - railW / 2; // centre of the drawn rail above the pitch line; its top is at H
+
+  const pitchY = (x: number) => {
+    let y = 0;
+    for (const f of flights) if (x >= f.x) y = f.y + (f.L ? (f.R * Math.min(x - f.x, f.L)) / f.L : 0);
+    return y;
+  };
+  const surface = (x: number) => {
+    let y = 0;
+    for (const f of flights) {
+      if (x < f.x) break;
+      y = f.y + (x >= f.x + f.L ? f.R : f.steps ? Math.floor((x - f.x) / f.steps.g) * f.steps.r : 0);
+    }
+    return y;
+  };
+
+  // The floors run on past the drawing, for a frame wider than it.
+  const far = W * 2;
+  const ground: [number, number][] = [
+    [minX - far, minY - far],
+    [minX - far, 0],
+  ];
+  for (const f of flights) {
+    if (f.steps) for (let i = 1; i <= f.steps.n; i++) ground.push([f.x + i * f.steps.g, f.y + (i - 1) * f.steps.r], [f.x + i * f.steps.g, f.y + i * f.steps.r]);
+  }
+  ground.push([maxX + far, R], [maxX + far, minY - far]);
 
   const personX = -ext - 720;
 
+  // Where the wall turns at the landing. Two corners are drawn as if the landing is twice as wide as it is deep.
+  const landingFrom = flights[0].L;
+  const landingLong = two ? flights[1].x + (flights[1].steps?.g ?? 0) - landingFrom : 0;
+  const folds = (!two ? [] : CORNERS[d.turn] === 1 ? [0.5] : CORNERS[d.turn] === 2 ? [0.25, 0.75] : []).map((t) => landingFrom + landingLong * t);
+
   // Wall brackets: a round plate on the bracket hole line with a rod up to the rail, square to the rail.
-  const brackets: JSX.Element[] = [];
-  if (wall) {
-    const n = Math.max(2, g.supports);
-    const total = ext + g.slope + ext;
+  const brackets = lines.flatMap((line, which) => {
+    if (!wall) return [];
+    const legs = line.slice(1).map((p, i) => ({ from: line[i], to: p, long: Math.hypot(p[0] - line[i][0], p[1] - line[i][1]) }));
+    const total = legs.reduce((t, leg) => t + leg.long, 0);
+    const n = Math.max(2, g.brackets[which]);
     const inset = Math.min(150, total / 8);
-    for (let i = 0; i < n; i++) {
-      const along = inset + ((total - 2 * inset) * i) / (n - 1);
-      const onSlope = along >= ext && along <= ext + g.slope;
-      const x = along < ext ? -ext + along : onSlope ? ((along - ext) / g.slope) * L : L + (along - ext - g.slope);
-      const y = railY(x);
-      const arm = n1((y - (pitchY(x) + holes)) * (onSlope ? Math.cos(rad) : 1));
-      brackets.push(
-        <g key={i} transform={`translate(${X(x)} ${Y(y)}) rotate(${n1(onSlope ? -g.pitch : 0)})`}>
-          <circle cx="0" cy={arm} r={n1(u * 2.1)} fill="#9aa0a8" stroke="#5d636c" strokeWidth={u * 0.3} />
-          <path d={`M0 0 v${arm}`} stroke="#5d636c" strokeWidth={u * 1.2} strokeLinecap="round" />
-        </g>,
+    // Joints, bends and corners, along the rail. A bracket stands clear of each.
+    const joints = [...legs.slice(0, -1).map((_, i) => legs.slice(0, i + 1).reduce((t, leg) => t + leg.long, 0)), ...folds.map((x) => x - line[0][0] + legs[0].long - (legs[0].to[0] - legs[0].from[0]))];
+    return Array.from({ length: n }, (_, i) => {
+      let along = inset + ((total - 2 * inset) * i) / (n - 1);
+      const near = joints.find((joint) => Math.abs(joint - along) < 170);
+      if (near !== undefined) along = near + (along < near ? -170 : 170);
+      let leg = legs[0];
+      for (const next of legs) {
+        leg = next;
+        if (along <= next.long || next === legs[legs.length - 1]) break;
+        along -= next.long;
+      }
+      const t = Math.min(1, along / leg.long);
+      const x = leg.from[0] + (leg.to[0] - leg.from[0]) * t;
+      const y = leg.from[1] + (leg.to[1] - leg.from[1]) * t;
+      const angle = Math.atan2(leg.to[1] - leg.from[1], leg.to[0] - leg.from[0]);
+      const arm = n1((up - holes) * Math.cos(angle));
+      return (
+        <g key={`${which}-${i}`} transform={`translate(${X(x)} ${Y(y + up)}) rotate(${n1((-angle * 180) / Math.PI)})`}>
+          <circle cx="0" cy={arm} r={n1(Math.min(u * 2.1, 52))} fill="#9aa0a8" stroke="#5d636c" strokeWidth={u * 0.3} />
+          <path d={`M0 0 v${arm}`} stroke="#5d636c" strokeWidth={n1(Math.min(u * 1.2, 30))} strokeLinecap="round" />
+        </g>
       );
-    }
-  }
+    });
+  });
 
   // Posts: a baseplate, the post, and for a round rail a round stem above the flat post top.
   const posts = g.posts.map((x) => {
     const stem = d.type === "round" ? Math.max(RULES.stem, u * 3.2) : 0;
     const y0 = surface(x);
-    const y1 = railY(x) - (stem ? railW / 2 + stem : 0);
-    const stemPath = `M${X(x)} ${Y(y1)} V${Y(railY(x))}`;
+    const y1 = pitchY(x) + up - (stem ? railW / 2 + stem : 0);
+    const stemPath = `M${X(x)} ${Y(y1)} V${Y(pitchY(x) + up)}`;
     return (
       <g key={x}>
         <rect x={X(x - u * 3.6)} y={Y(y0 + u * 1.1)} width={n1(u * 7.2)} height={n1(u * 1.1)} fill="#7d848e" />
@@ -143,16 +199,13 @@ export function SideView({ d, g, bigText = false, plain = false }: { d: Handrail
     );
   });
 
-  const a: [number, number] = [-ext, railY(0)];
-  const b: [number, number] = [0, railY(0)];
-  const c: [number, number] = [L, railY(L)];
-  const e: [number, number] = [L + ext, railY(L)];
-  const railPath = `M${X(a[0])} ${Y(a[1])} L${X(b[0])} ${Y(b[1])} L${X(c[0])} ${Y(c[1])} L${X(e[0])} ${Y(e[1])}`;
+  const railPaths = lines.map((line) => line.map(([x, y], i) => `${i ? "L" : "M"}${X(x)} ${Y(y + up)}`).join(" "));
   const cap = vre ? "butt" : "round";
 
   const endMark = (kind: EndKind, p: [number, number], dir: 1 | -1) => {
+    const y = p[1] + up;
     if (kind === "return" && !vre) {
-      const path = `M${X(p[0])} ${Y(p[1])} q${n1(dir * u * 5)} 0 ${n1(dir * u * 5)} ${n1(u * 5)} v${n1(u * 4)}`;
+      const path = `M${X(p[0])} ${Y(y)} q${n1(dir * u * 5)} 0 ${n1(dir * u * 5)} ${n1(u * 5)} v${n1(u * 4)}`;
       return (
         <>
           <path d={path} fill="none" stroke={edge} strokeWidth={railW + u * 0.7} strokeLinecap="round" />
@@ -160,31 +213,64 @@ export function SideView({ d, g, bigText = false, plain = false }: { d: Handrail
         </>
       );
     }
-    if (kind === "wall") return <rect x={X(p[0] + (dir > 0 ? u * 0.5 : -u * 5.5))} y={Y(p[1] + u * 14)} width={n1(u * 5)} height={n1(u * 28)} fill="#707a88" />;
+    if (kind === "wall") return <rect x={X(p[0] + (dir > 0 ? u * 0.5 : -u * 5.5))} y={Y(y + u * 14)} width={n1(u * 5)} height={n1(u * 28)} fill="#707a88" />;
     return null;
   };
 
-  const mid: [number, number] = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2 + u * 7];
-  const small = fs * 0.85;
   // The long label where there is room for it, the bare number where there is not.
   const fit = (long: string, short: string, room: number) => (long.length * small * 0.46 <= room ? long : short);
+  const [firstFlight] = flights;
   // The height is shown just past a post, so its label sits in the gap before the next one.
-  const [before, after] = g.posts.slice(-2);
+  const [before, after] = g.posts.filter((x) => x < firstFlight.L).slice(-2);
   const between = !wall && after !== undefined;
-  const hx = between ? before + u * 6 : L * 0.62;
-  const heightLabel = fit(`${H} mm high`, `${H}`, between ? after - hx - u * 5 : L);
+  const hx = between ? before + u * 6 : firstFlight.L * 0.62;
+  // It must also stay above the slope, which climbs toward it.
+  const clear = firstFlight.R ? ((H * 0.5) / firstFlight.R) * firstFlight.L : L;
+  const heightLabel = fit(`${H} mm high`, `${H} mm`, Math.min(clear, between ? after - hx - u * 5 : two && !carry ? firstFlight.L * 0.38 : L));
   const hy0 = pitchY(hx);
   const hy1 = hy0 + H;
   const tick = u * 1.6;
-  // End ticks square to the pitch line.
-  const tx = -Math.sin(rad) * tick;
-  const ty = Math.cos(rad) * tick;
-  const pitchTick = (x: number, y: number) => `M${X(x - tx)} ${Y(y - ty)} L${X(x + tx)} ${Y(y + ty)}`;
-  // Under the steps, clear of the posts.
-  const slopeAt: [number, number] = [L * 0.5, R * 0.5 - ((steps?.r ?? 0) * Math.cos(rad) + small * 1.1) / Math.cos(rad)];
+  const metres = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
 
+
+  /** The slope of one flight, dimensioned under its steps, and its rail, dimensioned above. */
+  const flightWords = (f: Flight, i: number) => {
+    const angle = Math.atan2(f.R, f.L);
+    const deg = n1((-angle * 180) / Math.PI);
+    const tx = -Math.sin(angle) * tick;
+    const ty = Math.cos(angle) * tick;
+    const pitchTick = (x: number, y: number) => `M${X(x - tx)} ${Y(y - ty)} L${X(x + tx)} ${Y(y + ty)}`;
+    const [mx, my] = [f.x + f.L / 2, f.y + f.R / 2];
+    // Under the steps, clear of the posts.
+    const under = my - ((f.steps?.r ?? 0) * Math.cos(angle) + small * 1.1) / Math.cos(angle);
+    const above = my + up + u * 7;
+    // The upper slope is a bare number, clear of the word on the landing.
+    const slopeWords = i === 0 ? fit(`${metres(f.slope)} along the steps`, metres(f.slope), f.slope) : metres(f.slope);
+    const railWords = carry ? (i === 0 ? fit(`${metres(g.rail)} rail in all`, metres(g.rail), f.slope * 1.25) : "") : two ? fit(`${metres(g.rails[i])} rail`, metres(g.rails[i]), f.slope) : `${metres(g.rail)} rail`;
+    return (
+      <g key={i}>
+        {f.steps && (
+          <>
+            <path d={`M${X(f.x)} ${Y(f.y)} L${X(f.x + f.L)} ${Y(f.y + f.R)}`} stroke="#586374" strokeWidth={u * 0.4} strokeDasharray={`${u * 2} ${u * 1.5}`} />
+            <path d={`${pitchTick(f.x, f.y)} ${pitchTick(f.x + f.L, f.y + f.R)}`} stroke="#586374" strokeWidth={u * 0.5} />
+            <text x={X(mx)} y={Y(under)} fontSize={small.toFixed(0)} fontFamily={NUM_FONT} fontWeight="600" fill="#465162" textAnchor="middle" transform={`rotate(${deg} ${X(mx)} ${Y(under)})`}>
+              {slopeWords}
+            </text>
+          </>
+        )}
+        <text x={X(mx)} y={Y(above)} fontSize={fs.toFixed(0)} fontFamily={NUM_FONT} fontWeight="600" fill="#1b2430" textAnchor="middle" transform={`rotate(${deg} ${X(mx)} ${Y(above)})`}>
+          {railWords}
+        </text>
+      </g>
+    );
+  };
+
+  const saysRails = g.rails.length > 1 ? `two handrails, ${metres(g.rails[0])} and ${metres(g.rails[1])} long,` : `the handrail: ${metres(g.rail)} long`;
   return (
-    <svg viewBox={`0 0 ${W.toFixed(0)} ${Ht.toFixed(0)}`} role="img" aria-label={`Side view of the handrail: ${(g.rail / 1000).toFixed(2)} metres long with ${g.supports} ${wall ? "wall brackets" : "posts"}`}>
+    <svg viewBox={`0 0 ${W.toFixed(0)} ${Ht.toFixed(0)}`} role="img" aria-label={`Side view of ${saysRails} with ${g.supports} ${wall ? "wall brackets" : "posts"}`}>
+      {folds.map((x) => (
+        <path key={x} d={`M${X(x)} ${Y(firstFlight.R)} V${Y(firstFlight.R + H + u * 16)}`} stroke="#707a88" strokeWidth={u * 0.5} strokeDasharray={`${u * 3} ${u * 1.6}`} />
+      ))}
       {/* A person gives the stair its scale. */}
       {!plain && (
         <g fill="#b3bbc6">
@@ -193,21 +279,30 @@ export function SideView({ d, g, bigText = false, plain = false }: { d: Handrail
         </g>
       )}
       <polygon points={ground.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")} fill="#c9ced6" stroke="#707a88" strokeWidth={u * 0.6} strokeLinejoin="round" />
-      {steps && !plain && (
-        <>
-          <path d={`M${X(0)} ${Y(0)} L${X(L)} ${Y(R)}`} stroke="#586374" strokeWidth={u * 0.4} strokeDasharray={`${u * 2} ${u * 1.5}`} />
-          <path d={`${pitchTick(0, 0)} ${pitchTick(L, R)}`} stroke="#586374" strokeWidth={u * 0.5} />
-          <text x={X(slopeAt[0])} y={Y(slopeAt[1])} fontSize={small.toFixed(0)} fontFamily={NUM_FONT} fontWeight="600" fill="#465162" textAnchor="middle" transform={`rotate(${n1(-g.pitch)} ${X(slopeAt[0])} ${Y(slopeAt[1])})`}>
-            {fit(`${(g.slope / 1000).toFixed(2)} m along the steps`, `${(g.slope / 1000).toFixed(2)} m`, g.slope)}
-          </text>
-        </>
+      {!plain && flights.map(flightWords)}
+      {!plain && two && (
+        <text x={X(landingFrom + landingLong / 2)} y={Y(firstFlight.R - small * 1.15)} fontSize={small.toFixed(0)} fontFamily={NUM_FONT} fontWeight="600" fill="#465162" textAnchor="middle">
+          {landing && carry ? fit(`Landing, ${metres(landing)}`, "Landing", landingLong) : "Landing"}
+        </text>
       )}
       {brackets}
       {posts}
-      <path d={railPath} fill="none" stroke={edge} strokeWidth={railW + u * 0.7} strokeLinecap={cap} strokeLinejoin="round" />
-      <path d={railPath} fill="none" stroke={fill} strokeWidth={railW} strokeLinecap={cap} strokeLinejoin="round" />
-      {endMark(d.start, a, -1)}
-      {endMark(d.end, e, 1)}
+      {railPaths.map((path) => (
+        <g key={path}>
+          <path d={path} fill="none" stroke={edge} strokeWidth={railW + u * 0.7} strokeLinecap={cap} strokeLinejoin="round" />
+          <path d={path} fill="none" stroke={fill} strokeWidth={railW} strokeLinecap={cap} strokeLinejoin="round" />
+        </g>
+      ))}
+      {/* Stainless that goes round a landing is joined where it changes direction. */}
+      {carry &&
+        isStainless(d) &&
+        [flights[0].L, ...folds, flights[1].x].map((x) => <path key={x} d={`M${X(x)} ${Y(pitchY(x) + up + railW * 0.95)} V${Y(pitchY(x) + up - railW * 0.95)}`} stroke={INK} strokeWidth={n1(Math.min(u * 0.8, 20))} />)}
+      {lines.map((line, i) => (
+        <g key={i}>
+          {endMark(d.start, line[0], -1)}
+          {endMark(d.end, line[line.length - 1], 1)}
+        </g>
+      ))}
       {!plain && (
         <>
           <path
@@ -218,9 +313,6 @@ export function SideView({ d, g, bigText = false, plain = false }: { d: Handrail
           />
           <text x={X(hx + u * 2.5)} y={Y(hy0 + H * (R ? 0.64 : 0.45))} fontSize={small.toFixed(0)} fontFamily={NUM_FONT} fontWeight="600" fill="#1359cd">
             {heightLabel}
-          </text>
-          <text x={X(mid[0])} y={Y(mid[1])} fontSize={fs.toFixed(0)} fontFamily={NUM_FONT} fontWeight="600" fill="#1b2430" textAnchor="middle" transform={`rotate(${n1(-g.pitch)} ${X(mid[0])} ${Y(mid[1])})`}>
-            {(g.rail / 1000).toFixed(2)} m rail
           </text>
         </>
       )}
@@ -273,22 +365,110 @@ const FILL = "#c9ced6";
 const BLUE = "#1359cd";
 const INK = "#1b2430";
 
-/** Stairs or level ground, for the first question. */
-export const PlaceArt = ({ place }: { place: HandrailDesign["place"] }) => (
-  <svg viewBox="0 0 160 84" aria-hidden="true">
-    {place === "stair" ? (
-      <>
-        <path d="M8 84V76H36V64H60V52H84V40H108V28H152V84Z" fill={FILL} stroke={LINE} strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M30 40L108 4" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-      </>
-    ) : (
-      <>
-        <path d="M8 84V72H152V84Z" fill={FILL} stroke={LINE} strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M24 34H136" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-      </>
-    )}
-  </svg>
-);
+/*
+ * The stair pictures on the first question and the landing question: a small stair seen from above
+ * one corner, with its rail. x runs across the first flight, y up it, z up. Boxes are listed from
+ * the back to the front, so each is drawn over the ones behind it. Walls are drawn only where they
+ * stand behind the stair; a wall in front of it would hide the steps.
+ */
+type P3 = [x: number, y: number, z: number];
+type Box = { x: [number, number]; y: [number, number]; z: number };
+export type StairKind = "straight" | "flat" | Turn;
+const GO = 10;
+const UP = 6;
+const WIDE = 26;
+const N = 4;
+const RAIL_UP = 25;
+const at = ([x, y, z]: P3): [number, number] => [(y - x) * 0.87, -(x + y) * 0.5 - z];
+
+/** `near` is a wall in front of the stair, drawn see-through. */
+function stairParts(kind: StairKind, carry: boolean): { boxes: Box[]; walls: P3[][]; near?: P3[]; rails: P3[][] } {
+  /** Steps going up the page, back to front. The last one runs on to be the floor above. */
+  const up = (n: number, y0: number, z0: number, last = 0): Box[] =>
+    Array.from({ length: n }, (_, i): Box => ({ x: [0, WIDE], y: [y0 + i * GO, y0 + (i + 1) * GO + (i === n - 1 ? last : 0)], z: z0 + (i + 1) * UP })).reverse();
+  const top = N * GO;
+  const z = N * UP;
+  const h = z + RAIL_UP;
+  const roof = h + z + 14;
+  const back = top + WIDE;
+  /** A wall behind the stair, along x = WIDE. */
+  const beside = (from: number, to: number, high: number): P3[] => [[WIDE, from, 0], [WIDE, to, 0], [WIDE, to, high], [WIDE, from, high]];
+  /** One rail from the two flights, or one each. */
+  const railed = (first: P3[], round: P3[], second: P3[]) => (carry ? [[...first, ...round, ...second]] : [first, second]);
+  if (kind === "flat") return { boxes: [{ x: [0, WIDE], y: [0, 84], z: 6 }], walls: [beside(0, 84, 52)], rails: [[[WIDE, 8, 6 + RAIL_UP], [WIDE, 76, 6 + RAIL_UP]]] };
+  if (kind === "straight") {
+    const n = 7;
+    return { boxes: up(n, GO, 0, 12), walls: [beside(-12, (n + 1) * GO + 12, n * UP + RAIL_UP + 12)], rails: [[[WIDE, 0, RAIL_UP], [WIDE, n * GO, n * UP + RAIL_UP]]] };
+  }
+  // Four steps, the landing, and four more. The landing is the top one of the lower four.
+  const lower = up(N - 1, GO, 0);
+  if (kind === "past") {
+    return {
+      boxes: [...up(N, back, z, 12), { x: [0, WIDE], y: [top, back], z }, ...lower],
+      walls: [beside(-12, back + N * GO + 12, roof - 2)],
+      rails: railed([[WIDE, 0, RAIL_UP], [WIDE, top, h]], [], [[WIDE, back - GO, h], [WIDE, back + (N - 1) * GO, h + z]]),
+    };
+  }
+  const first: P3[] = [[0, 0, RAIL_UP], [0, top, h]];
+  const near: P3[] = [[0, -12, 0], [0, back, 0], [0, back, roof], [0, -12, roof]];
+  if (kind === "corner") {
+    const end = WIDE + N * GO + 12;
+    const upper = Array.from({ length: N }, (_, i): Box => ({ x: [WIDE + i * GO, WIDE + (i + 1) * GO + (i === N - 1 ? 12 : 0)], y: [top, back], z: z + (i + 1) * UP })).reverse();
+    return {
+      boxes: [...upper, { x: [0, WIDE], y: [top, back], z }, ...lower],
+      walls: [[[0, back, 0], [end, back, 0], [end, back, roof], [0, back, roof]]],
+      near,
+      rails: railed(first, [[0, back, h]], [[WIDE - GO, back, h], [WIDE + (N - 1) * GO, back, h + z]]),
+    };
+  }
+  const upper = Array.from({ length: N }, (_, i): Box => ({ x: [WIDE, 2 * WIDE], y: [top - (i + 1) * GO, top - i * GO], z: z + (i + 1) * UP }));
+  return {
+    boxes: [{ x: [0, 2 * WIDE], y: [top, back], z }, ...upper, ...lower],
+    walls: [
+      [[0, back, 0], [2 * WIDE, back, 0], [2 * WIDE, back, roof], [0, back, roof]],
+      [[2 * WIDE, back, 0], [2 * WIDE, 0, 0], [2 * WIDE, 0, roof], [2 * WIDE, back, roof]],
+    ],
+    near,
+    rails: railed(first, [[0, back, h], [2 * WIDE, back, h]], [[2 * WIDE, top + GO, h], [2 * WIDE, top - (N - 1) * GO, h + z]]),
+  };
+}
+
+const face = (points: P3[]) => points.map((p) => at(p).map((v) => v.toFixed(1)).join(" ")).join(" L");
+
+/** A small stair with its rail. `measure` shows the tape run round the landing instead. */
+export function StairArt({ kind, carry = false, measure = false }: { kind: StairKind; carry?: boolean; measure?: boolean }) {
+  const { boxes, walls, near, rails } = stairParts(kind, carry);
+  const floor: P3[] = [[0, -12, 0], [WIDE, -12, 0], [WIDE, GO, 0], [0, GO, 0]];
+  const all = [...boxes.flatMap(({ x, y, z }) => [at([x[0], y[0], 0]), at([x[0], y[1], 0]), at([x[1], y[0], z]), at([x[1], y[1], z])]), ...[...rails, ...walls, near ?? [], floor].flat().map(at)];
+  const xs = all.map(([x]) => x);
+  const ys = all.map(([, y]) => y);
+  const pad = 5;
+  const [x0, x1, y0, y1] = [Math.min(...xs) - pad, Math.max(...xs) + pad, Math.min(...ys) - pad, Math.max(...ys) + pad];
+  const high = N * UP;
+  const back = N * GO + WIDE;
+  const side = kind === "past" ? WIDE - 1 : 1;
+  const tape: P3[] = [[side, N * GO, high], [side, kind === "past" ? back : back - 1, high]];
+  if (kind === "corner") tape.push([WIDE, back - 1, high]);
+  if (kind === "back") tape.push([2 * WIDE - 1, back - 1, high], [2 * WIDE - 1, N * GO, high]);
+  return (
+    <svg viewBox={[x0, y0, x1 - x0, y1 - y0].map((v) => v.toFixed(1)).join(" ")} aria-hidden="true">
+      {walls.map((points, i) => (
+        <path key={i} d={`M${face(points)}Z`} fill={i ? "#dfe4ea" : "#e9ecf0"} stroke="#cdd3db" strokeWidth=".8" strokeLinejoin="round" />
+      ))}
+      {kind !== "flat" && <path d={`M${face(floor)}Z`} fill="#dfe4ea" />}
+      {boxes.map(({ x: [a, b], y: [c, e], z }, i) => (
+        <g key={i} stroke={LINE} strokeWidth=".8" strokeLinejoin="round">
+          <path d={`M${face([[a, c, 0], [a, e, 0], [a, e, z], [a, c, z]])}Z`} fill="#b9c0ca" />
+          <path d={`M${face([[a, c, 0], [b, c, 0], [b, c, z], [a, c, z]])}Z`} fill="#ccd2da" />
+          <path d={`M${face([[a, c, z], [b, c, z], [b, e, z], [a, e, z]])}Z`} fill="#fbfcfd" />
+        </g>
+      ))}
+      {near && <path d={`M${face(near)}Z`} fill="#8fa0b5" fillOpacity=".16" stroke="#8fa0b5" strokeWidth=".8" strokeLinejoin="round" />}
+      {!measure && rails.map((line, i) => <path key={i} d={`M${face(line)}`} fill="none" stroke={INK} strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" />)}
+      {measure && <path d={`M${face(tape)}`} fill="none" stroke={BLUE} strokeWidth="4" strokeLinejoin="round" />}
+    </svg>
+  );
+}
 
 /** One end of the rail, seen from the side: the right-hand end, or the left. */
 export const EndArt = ({ kind, left = false, stroke, edge }: { kind: EndKind; left?: boolean; stroke: string; edge: string }) => {
@@ -316,35 +496,30 @@ export const ShapeArt = ({ shape, stroke, edge }: { shape: HandrailDesign["shape
   );
 };
 
-/** The part of the measuring picture that shows one measurement. */
-const CLOSE_UP: Record<SizeKey, string> = {
-  risers: "0 16 340 188",
-  rise: "62 66 130 82",
-  going: "128 18 130 82",
-  slope: "0 16 340 188",
-  angle: "0 16 340 188",
-  srise: "0 16 340 188",
-  flat: "0 0 340 130",
-};
+/** The part of the measuring picture that shows one measurement. The rest are shown whole. */
+const CLOSE_UP: Partial<Record<SizeKey, string>> = { rise: "62 66 130 82", going: "128 18 130 82" };
 
-/** What to measure, with the measurement being typed picked out and its number shown in place. `only` shows one measurement by itself, to sit beside its box on a phone. */
-export function MeasureGuide({ d, active: typing, typed, only }: { d: HandrailDesign; active: SizeKey | null; typed: Partial<Record<SizeKey, string>>; only?: SizeKey }) {
+/** What to measure, with the measurement being typed picked out and its number shown in place. `keys` are the measurements to show; `only` shows one by itself, without words, to sit beside its box on a phone. */
+export function MeasureGuide({ d, keys, active: typing, typed, only }: { d: HandrailDesign; keys: SizeKey[]; active: SizeKey | null; typed: Partial<Record<SizeKey, string>>; only?: SizeKey }) {
   const active = only ?? typing;
   const has = (key: SizeKey) => only === undefined || only === key;
   // A close-up carries no words: the label and the box are right beside it.
-  const box = (whole: string) => (only ? CLOSE_UP[only] : whole);
+  const box = (whole: string) => (only && CLOSE_UP[only]) || whole;
   const shown = (key: SizeKey, name: string, unit: string) => (typed[key]?.trim() ? `${typed[key]?.trim()}${unit}` : name);
   const tone = (key: SizeKey) => (active === null || active === key ? BLUE : "#8b98ab");
-  const weight = (key: SizeKey) => (only && CLOSE_UP[only].startsWith("0") ? 7 : active === key ? 3.5 : 2);
-  const text = (key: SizeKey, x: number, y: number, words: string, anchor: "start" | "middle" | "end" = "middle") => only === undefined && (
-    <text x={x} y={y} fontSize="15" fontWeight="700" fill={tone(key)} textAnchor={anchor} fontFamily={NUM_FONT}>
-      {words}
-    </text>
-  );
+  const weight = (key: SizeKey) => (only && !CLOSE_UP[only] ? 7 : active === key ? 3.5 : 2);
+  const text = (key: SizeKey, x: number, y: number, words: string, anchor: "start" | "middle" | "end" = "middle") =>
+    only === undefined && (
+      <text x={x} y={y} fontSize="15" fontWeight="700" fill={tone(key)} textAnchor={anchor} fontFamily={NUM_FONT}>
+        {words}
+      </text>
+    );
+  const landing = d.place === "landing";
+  const [first] = keys;
 
-  if (d.place === "flat") {
+  if (first === "flat") {
     return (
-      <svg viewBox={box("0 0 340 130")} role="img" aria-label="Measure the full length the rail will run">
+      <svg viewBox="0 0 340 130" role="img" aria-label="Measure the full length the rail will run">
         <path d="M0 112H340V130H0Z" fill={FILL} />
         <path d="M0 112H340" stroke={LINE} strokeWidth="2" />
         <path d="M40 60H300" stroke={INK} strokeWidth="8" strokeLinecap="round" />
@@ -354,27 +529,74 @@ export function MeasureGuide({ d, active: typing, typed, only }: { d: HandrailDe
     );
   }
 
-  if (d.measure === "steps") {
+  if (first === "landing") {
+    return (
+      <div role="img" aria-label="Run the tape along the wall at floor level, from the front edge of the landing round to the next step up" className="round">
+        <StairArt kind={d.turn} measure />
+      </div>
+    );
+  }
+
+  if (first === "risers") {
+    // Their own stair once it is counted, with every step numbered. The last one is the step onto the floor above, which people miss.
+    const said = (key: SizeKey) => {
+      const n = Number(typed[key]);
+      return Number.isInteger(n) && n >= 2 && n <= 40 ? n : undefined;
+    };
+    const lower = said("risers") ?? (landing ? (said("risers2") ? 7 : 3) : 5);
+    const upper = landing ? (said("risers2") ?? (said("risers") ? 6 : 3)) : 0;
+    const all = lower + upper;
+    const left = landing ? 42 : 88;
+    const flat = landing ? 62 : 0;
+    const go = (340 - left - flat - (landing ? 54 : 70)) / Math.max(1, all - (landing ? 2 : 1));
+    const up = Math.min(146 / all, go * 0.72);
+    const floor = 190;
+    const mid = floor - lower * up;
+    const top = mid - upper * up;
+    const second = left + (lower - 1) * go + flat;
+    const flights: [SizeKey, number, number, number][] = [["risers", lower, left, floor]];
+    if (landing) flights.push(["risers2", upper, second, mid]);
+    const path = flights.map(([, n, x, y]) => Array.from({ length: n }, (_, i) => `H${(x + i * go).toFixed(1)}V${(y - (i + 1) * up).toFixed(1)}`).join("")).join("");
+    // Every step has its number while there is room, then only the first, the last and each fifth.
+    const size = Math.min(12, go * 0.42, up * 0.62);
+    const roomy = size >= 6;
+    const small = (x: number, y: number, words: string, anchor: "start" | "middle" | "end" = "start") => (
+      <text x={x} y={y} fontSize="13" fontWeight="600" fill="#465162" textAnchor={anchor} fontFamily={NUM_FONT}>
+        {words}
+      </text>
+    );
+    return (
+      <svg viewBox={`0 ${(top - 26).toFixed(1)} 340 ${(floor + 16 - top + 26).toFixed(1)}`} role="img" aria-label={landing ? "Count every step up to the landing, then every step from the landing to the top floor. Count the last step onto each." : "Count every step up, including the last one onto the top floor."}>
+        <path d={`M0 ${floor + 40}V${floor}${path}H340V${floor + 40}Z`} fill={FILL} stroke={LINE} strokeWidth="1.6" strokeLinejoin="round" />
+        {flights.map(([key, n, x, y]) =>
+          Array.from({ length: n }, (_, i) => i + 1)
+            .filter((i) => roomy || i === 1 || i === n || (i % 5 === 0 && n - i > 2))
+            .map((i) => {
+              const radius = roomy ? size : 8;
+              const [cx, cy] = [x + (i - 1) * go + radius + 2.5, y - i * up + radius + 2.5];
+              return (
+                <g key={`${key}${i}`}>
+                  <circle cx={cx} cy={cy} r={radius} fill={tone(key)} />
+                  <text x={cx} y={cy + radius * 0.44} fontSize={(radius * 1.26).toFixed(1)} fontWeight="700" fill="#fff" textAnchor="middle" fontFamily={NUM_FONT}>
+                    {i}
+                  </text>
+                </g>
+              );
+            }),
+        )}
+        {small(6, floor - 6, landing ? "Floor" : "Bottom floor")}
+        {landing && small(left + (lower - 1) * go + (flat - 4) / 2, mid - 6, "Landing", "middle")}
+        {small(336, top - 6, "Top floor", "end")}
+      </svg>
+    );
+  }
+
+  if (first === "rise" || first === "going") {
     // Three steps close up. The front edge of each step overhangs the one below, as most do.
     const tread = (x: number, y: number) => `L${x} ${y + 9}H${x - 10}V${y}`;
     return (
-      <svg viewBox={box("0 16 340 188")} role="img" aria-label="Count every step up. Measure the height from one step to the next, and the depth from front edge to front edge.">
+      <svg viewBox={box("0 16 340 188")} role="img" aria-label="Measure the height from one step to the next, and the depth from front edge to front edge.">
         <path d={`M0 210V188H70${tread(70, 134)}H160${tread(160, 80)}H250${tread(250, 26)}H340V210Z`} fill={FILL} stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
-        {(has("risers")
-          ? [
-              [1, 88, 165],
-              [2, 178, 111],
-              [3, 268, 57],
-            ]
-          : []
-        ).map(([n, x, y]) => (
-          <g key={n}>
-            <circle cx={x} cy={y} r={only ? 21 : 12} fill={tone("risers")} />
-            <text x={x} y={y + (only ? 10 : 5)} fontSize={only ? 28 : 15} fontWeight="700" fill="#fff" textAnchor="middle" fontFamily={NUM_FONT}>
-              {n}
-            </text>
-          </g>
-        ))}
         {/* Height: top of one step to the top of the next. */}
         {has("rise") && <path d="M132 134V80M124 134h16M124 80h28" stroke={tone("rise")} strokeWidth={weight("rise")} fill="none" />}
         {text("rise", 120, 112, shown("rise", "Height", " mm"), "end")}
@@ -386,14 +608,51 @@ export function MeasureGuide({ d, active: typing, typed, only }: { d: HandrailDe
   }
 
   const byAngle = d.slopeBy === "angle";
+  if (landing && only !== "angle") {
+    // Two flights with a landing between. Each slope runs from the front edge of its top step down to the floor or landing below.
+    const along = (key: SizeKey, x1: number, y1: number, x2: number, y2: number, name: string) => {
+      const deg = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+      const [mx, my] = [(x1 + x2) / 2 - 7, (y1 + y2) / 2 - 10];
+      return (
+        <>
+          <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={tone(key)} strokeWidth={has(key) ? weight(key) + 1 : 2} />
+          {only === undefined && (
+            <text x={mx} y={my} fontSize="15" fontWeight="700" fill={tone(key)} textAnchor="middle" fontFamily={NUM_FONT} transform={`rotate(${deg.toFixed(1)} ${mx} ${my})`}>
+              {shown(key, name, " mm")}
+            </text>
+          )}
+        </>
+      );
+    };
+    return (
+      <svg viewBox="0 16 340 188" role="img" aria-label={`Measure along the front edges of the lower steps, then the upper steps, and the ${byAngle ? "angle" : "height"} of the stair`}>
+        <path d="M0 210V190H46V168H78V146H110V124H196V102H228V80H260V58H340V210Z" fill={FILL} stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
+        {along("slope", 14, 190, 110, 124, "Lower")}
+        {along("slope2", 164, 124, 260, 58, "Upper")}
+        {byAngle ? (
+          <>
+            {has("angle") && <path d="M66 190A52 52 0 0 0 57 160.5" fill="none" stroke={tone("angle")} strokeWidth={weight("angle")} />}
+            {text("angle", 74, 186, shown("angle", "Angle", "°"), "start")}
+          </>
+        ) : (
+          <>
+            {has("srise") && <path d="M306 190V58M298 190h16" stroke={tone("srise")} strokeWidth={weight("srise")} />}
+            {text("srise", 298, 138, shown("srise", "Height", " mm"), "end")}
+          </>
+        )}
+      </svg>
+    );
+  }
   return (
-    <svg viewBox={box("0 16 340 188")} role="img" aria-label={`Measure along the front edges of the steps, from the top step down to the bottom floor, and the ${byAngle ? "angle" : "height"} of the stair`}>
+    <svg viewBox="0 16 340 188" role="img" aria-label={`Measure along the front edges of the steps, from the top step down to the bottom floor, and the ${byAngle ? "angle" : "height"} of the stair`}>
       <path d="M0 210V190H76V158H122V126H168V94H214V62H260V30H340V210Z" fill={FILL} stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
       <path d="M30 190L260 30" stroke={tone("slope")} strokeWidth={has("slope") ? weight("slope") + 1 : 2} />
       {has("slope") && <path d="M23 180l14 20M253 20l14 20" stroke={tone("slope")} strokeWidth={only ? 7 : 2.5} />}
-      {only === undefined && <text x="107" y="118" fontSize="15" fontWeight="700" fill={tone("slope")} textAnchor="middle" fontFamily={NUM_FONT} transform="rotate(-34.8 107 118)">
-        {shown("slope", "Length along the steps", " mm")}
-      </text>}
+      {only === undefined && (
+        <text x="107" y="118" fontSize="15" fontWeight="700" fill={tone("slope")} textAnchor="middle" fontFamily={NUM_FONT} transform="rotate(-34.8 107 118)">
+          {shown("slope", "Length along the steps", " mm")}
+        </text>
+      )}
       {byAngle ? (
         <>
           {/* A straight board over the front edges of the steps, with a phone on it reading the angle. */}
@@ -407,9 +666,11 @@ export function MeasureGuide({ d, active: typing, typed, only }: { d: HandrailDe
             </g>
           )}
           {has("angle") && <path d="M92 190A62 62 0 0 0 81 154.6" fill="none" stroke={tone("angle")} strokeWidth={weight("angle")} />}
-          {only === undefined && <text x="98" y="181" fontSize="15" fontWeight="700" fill={active === null || active === "angle" ? BLUE : "#586374"} fontFamily={NUM_FONT}>
-            {shown("angle", "Angle", "°")}
-          </text>}
+          {only === undefined && (
+            <text x="98" y="181" fontSize="15" fontWeight="700" fill={active === null || active === "angle" ? BLUE : "#586374"} fontFamily={NUM_FONT}>
+              {shown("angle", "Angle", "°")}
+            </text>
+          )}
         </>
       ) : (
         <>
