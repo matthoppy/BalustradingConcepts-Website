@@ -36,6 +36,11 @@ export interface R2Bucket {
   put(key: string, value: ArrayBuffer | Uint8Array | string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
 }
 
+/** Another of our Workers, called over a service binding. */
+export interface ServiceBinding {
+  fetch(url: string, init?: RequestInit): Promise<Response>;
+}
+
 /**
  * Variables, secrets and bindings, as the Pages project provides them. All
  * optional: each part of the dashboard says plainly when its piece is not
@@ -64,6 +69,8 @@ export interface Env {
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   // Bindings
+  /** The balustrading-mailer Worker (mailer/), which sends the emails. */
+  MAILER?: ServiceBinding;
   DB?: D1Database;
   FILES?: R2Bucket;
   FILES_KV?: KVNamespace;

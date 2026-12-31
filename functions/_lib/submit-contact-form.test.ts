@@ -53,6 +53,18 @@ function mockFetch(reply: (url: string, init: RequestInit) => { status?: number;
   return calls;
 }
 
+/** The mail Worker, keeping what it is given to send. */
+function fakeMailer(status = 200) {
+  const emails: Record<string, unknown>[] = [];
+  const MAILER: Env['MAILER'] = {
+    fetch: async (_url, init) => {
+      emails.push(JSON.parse(String(init?.body)));
+      return new Response('{}', { status });
+    },
+  };
+  return { MAILER, emails };
+}
+
 describe('readEnquiry', () => {
   it('tidies the fields and lifts the site address out', () => {
     const q = readEnquiry({ ...GOOD, fields: { ...GOOD.fields, companyName: '  Lee Build ', 'bad key!': 'x', empty: '' } });
@@ -87,19 +99,22 @@ describe('handleSubmit', () => {
 
   it('refuses a failed Turnstile check before touching anything', async () => {
     const { db, writes } = fakeDb();
+    const { MAILER, emails } = fakeMailer();
     const calls = mockFetch((u) => (/turnstile/.test(u) ? { body: { success: false } } : { body: {} }));
-    const res = await handleSubmit(post(GOOD), { TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r', DB: db });
+    const res = await handleSubmit(post(GOOD), { TURNSTILE_SECRET_KEY: 's', MAILER, DB: db });
     expect(res.status).toBe(400);
     expect((await res.json()).error).toBe('CAPTCHA verification failed');
     expect(calls).toHaveLength(1);
+    expect(emails).toHaveLength(0);
     expect(writes).toHaveLength(0);
   });
 
   it('keeps the enquiry, emails the office with the number, and emails the customer', async () => {
     const { db, writes } = fakeDb();
     const put: string[] = [];
-    const env: Env = { TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r', DB: db, FILES_KV: { put: async (key: string) => { put.push(key); } } as never };
-    const calls = mockFetch((u) => (/turnstile/.test(u) ? { body: { success: true } } : { body: { id: 'email' } }));
+    const { MAILER, emails } = fakeMailer();
+    const env: Env = { TURNSTILE_SECRET_KEY: 's', MAILER, DB: db, FILES_KV: { put: async (key: string) => { put.push(key); } } as never };
+    const calls = mockFetch(() => ({ body: { success: true } }));
     const res = await handleSubmit(post({ ...GOOD, photo: { content: btoa('jpegbytes'), filename: 'deck photo.jpg', type: 'image/jpeg' } }), env);
     expect(res.status).toBe(200);
     const data = await res.json();
@@ -115,29 +130,30 @@ describe('handleSubmit', () => {
     expect(put[0]).toBe(`enquiries/${data.enquiryId}/deck_photo.jpg`);
     expect(writes.some((w) => /UPDATE enquiries SET emailed = 1/.test(w.sql))).toBe(true);
 
-    const emails = calls.filter((c) => /resend/.test(c.url)).map((c) => c.body as Record<string, unknown>);
+    expect(calls.map((c) => c.url)).toEqual(['https://challenges.cloudflare.com/turnstile/v0/siteverify']);
     expect(emails).toHaveLength(2);
-    expect(emails[0].to).toEqual(['admin@balustrading.co.nz']);
-    expect(emails[0].reply_to).toBe('daniel@example.com');
+    expect(emails[0].to).toBe('admin@balustrading.co.nz');
+    expect(emails[0].replyTo).toBe('daniel@example.com');
     expect(emails[0].subject).toBe(`New Quote Request from Daniel Reeves (${data.enquiryId})`);
     expect(String(emails[0].html)).toContain('Protecting a fall');
     expect(String(emails[0].html)).toContain(`/admin/enquiries?open=${data.enquiryId}`);
-    expect((emails[0].attachments as { filename: string }[])[0].filename).toBe('deck photo.jpg');
-    expect(emails[1].to).toEqual(['daniel@example.com']);
+    expect(emails[0].attachments).toMatchObject([{ filename: 'deck photo.jpg', type: 'image/jpeg', content: btoa('jpegbytes') }]);
+    expect(emails[1].to).toBe('daniel@example.com');
     expect(String(emails[1].html)).toContain('Thanks, Daniel');
   });
 
   it('puts every part of an online design in the office email, under a plain name, and keeps the design itself', async () => {
-    const calls = mockFetch((url) => (url.includes('siteverify') ? { body: { success: true } } : { body: { id: 'e1' } }));
+    mockFetch(() => ({ body: { success: true } }));
+    const { MAILER, emails } = fakeMailer();
     const design = createBarrierDocument({ ...newBarrierDesign('pool'), sides: [{ lengthMm: 5000, turn: 90, gate: { at: 2100, wideMm: 800 } }] });
     const fields = enquiryFields(design.design, 'https://www.balustrading.co.nz/designer?design=x');
     const files: Record<string, string> = {};
     const kv = { put: async (key: string, value: Uint8Array) => void (files[key] = new TextDecoder().decode(value)) };
     const { db } = fakeDb();
-    const res = await handleSubmit(post({ ...GOOD, source: 'online-designer', fields, design }), { DB: db, FILES_KV: kv, TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r' } as unknown as Env);
+    const res = await handleSubmit(post({ ...GOOD, source: 'online-designer', fields, design }), { DB: db, FILES_KV: kv, TURNSTILE_SECRET_KEY: 's', MAILER } as unknown as Env);
     const { enquiryId } = (await res.json()) as { enquiryId: string };
     expect(JSON.parse(files[`enquiries/${enquiryId}/design.json`])).toEqual(design);
-    const office = calls.filter((c) => c.url.includes('resend.com')).map((c) => (c.body as { html: string }).html)[0];
+    const office = String(emails[0].html);
     expect(office).toContain('800 mm wide on side A, with 2100 mm to its left and 2100 mm to its right');
     for (const key of Object.keys(fields)) expect(office).not.toContain(key);
   });
@@ -148,15 +164,18 @@ describe('handleSubmit', () => {
   });
 
   it('still answers success when there is no database, as long as the email went', async () => {
-    mockFetch((u) => (/turnstile/.test(u) ? { body: { success: true } } : { body: { id: 'email' } }));
-    const res = await handleSubmit(post(GOOD), { TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r' });
+    mockFetch(() => ({ body: { success: true } }));
+    const res = await handleSubmit(post(GOOD), { TURNSTILE_SECRET_KEY: 's', MAILER: fakeMailer().MAILER });
     expect(res.status).toBe(200);
     expect((await res.json()).enquiryId).toBeNull();
   });
 
   it('tells the customer when neither the email nor the copy worked', async () => {
     mockFetch((u) => (/turnstile/.test(u) ? { body: { success: true } } : { status: 500, body: { message: 'nope' } }));
-    const res = await handleSubmit(post(GOOD), { TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: 'r' });
+    const { MAILER, emails } = fakeMailer(502);
+    const res = await handleSubmit(post(GOOD), { TURNSTILE_SECRET_KEY: 's', MAILER, RESEND_API_KEY: 'r' });
     expect(res.status).toBe(502);
+    // The customer isn't told "we have it" when nobody does.
+    expect(emails).toHaveLength(1);
   });
 });

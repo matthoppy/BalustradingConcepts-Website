@@ -8,9 +8,8 @@ pages_build_output_dir = "dist"
 # set in the dashboard (Settings → Variables and Secrets); see
 # docs/ADMIN_DASHBOARD.md for the list.
 #
-# Preview deployments get no bindings on purpose: the quote form still emails
-# from a preview, it just does not write test enquiries into the real
-# database.
+# Previews use the same database and photos as the real site, but can't send
+# email: see [env.preview] at the end.
 
 # The dashboard's database: enquiries, sessions, settings. Created 3 Nov 2026
 # in Oceania; tables from db/schema.sql.
@@ -28,3 +27,24 @@ id = "99263713aabf47249821b001a611ef7f"
 # [[r2_buckets]]
 # binding = "FILES"
 # bucket_name = "balustrading-files"
+
+# Sends the emails. The Worker is in mailer/ and has to be deployed before
+# this binding is, or the Pages build fails.
+[[services]]
+binding = "MAILER"
+service = "balustrading-mailer"
+
+# Pages drops every binding above for a preview once one of them differs, so
+# the two that previews keep are listed again here. MAILER is left out on
+# purpose: a test on a preview never emails the office or a customer.
+[env.preview]
+services = []
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "balustrading"
+database_id = "27bce962-f358-48f6-8638-32a855e8f29d"
+
+[[env.preview.kv_namespaces]]
+binding = "FILES_KV"
+id = "99263713aabf47249821b001a611ef7f"

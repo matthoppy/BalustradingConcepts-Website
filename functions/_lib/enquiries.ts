@@ -413,18 +413,3 @@ export function customerHtml(q: EnquiryInput, businessEmail: string): string {
       </div>
     </div>`;
 }
-
-export async function sendEmail(env: Env, payload: Record<string, unknown>): Promise<boolean> {
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) return true;
-    console.error('Resend rejected the message', res.status, await res.text().catch(() => ''));
-  } catch (err) {
-    console.error('Resend could not be reached', String(err));
-  }
-  return false;
-}

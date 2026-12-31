@@ -62,7 +62,7 @@ function site(extra: Partial<Env> = {}) {
       put: async (key: string, value: Uint8Array) => void files.set(key, value),
       getWithMetadata: async (key: string) => ({ value: files.get(key) ?? null, metadata: null }),
     },
-    RESEND_API_KEY: 'r',
+    MAILER: { fetch: async (_url: string, init: RequestInit) => (emails.push(JSON.parse(String(init.body))), new Response('{}')) },
     PORTAL_TOKEN: 'shared-secret',
     ...extra,
   } as unknown as Env;
@@ -77,15 +77,14 @@ interface Sent {
   drawing: File | null;
 }
 /** Every email since the Portal was last told how to answer. */
-let emails: { to: string[]; subject: string; html: string }[] = [];
-const toOffice = () => emails.filter((email) => email.to[0] === 'admin@balustrading.co.nz');
+let emails: { to: string; subject: string; html: string }[] = [];
+const toOffice = () => emails.filter((email) => email.to === 'admin@balustrading.co.nz');
 /** The Portal answers with each reply in turn, and the last one from then on. Email always goes. */
 function portalAnswers(...replies: (number | Error | (() => Promise<Response>))[]) {
   const sent: Sent[] = [];
   emails = [];
   globalThis.fetch = (async (url: string, init: RequestInit) => {
     if (!String(url).includes('/api/designs')) {
-      if (String(url).includes('resend.com')) emails.push(JSON.parse(String(init.body)));
       return new Response('{}');
     }
     const form = init.body as FormData;
@@ -197,7 +196,7 @@ describe('a design sent from the designer', () => {
   it('emails the office once, with the job to open, and the customer nothing about it', async () => {
     portalAnswers(201);
     const { id } = await submit(site().env, submission(POOL));
-    expect(emails.map((email) => email.to)).toEqual([['admin@balustrading.co.nz'], ['daniel@example.com']]);
+    expect(emails.map((email) => email.to)).toEqual(['admin@balustrading.co.nz', 'daniel@example.com']);
     expect(emails[0].subject).toBe(`New job BC-1042 in the Portal: online design from Daniel Reeves (${id})`);
     expect(emails[0].html).toContain(`href="${JOB}"`);
     expect(emails[0].html).toContain(`/admin/enquiries?open=${id}`);
