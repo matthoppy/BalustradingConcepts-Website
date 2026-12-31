@@ -14,7 +14,7 @@ import { base64ToBytes, esc, parseJson } from './util';
 export const ENQUIRY_STATUSES = ['new', 'contacted', 'survey', 'quoted', 'won', 'lost', 'closed'] as const;
 export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
 
-export const ENQUIRY_KINDS = ['balustrade', 'heatpump', 'fencing'] as const;
+export const ENQUIRY_KINDS = ['balustrade', 'heatpump', 'fencing', 'handrail'] as const;
 export type EnquiryKind = (typeof ENQUIRY_KINDS)[number];
 
 /** Unknown or missing kinds are balustrade enquiries, as they were before kinds existed. */
@@ -52,6 +52,22 @@ export const FIELD_LABELS: Record<string, string> = {
   fenceHeight: 'Fence height (mm)',
   gates: 'Gates',
   estimate: 'Estimator',
+  handrailType: 'Handrail',
+  handrailRail: 'Rail',
+  handrailMeasured: 'Measured',
+  handrailShape: 'Rail shape',
+  handrailLanding: 'At the landing',
+  handrailSite: 'Where the stairs are',
+  handrailLength: 'Rail length',
+  handrailPitch: 'Pitch',
+  handrailSupports: 'Supports',
+  handrailEnds: 'Ends',
+  handrailColour: 'Colour',
+  handrailHeight: 'Height',
+  handrailFitting: 'Fitting',
+  handrailChecks: 'Check first',
+  handrailParts: 'Parts',
+  handrailPrice: 'Price shown',
   designFor: 'Designed online',
   designStyle: 'Style',
   designStairs: 'Stairs',
@@ -184,7 +200,7 @@ export function readEnquiry(body: unknown): EnquiryInput {
   const kind = asKind(b.kind);
   return {
     kind,
-    source: text(b.source, 40) || (kind === 'heatpump' ? 'heatpump-form' : kind === 'fencing' ? 'fencing-form' : 'quote-form'),
+    source: text(b.source, 40) || (kind === 'heatpump' ? 'heatpump-form' : kind === 'fencing' ? 'fencing-form' : kind === 'handrail' ? 'handrail-designer' : 'quote-form'),
     name: text(b.name, 200),
     email: text(b.email, 200),
     phone: text(b.phone, 60),
@@ -357,13 +373,19 @@ export async function patchEnquiry(db: D1Database, id: string, body: { status?: 
 
 // ── Emails ───────────────────────────────────────────────────────────────────
 
-const KIND_TITLE: Record<EnquiryKind, string> = { balustrade: 'quote request', heatpump: 'heat pump cover enquiry', fencing: 'fencing enquiry' };
+const KIND_TITLE: Record<EnquiryKind, string> = { balustrade: 'quote request', heatpump: 'heat pump cover enquiry', fencing: 'fencing enquiry', handrail: 'handrail order' };
 
 export function businessSubject(q: EnquiryInput, id: string | null, portal: PortalNews | null = null): string {
   const number = id ? ` (${id})` : '';
   if (portal && portal !== 'waiting' && portal.ok) return `New job ${portal.number} in the Portal: online design from ${q.name}${number}`;
   const subject =
-    q.kind === 'heatpump' ? `Heat pump cover enquiry from ${q.name}` : q.kind === 'fencing' ? `Fencing enquiry from ${q.name}` : `New Quote Request from ${q.name}`;
+    q.kind === 'heatpump'
+      ? `Heat pump cover enquiry from ${q.name}`
+      : q.kind === 'fencing'
+        ? `Fencing enquiry from ${q.name}`
+        : q.kind === 'handrail'
+          ? `Handrail order from ${q.name}`
+          : `New Quote Request from ${q.name}`;
   return `${subject}${portal && portal !== 'waiting' ? ', not in the Portal yet' : ''}${number}`;
 }
 

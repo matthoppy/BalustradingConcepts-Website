@@ -86,6 +86,8 @@ describe('readEnquiry', () => {
     expect(readEnquiry({ kind: 'heatpump' }).source).toBe('heatpump-form');
     expect(readEnquiry({ kind: 'fencing' }).source).toBe('fencing-form');
     expect(readEnquiry({ kind: 'fencing' }).kind).toBe('fencing');
+    expect(readEnquiry({ kind: 'handrail' }).kind).toBe('handrail');
+    expect(readEnquiry({ kind: 'handrail' }).source).toBe('handrail-designer');
     expect(readEnquiry({ kind: 'nonsense' }).kind).toBe('balustrade');
   });
 });
@@ -145,6 +147,34 @@ describe('handleSubmit', () => {
     expect(emails[1].subject).toBe(`We have your quote request (${data.enquiryId})`);
     expect(emails[1].attachments).toBeUndefined();
     expect(String(emails[1].html)).toContain(`Your reference is ${data.enquiryId}.`);
+  });
+
+  it('keeps a handrail order with its design, parts and price', async () => {
+    const { db, writes } = fakeDb();
+    mockFetch(() => ({ body: { success: true } }));
+    const { MAILER, emails } = fakeMailer();
+    const fields = {
+      handrailType: 'Wall rail, round',
+      handrailLength: '4.29 m',
+      handrailParts: '4.3 m 44.5 mm aluminium rail, powder coated: $124\n6 × Wall bracket with fixings: $192',
+      handrailPrice: '$416 incl. GST ($362 + GST)',
+      handrailFitting: 'Supply only',
+      siteAddress: '14 Kauri Road',
+    };
+    const res = await handleSubmit(post({ ...GOOD, kind: 'handrail', source: 'handrail-designer', fields }), { TURNSTILE_SECRET_KEY: 's', MAILER, DB: db });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+
+    const insert = writes.find((w) => /INSERT INTO enquiries/.test(w.sql))!;
+    expect(insert.args[2]).toBe('handrail');
+    expect(insert.args[3]).toBe('handrail-designer');
+    expect(JSON.parse(insert.args[11] as string).handrailPrice).toBe('$416 incl. GST ($362 + GST)');
+
+    expect(emails[0].subject).toBe(`Handrail order from Daniel Reeves (${data.enquiryId})`);
+    expect(String(emails[0].html)).toContain('New handrail order');
+    expect(String(emails[0].html)).toContain('Price shown');
+    expect(String(emails[0].html)).toContain('6 × Wall bracket with fixings: $192');
+    expect(emails[1].subject).toBe(`We have your handrail order (${data.enquiryId})`);
   });
 
   it('puts every part of an online design in the office email, under a plain name, and keeps the design itself', async () => {
