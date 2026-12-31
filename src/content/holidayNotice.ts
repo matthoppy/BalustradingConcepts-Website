@@ -53,3 +53,12 @@ export function formatNoticeDate(iso: string): string {
     timeZone: "UTC",
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
+
+/** True while the office is closed for the holidays. Emails are still answered. */
+export const isClosed = (today = nzToday()): boolean => today >= holidayNotice.closedFrom && today < holidayNotice.reopens;
+
+/** When a customer can expect to hear from us, in the designer and the thank-you email: not while the office is closed. */
+export const replyTime = (today = nzToday()): string =>
+  isClosed(today)
+    ? `once we’re back from the holidays on ${formatNoticeDate(holidayNotice.reopens)}`
+    : "within a few hours";

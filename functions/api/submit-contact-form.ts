@@ -24,7 +24,7 @@
 
 import type { Env, PagesContext } from '../_lib/bindings';
 import { canEmail, sendEmail } from '../_lib/email';
-import { businessHtml, businessSubject, customerHtml, markEmailed, persistEnquiry, readEnquiry } from '../_lib/enquiries';
+import { businessHtml, businessSubject, customerHtml, customerSubject, markEmailed, persistEnquiry, readEnquiry, PICTURE_ID } from '../_lib/enquiries';
 import { portalNews, sendNewDesign, type PortalNews } from '../_lib/portal';
 import { setting } from '../_lib/util';
 
@@ -98,13 +98,10 @@ export async function handleSubmit(request: Request, env: Env, later: PagesConte
     await sendEmail(env, {
       from: fromEmail,
       to: q.email,
-      subject:
-        q.kind === 'heatpump'
-          ? 'We have your heat pump cover enquiry — Balustrading Concepts'
-          : q.kind === 'fencing'
-            ? 'We have your fencing enquiry — Balustrading Concepts'
-            : 'We have your quote request — Balustrading Concepts',
-      html: customerHtml(q, businessEmail),
+      replyTo: businessEmail,
+      subject: customerSubject(q, enquiryId),
+      html: customerHtml(q, enquiryId, businessEmail, adminOrigin),
+      attachments: q.design && q.customerPicture ? [{ filename: 'your-design.jpg', content: q.customerPicture, type: 'image/jpeg', contentId: PICTURE_ID }] : undefined,
     });
     if (enquiryId) await markEmailed(env, enquiryId);
     return true;

@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Minus, Plus, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { designPicture } from './picture';
+import { designPicture, emailPicture } from './picture';
 import PlanView from './PlanView';
 import FinishStep from './steps/FinishStep';
 import SendStep from './steps/SendStep';
@@ -125,6 +125,7 @@ const DesignerApp = () => {
     (extra?: [string, string][]) => designPicture(design, viewer.current?.capture(1400, 800) ?? null, { company: 'Design from balustrading.co.nz', primary: PRIMARY }, extra),
     [design]
   );
+  const customerPicture = useCallback(() => emailPicture(design, viewer.current?.capture(1120, 640) ?? null), [design]);
 
   const example = hasExampleSizes(design);
   /** The phone's bottom button: down to the form, then sends it once there's a name in it. */
@@ -244,7 +245,7 @@ const DesignerApp = () => {
             {step === 1 && <SizeStep design={design} offered={offered} change={change} switchProject={switchProject} active={active} setActive={setActive} />}
             {step === 2 && <StyleStep design={design} offered={offered} change={change} setActive={setActive} />}
             {step === 3 && <FinishStep design={design} change={change} />}
-            {step === 4 && <SendStep design={design} picture={picture} goTo={goTo} />}
+            {step === 4 && <SendStep design={design} picture={picture} customerPicture={customerPicture} goTo={goTo} />}
           </div>
 
           <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-border bg-background px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] lg:static lg:px-6">

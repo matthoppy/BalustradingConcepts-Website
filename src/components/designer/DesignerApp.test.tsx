@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { STYLES } from "@/barriers";
 import DesignerApp from "./DesignerApp";
-import { answerBy } from "./enquiry";
+import { replyTime } from "@/content/holidayNotice";
 
 vi.mock("@marsidev/react-turnstile", () => ({
   Turnstile: ({ onSuccess }: { onSuccess: (token: string) => void }) => (
@@ -79,10 +79,10 @@ describe("DesignerApp", () => {
     expect(sent().design).toMatchObject({ format: 1, kind: "barrier", design: { style: "ascot", colour: "Karaka", sides: [{ lengthMm: 4250 }, { lengthMm: 3000 }] } });
   });
 
-  it("doesn't promise an answer in a day while the office is closed for the holidays", () => {
-    expect(answerBy("2026-12-28")).toBe("once we’re back from the holidays on Monday, 11 January 2027");
-    expect(answerBy("2026-12-22")).toBe("usually within one business day");
-    expect(answerBy("2027-01-11")).toBe("usually within one business day");
+  it("doesn't promise an answer in a few hours while the office is closed for the holidays", () => {
+    expect(replyTime("2026-12-28")).toBe("once we’re back from the holidays on Monday, 11 January 2027");
+    expect(replyTime("2026-12-22")).toBe("within a few hours");
+    expect(replyTime("2027-01-11")).toBe("within a few hours");
   });
   it("tells the office when the sizes are still the examples", async () => {
     open();
