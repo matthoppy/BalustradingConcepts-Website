@@ -1,0 +1,17 @@
+name = "balustrading-mailer"
+main = "worker.js"
+compatibility_date = "2026-12-17"
+
+# No web address, on purpose. The website reaches it by service binding only
+# (MAILER in ../wrangler.toml).
+workers_dev = false
+preview_urls = false
+
+# balustrading.co.nz is switched on for sending under Compute → Email Service →
+# Email Sending. If the from address ever changes, change it here too.
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["noreply@balustrading.co.nz"]
+
+[observability]
+enabled = true

@@ -20,7 +20,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Backend: **Cloudflare Pages Function** at `functions/api/submit-contact-form.ts` (logic in `functions/_lib/enquiries.ts`).
   - Verifies Cloudflare Turnstile token via `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
   - Keeps the enquiry in D1 (`DB` binding) with the photo in KV (`FILES_KV`) for the admin dashboard; never fatal if unbound.
-  - Emails the office via Resend (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement. An online design goes to the Portal first, so the office gets one email with its job number and a link to the job.
+  - Emails the office through Cloudflare (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement. An online design goes to the Portal first, so the office gets one email with its job number and a link to the job.
 - **Supabase is not used.** The form used to call a Supabase Edge Function; that was removed in commit `00bd09c`.
 
 ## Admin dashboard (`/admin`)
@@ -60,11 +60,14 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Allowed hostnames are configured in Cloudflare dashboard → Turnstile → the matching widget.
 - **Env var changes require a redeploy**: Pages → Deployments → latest → ⋯ → Retry deployment. They don't apply to existing deployments.
 
-## Email — Resend
-- Pages env var: **`RESEND_API_KEY`** (Production).
+## Email — Cloudflare Email Service
+- A Pages project can't have a "Send email" binding, so `functions/_lib/email.ts` hands each email to a small Worker, **`balustrading-mailer`** (`mailer/`), over the `MAILER` service binding in `wrangler.toml`. It has no web address and only sends as `noreply@balustrading.co.nz`.
+- The Worker does **not** deploy with the site: after changing `mailer/`, run `npx wrangler deploy -c mailer/wrangler.toml` (or put it live through the Cloudflare connector).
+- Previews use the real database but have no `MAILER`, so a test on a preview emails nobody (`[env.preview]` in `wrangler.toml`). A new binding goes in both places.
+- Resend is only a spare, tried when Cloudflare doesn't take an email, while the `RESEND_API_KEY` secret is still set. Delete the secret when Resend is closed; no code change needed.
 - From: `Balustrading Concepts NZ <noreply@balustrading.co.nz>`
 - To: `admin@balustrading.co.nz`
-- `balustrading.co.nz` must be a verified sending domain in Resend (SPF + DKIM + DMARC records live on Cloudflare DNS).
+- `balustrading.co.nz` is switched on for sending in Cloudflare → Email Service → Email Sending. Its records are on `cf-bounce.balustrading.co.nz`; the office's Microsoft 365 records are separate, leave them alone.
 
 ## Working with deployments
 - Cloudflare Pages deploys `main` automatically. Merging a PR to `main` is what ships changes.
@@ -125,4 +128,4 @@ CI (`.github/workflows/ci.yml`) runs typecheck, lint of `src/admin src/content f
 ## Common pitfalls (learned the hard way)
 - **"Page still shows reCAPTCHA after Turnstile migration"** → the custom domain wasn't attached to the new Pages project. Cloudflare Pages → project → Custom domains → add `www.balustrading.co.nz`. DNS pointing at Cloudflare IPs is not enough on its own.
 - **"CAPTCHA verification failed" but the widget ticked** → `TURNSTILE_SECRET_KEY` missing/wrong on the Pages project, or the deployment hasn't been re-run since the env var was added. Always Retry deployment after touching env vars.
-- **"Success toast but no email"** → check Resend → Logs and confirm sending domain `balustrading.co.nz` is verified.
+- **"Success toast but no email"** → Cloudflare → Email Service → Email Sending → `balustrading.co.nz` shows each email and what happened to it. The reason one was refused is in the Pages project's function logs.

@@ -4,8 +4,8 @@
  * The home page form, the "Request a quote" modal and the heat pump cover
  * form all post here. The function verifies the Turnstile token, keeps the
  * enquiry for the admin dashboard (D1, with the photo in the file store),
- * then emails the office and the customer through Resend. A design from the
- * online designer goes to the Portal before the emails, and all of that happens
+ * then emails the office and the customer. A design from the online
+ * designer goes to the Portal before the emails, and all of that happens
  * once the customer has their answer, so the office's email can say which job it is.
  *
  * Received means kept or emailed. The dashboard copy never blocks the email
@@ -13,16 +13,18 @@
  * does the customer hear "something went wrong".
  *
  * Secrets (Pages project → Settings → Variables and Secrets):
- *   RESEND_API_KEY        required to email; the enquiry is still kept without it
  *   TURNSTILE_SECRET_KEY  required in production; skipped if unset (local dev)
  *   BUSINESS_EMAIL        optional, defaults to admin@balustrading.co.nz
  *   FROM_EMAIL            optional, defaults to Balustrading Concepts NZ <noreply@balustrading.co.nz>
  *   PORTAL_TOKEN          optional, sends online designs to the Portal (functions/_lib/portal.ts)
- * Bindings: DB (D1), FILES (R2) or FILES_KV (KV) — see functions/_lib/admin.ts.
+ *   RESEND_API_KEY        optional spare, tried only if Cloudflare doesn't take an email
+ * Bindings: MAILER (the balustrading-mailer Worker, functions/_lib/email.ts) to email;
+ * DB (D1), FILES (R2) or FILES_KV (KV) — see functions/_lib/admin.ts.
  */
 
 import type { Env, PagesContext } from '../_lib/bindings';
-import { businessHtml, businessSubject, customerHtml, markEmailed, persistEnquiry, readEnquiry, sendEmail } from '../_lib/enquiries';
+import { canEmail, sendEmail } from '../_lib/email';
+import { businessHtml, businessSubject, customerHtml, markEmailed, persistEnquiry, readEnquiry } from '../_lib/enquiries';
 import { portalNews, sendNewDesign, type PortalNews } from '../_lib/portal';
 import { setting } from '../_lib/util';
 
@@ -79,23 +81,23 @@ export async function handleSubmit(request: Request, env: Env, later: PagesConte
 
   /** The office's email, then the customer's. True once the office's has gone. */
   const sendEmails = async (portal: PortalNews | null): Promise<boolean> => {
-    if (!env.RESEND_API_KEY) {
-      console.error('No RESEND_API_KEY on this project; the enquiry was kept but not emailed');
+    if (!canEmail(env)) {
+      console.error('No MAILER binding on this deployment; the enquiry was not emailed');
       return false;
     }
-    const attachments = q.photo && !q.photo.tooBig ? [{ filename: q.photo.name, content: q.photo.data }] : [];
+    const attachments = q.photo && !q.photo.tooBig ? [{ filename: q.photo.name, content: q.photo.data, type: q.photo.type }] : [];
     const emailed = await sendEmail(env, {
       from: fromEmail,
-      to: [businessEmail],
-      reply_to: q.email,
+      to: businessEmail,
+      replyTo: q.email,
       subject: businessSubject(q, enquiryId, portal),
       html: businessHtml(q, enquiryId, enquiryId ? `${adminOrigin}/admin/enquiries?open=${enquiryId}` : null, portal),
-      ...(attachments.length ? { attachments } : {}),
+      attachments: attachments.length ? attachments : undefined,
     });
     if (!emailed) return false;
     await sendEmail(env, {
       from: fromEmail,
-      to: [q.email],
+      to: q.email,
       subject:
         q.kind === 'heatpump'
           ? 'We have your heat pump cover enquiry — Balustrading Concepts'
