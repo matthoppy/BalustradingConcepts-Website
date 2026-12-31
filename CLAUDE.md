@@ -20,7 +20,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Backend: **Cloudflare Pages Function** at `functions/api/submit-contact-form.ts` (logic in `functions/_lib/enquiries.ts`).
   - Verifies Cloudflare Turnstile token via `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
   - Keeps the enquiry in D1 (`DB` binding) with the photo in KV (`FILES_KV`) for the admin dashboard; never fatal if unbound.
-  - Emails the office via Resend (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement. An online design goes to the Portal first, so the office gets one email with its job number and a link to the job.
+  - Emails the office through Cloudflare (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement. An online design goes to the Portal first, so the office gets one email with its job number and a link to the job. The customer's email shows their design: a small picture made on their device (`emailPicture`), what they chose, and a link that opens it. Its words and link come from the design, never from the form's text, so the form can't be used to email strangers.
 - **Supabase is not used.** The form used to call a Supabase Edge Function; that was removed in commit `00bd09c`.
 
 ## Admin dashboard (`/admin`)
@@ -33,7 +33,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 ## Online designer (`/designer`)
 - Customers draw a balustrade, pool fence or boundary fence, see it in 3D and send it as an enquiry. Page `src/pages/Designer.tsx`, screens and 3D in `src/components/designer/`, rules in `src/barriers/` (no React or 3D in there).
 - It is a copy of the designer in the SetOut repo (`packages/barriers` and `apps/designer/src/barriers`, at d468ff4, SetOut PR 69 and PR 72). `src/barriers/` is the same file for file, except that SetOut's price list part is left out: change a rule in SetOut and here together. The screens differ only in `DesignerApp.tsx`, `StyleStep.tsx`, `SendStep.tsx`, `enquiry.ts` and `photos.ts`.
-- Balustrades are Unex only for now (Matt, 28 Dec 2026), grouped as in `src/data/unexRange.ts`. `OFFERED` in `DesignerApp.tsx` hides the rest; designs already sent with them still open. Pool and boundary fences show every range, by look (`looks.ts`): pictures of the looks first, then only the styles in that look.
+- Balustrades are Unex only for now (Matt, 28 Dec 2026), grouped as in `src/data/unexRange.ts`. `OFFERED` in `DesignerApp.tsx` hides the rest; designs already sent with them still open. Urban Group is hidden everywhere on the website and stays in the Portal (Matt, 30 Dec 2026: "remove urban from the site keep on portal"); its rules stay in `urban.ts` so old designs open. Pool and boundary fences show Unex and Boundaryline ranges and pool glass, by look (`looks.ts`): pictures of the looks first, then only the styles in that look.
 - Six Unex styles also go round a pool at 1200 (Matt, 28 Dec 2026: "unex can be pool fences aswell"): Siena, Spectra, Avon, Ascot, Windsor and Keston. The rest say why not in `unex.ts` (`not.pool`). Unex has no gate drawing for them, so the gate is drawn by eye and the office is told.
 - A pool fence can have a different style on each side (Matt, 28 Dec 2026: "mixing in one job it is fairly common", then "just do it for poolfences for now"). Balustrades and boundary fences are one style (`canMix`). `design.style` is always side A's; the others are `sides[].style`, only where they differ. A mixed design is document format 2 and has `styles=` in its link; all others are still format 1. All sides stand on one line, and one post does the corner where the style changes: the fence's post if either is a fence, otherwise the earlier side's. That corner is our figure, and the office is told to settle it.
 - `unex.ts`, `boundaryline.ts` and `urban.ts` hold the widest spacing for each range, height and fixing. They come from the Portal, so change them there first. `layout.ts` turns a design into posts, panes and gates; the 3D, the plan and the office's text all read that one layout.
@@ -60,11 +60,14 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Allowed hostnames are configured in Cloudflare dashboard → Turnstile → the matching widget.
 - **Env var changes require a redeploy**: Pages → Deployments → latest → ⋯ → Retry deployment. They don't apply to existing deployments.
 
-## Email — Resend
-- Pages env var: **`RESEND_API_KEY`** (Production).
+## Email — Cloudflare Email Service
+- A Pages project can't have a "Send email" binding, so `functions/_lib/email.ts` hands each email to a small Worker, **`balustrading-mailer`** (`mailer/`), over the `MAILER` service binding in `wrangler.toml`. It has no web address and only sends as `noreply@balustrading.co.nz`.
+- The Worker does **not** deploy with the site: after changing `mailer/`, run `npx wrangler deploy -c mailer/wrangler.toml` (or put it live through the Cloudflare connector).
+- Previews use the real database but have no `MAILER`, so a test on a preview emails nobody (`[env.preview]` in `wrangler.toml`). A new binding goes in both places.
+- Resend is only a spare, tried when Cloudflare doesn't take an email, while the `RESEND_API_KEY` secret is still set. Delete the secret when Resend is closed; no code change needed.
 - From: `Balustrading Concepts NZ <noreply@balustrading.co.nz>`
 - To: `admin@balustrading.co.nz`
-- `balustrading.co.nz` must be a verified sending domain in Resend (SPF + DKIM + DMARC records live on Cloudflare DNS).
+- `balustrading.co.nz` is switched on for sending in Cloudflare → Email Service → Email Sending. Its records are on `cf-bounce.balustrading.co.nz`; the office's Microsoft 365 records are separate, leave them alone.
 
 ## Working with deployments
 - Cloudflare Pages deploys `main` automatically. Merging a PR to `main` is what ships changes.
@@ -102,7 +105,7 @@ CI runs typecheck, lint, tests and the build on every PR, so don't run them all 
 | Change | Check |
 | --- | --- |
 | Wording or link, about the same length | Read the diff and search for tests that use the old wording, then push. No browser. CI does the rest. |
-| Photo, colour, longer text | Look at the changed page once at 390 px and once on desktop, then push. Run `npx vite --host 127.0.0.1` (the default host fails in the cloud container) and close the holiday popup first. |
+| Photo, colour, longer text | Look at the changed page once at 390 px and once on desktop, then push. Run `npx vite --host 127.0.0.1` (the default host fails in the cloud container) (the holiday banner at the top opens on hover; move the mouse off it). |
 | Component, layout, form | `npx vitest run <test file>` for what you changed, once. `npm run check` once at the end. |
 | `functions/`, contact form, admin sign-in, D1 schema, a bug that is hard to reproduce | Check as much as it needs. |
 
@@ -125,4 +128,4 @@ CI (`.github/workflows/ci.yml`) runs typecheck, lint of `src/admin src/content f
 ## Common pitfalls (learned the hard way)
 - **"Page still shows reCAPTCHA after Turnstile migration"** → the custom domain wasn't attached to the new Pages project. Cloudflare Pages → project → Custom domains → add `www.balustrading.co.nz`. DNS pointing at Cloudflare IPs is not enough on its own.
 - **"CAPTCHA verification failed" but the widget ticked** → `TURNSTILE_SECRET_KEY` missing/wrong on the Pages project, or the deployment hasn't been re-run since the env var was added. Always Retry deployment after touching env vars.
-- **"Success toast but no email"** → check Resend → Logs and confirm sending domain `balustrading.co.nz` is verified.
+- **"Success toast but no email"** → Cloudflare → Email Service → Email Sending → `balustrading.co.nz` shows each email and what happened to it. The reason one was refused is in the Pages project's function logs.

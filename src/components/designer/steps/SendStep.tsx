@@ -4,9 +4,10 @@ import { Camera, Check, Download, Link2, Loader2, X } from 'lucide-react';
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { replyTime } from '@/content/holidayNotice';
 import { THANK_YOU_PATH } from '@/pages/ThankYou';
 import { fieldClass, Section } from '../controls';
-import { answerBy, enquiryFields, enquiryMessage } from '../enquiry';
+import { enquiryFields, enquiryMessage } from '../enquiry';
 import { onOneSheet, openPhoto } from '../photos';
 
 const TURNSTILE_SITE_KEY = '0x4AAAAAADOAJJhmHWvuf7PX';
@@ -17,12 +18,14 @@ interface Props {
   design: BarrierDesign;
   /** A JPEG of the design as base64, or null when this device can't make one. */
   picture: (extra?: [string, string][]) => Promise<string | null>;
+  /** A smaller one with no words, the same way, for the customer's own email. */
+  customerPicture: () => Promise<string | null>;
   goTo: (step: number) => void;
 }
 
 const OFF_GROUND = ['Under 1 m', '1 m to 3 m', 'Over 3 m'];
 
-const SendStep = ({ design: d, picture, goTo }: Props) => {
+const SendStep = ({ design: d, picture, customerPicture, goTo }: Props) => {
   const [token, setToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -64,6 +67,7 @@ const SendStep = ({ design: d, picture, goTo }: Props) => {
           photo: content ? { filename: 'design.jpg', type: 'image/jpeg', content } : undefined,
           fields,
           design: createBarrierDocument(d),
+          customerPicture: (await customerPicture()) ?? undefined,
         }),
       });
       if (!response.ok) throw new Error('not sent');
@@ -144,7 +148,7 @@ const SendStep = ({ design: d, picture, goTo }: Props) => {
         </div>
       </Section>
 
-      <Section title="Send it to us for a price" hint={`We’ll look it over and get back to you ${answerBy()}. We measure on site before anything is made.`}>
+      <Section title="Send it to us for a price" hint={`We’ll look it over and get back to you ${replyTime()}. We measure on site before anything is made.`}>
         <form id="send-form" onSubmit={submit} className="scroll-mt-4 space-y-3">
           <Field name="name" label="Name" required autoComplete="name" />
           <Field name="phone" label="Phone" required type="tel" autoComplete="tel" />

@@ -4,7 +4,8 @@
  * (functions/api/submit-contact-form.ts) and the admin API.
  */
 
-import { upgradeBarrierDocument, type BarrierDocument } from '../../src/barriers/document';
+import { hasExampleSizes, PROJECT_NAMES, summaryRows, toQuery, upgradeBarrierDocument, type BarrierDocument } from '../../src/barriers';
+import { isClosed, replyTime } from '../../src/content/holidayNotice';
 import type { D1Database, Env } from './bindings';
 import { fileStore } from './files';
 import type { PortalNews } from './portal';
@@ -106,6 +107,8 @@ export interface EnquiryInput {
   photo: EnquiryPhotoInput | null;
   /** The whole design from the online designer, checked. */
   design: BarrierDocument | null;
+  /** The designer's picture for the customer's own email, a JPEG as base64. */
+  customerPicture: string | null;
 }
 
 export interface EnquiryPhoto {
@@ -154,6 +157,12 @@ export function newEnquiryId(now = new Date()): string {
   for (const b of bytes) tail += alphabet[b % alphabet.length];
   return `BC-${day}-${tail}`;
 }
+
+/** Enough for that picture several times over, and small enough for any inbox. */
+const MAX_PICTURE_LENGTH = 1024 * 1024;
+
+/** The picture for the customer's email, or null for anything that isn't a small JPEG. */
+const readPicture = (raw: unknown): string | null => (typeof raw === 'string' && raw.length <= MAX_PICTURE_LENGTH && /^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(raw) ? raw : null);
 
 /** A design is extra: one that can't be read is left out and the enquiry still goes through. */
 function readDesign(raw: unknown): BarrierDocument | null {
@@ -204,6 +213,7 @@ export function readEnquiry(body: unknown): EnquiryInput {
     captchaToken: text(b.captchaToken, 4000),
     photo,
     design: readDesign(b.design),
+    customerPicture: readPicture(b.customerPicture),
   };
 }
 
@@ -419,34 +429,54 @@ export function businessHtml(q: EnquiryInput, id: string | null, dashboardUrl: s
     </div>`;
 }
 
-export function customerHtml(q: EnquiryInput, businessEmail: string): string {
+/** What the customer sent, as their email names it. */
+const sentWhat = (q: EnquiryInput): string => (q.design ? `${PROJECT_NAMES[q.design.design.project].toLowerCase()} design` : KIND_TITLE[q.kind]);
+
+export const customerSubject = (q: EnquiryInput, id: string | null): string => `We have your ${sentWhat(q)}${id ? ` (${id})` : ''}`;
+
+/** What the picture in the customer's email goes by. */
+export const PICTURE_ID = 'your-design';
+
+/**
+ * The customer's design as they drew it. The words and the link come from the
+ * design itself, not from the form's text, so nobody can use the form to email
+ * someone else a message or a link of their own.
+ */
+function designHtml(document: BarrierDocument, picture: boolean, siteOrigin: string): string {
+  const { design } = document;
+  const link = `${siteOrigin}/designer?design=${encodeURIComponent(toQuery(design))}`;
+  const rows = summaryRows(design)
+    .map(([label, value]) => (label === 'The rest' && !design.rest ? ['The rest', 'You weren’t sure yet. A pool needs a barrier all the way round, so we’ll work that out with you'] : [label, value]))
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:8px 12px 8px 0;border-top:1px solid #e5e7eb;vertical-align:top;width:80px;color:#666;">${esc(label)}</td><td style="padding:8px 0;border-top:1px solid #e5e7eb;vertical-align:top;font-weight:bold;">${esc(value)}</td></tr>`
+    )
+    .join('');
+  return `
+        ${picture ? `<p style="margin:24px 0;"><img src="cid:${PICTURE_ID}" alt="Your ${esc(PROJECT_NAMES[design.project].toLowerCase())}" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;"></p>` : ''}
+        <h2 style="margin:24px 0 8px;font-size:18px;">Your design</h2>
+        ${hasExampleSizes(design) ? '<p>The lengths are still our example sizes. Reply with yours if you have them. We’ll still measure on site.</p>' : ''}
+        <table style="border-collapse:collapse;width:100%;font-size:15px;line-height:1.4;">${rows}</table>
+        <p style="margin:20px 0;"><a href="${esc(link)}" style="display:inline-block;padding:12px 20px;background:#1d4ed8;color:#ffffff;text-decoration:none;border-radius:4px;font-weight:bold;">Open your design</a></p>
+        <p style="color:#555;">It’s a guide for now. We measure on site before anything is made.</p>`;
+}
+
+export function customerHtml(q: EnquiryInput, id: string | null, businessEmail: string, siteOrigin: string): string {
   const first = q.name.split(' ')[0] || q.name;
-  const what = KIND_TITLE[q.kind];
+  const next = q.design ? 'talk it through, arrange a site measure and work out your price' : `talk it through${q.kind !== 'heatpump' ? ' and arrange a site measure if needed' : ''}`;
+  const email = `<a href="mailto:${esc(businessEmail)}" style="color:#1d4ed8;">${esc(businessEmail)}</a>`;
   return `
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#333;">
       <div style="background:#1d4ed8;color:white;padding:28px;text-align:center;">
-        <h1 style="margin:0;font-size:22px;">Thanks, ${esc(first)} — we have your ${esc(what)}</h1>
+        <h1 style="margin:0;font-size:22px;">Thanks, ${esc(first)} — we have your ${esc(sentWhat(q))}</h1>
       </div>
       <div style="padding:28px;">
-        <p>We'll be in touch within one business day to talk it through${q.kind !== 'heatpump' ? ' and arrange a site measure if needed' : ''}.</p>
-        ${q.siteAddress ? `<p style="color:#555;">Site: ${esc([q.siteAddress, q.suburb, q.postcode].filter(Boolean).join(', '))}</p>` : ''}
-        <p>Need us sooner? Call <a href="tel:+6498288858" style="color:#1d4ed8;">09 828 8858</a> or email <a href="mailto:${esc(businessEmail)}" style="color:#1d4ed8;">${esc(businessEmail)}</a>.</p>
+        <p>We'll be in touch ${replyTime()} to ${next}.</p>
+        ${q.siteAddress ? `<p style="color:#555;">Site: ${esc([q.siteAddress, q.suburb, q.postcode].filter(Boolean).join(', '))}</p>` : ''}${q.design ? designHtml(q.design, !!q.customerPicture, siteOrigin) : ''}
+        <p>${isClosed() ? `Need us sooner? Email ${email}. We still answer emails over the break.` : `Need us sooner? Call <a href="tel:+6498288858" style="color:#1d4ed8;">09 828 8858</a> or email ${email}.`}</p>${
+          id ? `\n        <p style="color:#555;">Your reference is ${esc(id)}.</p>` : ''
+        }
         <p style="margin-top:28px;">Balustrading Concepts NZ<br><span style="color:#777;">661a Rosebank Road, Avondale, Auckland</span></p>
       </div>
     </div>`;
-}
-
-export async function sendEmail(env: Env, payload: Record<string, unknown>): Promise<boolean> {
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) return true;
-    console.error('Resend rejected the message', res.status, await res.text().catch(() => ''));
-  } catch (err) {
-    console.error('Resend could not be reached', String(err));
-  }
-  return false;
 }

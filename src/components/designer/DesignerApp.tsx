@@ -1,11 +1,11 @@
 /** The balustrade and fence designer: the drawing, and four steps beside it. */
 
-import { AVON_POST_GAP_MM, PROJECTS, STYLES, fromQuery, hasExampleSizes, heldBy, layout, inStyle, isMixed, metresText, newBarrierDesign, offerKey, tidy, toQuery, totalMm, type BarrierDesign, type Offered, type Project } from '@/barriers';
+import { AVON_POST_GAP_MM, PROJECTS, STYLES, USES, fromQuery, hasExampleSizes, heldBy, layout, inStyle, isMixed, metresText, newBarrierDesign, offerKey, sideStyles, tidy, toQuery, totalMm, useOf, type BarrierDesign, type Offered, type Project } from '@/barriers';
 import { ArrowLeft, ArrowRight, Minus, Plus, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { designPicture } from './picture';
+import { designPicture, emailPicture } from './picture';
 import PlanView from './PlanView';
 import FinishStep from './steps/FinishStep';
 import SendStep from './steps/SendStep';
@@ -19,14 +19,17 @@ const Viewer3D = lazy(() => import('./Viewer3D'));
 /** The site's own blue, for the plan and the picture that is sent. */
 const PRIMARY = '#1364cd';
 const KEPT = 'bcl-designer';
-/** Which ranges customers may pick. Balustrades are Unex only for now (Matt, 28 Dec 2026). The rest follow their own rule in src/barriers. */
+/**
+ * Which ranges customers may pick. Balustrades are Unex only for now (Matt, 28 Dec 2026), and Urban Group is not
+ * offered for anything: it is only in the Portal (Matt, 30 Dec 2026). The rest follow their own rule in src/barriers.
+ */
 const OFFERED: Offered = Object.fromEntries(
-  STYLES.filter((s) => s.supplier !== 'unex').flatMap((s) => (['deck', 'path'] as const).map((use) => [offerKey(s.id, use), false]))
+  STYLES.filter((s) => s.supplier !== 'unex').flatMap((s) => (s.supplier === 'urban' ? USES : (['deck', 'path'] as const)).map((use) => [offerKey(s.id, use), false]))
 );
 /** A design that was sent in with a range customers can't pick any more still opens as it was drawn. */
 function offeredWith(link: string): Offered {
   const sent = fromQuery(link, {});
-  return sent?.project === 'balustrade' ? { ...OFFERED, [offerKey(sent.style, sent.place)]: true } : OFFERED;
+  return sent ? { ...OFFERED, ...Object.fromEntries(sideStyles(sent).map((id) => [offerKey(id, useOf(sent)), true])) } : OFFERED;
 }
 const STEPS = ['Size', 'Style', 'Finish', 'Send'];
 const stepFrom = (text: string | null) => Math.min(STEPS.length, Math.max(1, Math.round(Number(text)) || 1));
@@ -122,6 +125,7 @@ const DesignerApp = () => {
     (extra?: [string, string][]) => designPicture(design, viewer.current?.capture(1400, 800) ?? null, { company: 'Design from balustrading.co.nz', primary: PRIMARY }, extra),
     [design]
   );
+  const customerPicture = useCallback(() => emailPicture(design, viewer.current?.capture(1120, 640) ?? null), [design]);
 
   const example = hasExampleSizes(design);
   /** The phone's bottom button: down to the form, then sends it once there's a name in it. */
@@ -241,7 +245,7 @@ const DesignerApp = () => {
             {step === 1 && <SizeStep design={design} offered={offered} change={change} switchProject={switchProject} active={active} setActive={setActive} />}
             {step === 2 && <StyleStep design={design} offered={offered} change={change} setActive={setActive} />}
             {step === 3 && <FinishStep design={design} change={change} />}
-            {step === 4 && <SendStep design={design} picture={picture} goTo={goTo} />}
+            {step === 4 && <SendStep design={design} picture={picture} customerPicture={customerPicture} goTo={goTo} />}
           </div>
 
           <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-border bg-background px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] lg:static lg:px-6">

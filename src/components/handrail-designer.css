@@ -18,7 +18,9 @@
   --warn-wash: #fff3d6;
   --num: "Barlow Semi Condensed", "Arial Narrow", "Open Sans", sans-serif;
   /* The site's fixed navigation bar. */
-  --nav: 96px;
+  /* The fixed header, and with the holiday banner over it. The page itself is already pushed down by the banner. */
+  --head: 96px;
+  --nav: calc(var(--head) + var(--holiday-banner-h, 0px));
 
   display: grid;
   grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
@@ -26,7 +28,7 @@
   align-items: start;
   max-width: 1380px;
   margin: 0 auto;
-  padding: calc(var(--nav) + 28px) 20px 56px;
+  padding: calc(var(--head) + 28px) 20px 56px;
   background: var(--paper);
   color: var(--ink);
   font-size: 15px;
@@ -226,7 +228,7 @@
 
 /* On a phone the questions are the page. The price and the way on stay at the bottom of the screen. */
 @media (max-width: 900px) {
-  .hrd { grid-template-columns: minmax(0, 1fr); gap: 0; padding: calc(var(--nav) + 18px) 16px 0; }
+  .hrd { grid-template-columns: minmax(0, 1fr); gap: 0; padding: calc(var(--head) + 18px) 16px 0; }
   .hrd:not(.at-1) .top { display: none; }
   .hrd .stage > svg { max-height: 58vh; }
   .hrd .price { grid-template-columns: minmax(0, 1fr); }

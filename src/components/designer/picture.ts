@@ -14,13 +14,20 @@ const PLAN_SCALE = 1.58;
 const FONT = 'Inter, Arial, sans-serif';
 
 /** The plan as SVG text. Drawn off the page, so it doesn't matter which view is showing. */
-function planSvg(d: BarrierDesign): string {
+function planSvg(d: BarrierDesign, size: { width: number; height: number }): string {
   const holder = document.createElement('div');
   const root = createRoot(holder);
-  flushSync(() => root.render(createElement(PlanView, { design: d, ...PLAN })));
+  flushSync(() => root.render(createElement(PlanView, { design: d, ...size })));
   const svg = holder.innerHTML;
   root.unmount();
   return svg;
+}
+
+/** The same plan, bigger for its picture: `scale` times the size it is laid out at. */
+function planImage(d: BarrierDesign, size: { width: number; height: number }, scale: number): Promise<HTMLImageElement> {
+  const [w, h] = [Math.round(size.width * scale), Math.round(size.height * scale)];
+  const sized = planSvg(d, size).replace(`width="${size.width}"`, `width="${w}"`).replace(`height="${size.height}"`, `height="${h}"`);
+  return loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`);
 }
 
 const loadImage = (src: string) =>
@@ -59,11 +66,8 @@ export async function designPicture(d: BarrierDesign, view: HTMLCanvasElement | 
     c.fillStyle = '#fff';
     c.fillRect(0, 0, W, canvas.height);
     if (view) c.drawImage(view, 0, 0, W, VIEW_H);
-    const svg = planSvg(d);
-    const [w, h] = [Math.round(PLAN.width * PLAN_SCALE), Math.round(PLAN.height * PLAN_SCALE)];
-    const sized = svg.replace(`width="${PLAN.width}"`, `width="${w}"`).replace(`height="${PLAN.height}"`, `height="${h}"`);
-    const plan = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`);
-    c.drawImage(plan, 20, VIEW_H + 20, w, h);
+    const plan = await planImage(d, PLAN, PLAN_SCALE);
+    c.drawImage(plan, 20, VIEW_H + 20, plan.width, plan.height);
     let y = VIEW_H + 56;
     const x = 810;
     c.fillStyle = company.primary;
@@ -91,6 +95,30 @@ export async function designPicture(d: BarrierDesign, view: HTMLCanvasElement | 
       if (y < canvas.height - 20) y = wrap(c, line, x, y, W - x - 20, 20) + 3;
     c.fillText('A guide only. It is measured on site before anything is made.', 24, canvas.height - 20);
     return canvas.toDataURL('image/jpeg', 0.86).split(',')[1] || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Laid out smaller still, so the letters and lengths can be read in an email on a phone. */
+const EMAIL_PLAN = { width: 380, height: 250 };
+const EMAIL_W = 1120;
+
+/** The picture in the customer's own email: the 3D view, and the plan under it to say which side is which. As above, or null. */
+export async function emailPicture(d: BarrierDesign, view: HTMLCanvasElement | null): Promise<string | null> {
+  try {
+    const canvas = document.createElement('canvas');
+    const c = canvas.getContext('2d');
+    if (!c) return null;
+    const plan = await planImage(d, EMAIL_PLAN, EMAIL_W / EMAIL_PLAN.width);
+    const top = view ? Math.round((view.height * EMAIL_W) / view.width) : 0;
+    canvas.width = EMAIL_W;
+    canvas.height = top + plan.height;
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, EMAIL_W, canvas.height);
+    if (view) c.drawImage(view, 0, 0, EMAIL_W, top);
+    c.drawImage(plan, 0, top, plan.width, plan.height);
+    return canvas.toDataURL('image/jpeg', 0.82).split(',')[1] || null;
   } catch {
     return null;
   }

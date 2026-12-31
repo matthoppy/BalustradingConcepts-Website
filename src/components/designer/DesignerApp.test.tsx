@@ -2,8 +2,9 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { STYLES } from "@/barriers";
 import DesignerApp from "./DesignerApp";
-import { answerBy } from "./enquiry";
+import { replyTime } from "@/content/holidayNotice";
 
 vi.mock("@marsidev/react-turnstile", () => ({
   Turnstile: ({ onSuccess }: { onSuccess: (token: string) => void }) => (
@@ -78,10 +79,10 @@ describe("DesignerApp", () => {
     expect(sent().design).toMatchObject({ format: 1, kind: "barrier", design: { style: "ascot", colour: "Karaka", sides: [{ lengthMm: 4250 }, { lengthMm: 3000 }] } });
   });
 
-  it("doesn't promise an answer in a day while the office is closed for the holidays", () => {
-    expect(answerBy("2026-12-28")).toBe("once we’re back from the holidays on Monday, 11 January 2027");
-    expect(answerBy("2026-12-22")).toBe("usually within one business day");
-    expect(answerBy("2027-01-11")).toBe("usually within one business day");
+  it("doesn't promise an answer in a few hours while the office is closed for the holidays", () => {
+    expect(replyTime("2026-12-28")).toBe("once we’re back from the holidays on Monday, 11 January 2027");
+    expect(replyTime("2026-12-22")).toBe("within a few hours");
+    expect(replyTime("2027-01-11")).toBe("within a few hours");
   });
   it("tells the office when the sizes are still the examples", async () => {
     open();
@@ -136,18 +137,37 @@ describe("DesignerApp", () => {
       expect(screen.getByRole("radio", { name: new RegExp(`^${wanted[0]}`) })).toBeChecked();
     }
   });
-  it("has every maker for a pool fence, by what they look like, and goes back to what was picked", async () => {
+  it("has Unex, Boundaryline and glass for a pool fence, by what they look like, and goes back to what was picked", async () => {
     open("?for=pool");
     await step(/style/i);
     expect(cards("Framed glass")).toEqual(starts(["Siena", "Spectra", "Avon"]));
     await look("Bars, flat top");
-    expect(cards("Bars, flat top")).toEqual(starts(["Ascot", "DuraPanel Delta", "DuraPanel Delta 35", "Premier", "Maximus"]));
-    await userEvent.click(screen.getByRole("radio", { name: /^Premier/ }));
-    expect(screen.getByText("Urban Group")).toBeInTheDocument();
+    expect(cards("Bars, flat top")).toEqual(starts(["Ascot", "DuraPanel Delta", "DuraPanel Delta 35"]));
+    await userEvent.click(screen.getByRole("radio", { name: /^DuraPanel Delta 35/ }));
+    expect(screen.getByText("Boundaryline")).toBeInTheDocument();
     await look("Frameless glass");
     expect(screen.queryByText("Made by")).not.toBeInTheDocument();
     await look("Bars, flat top");
-    expect(screen.getByRole("radio", { name: /^Premier/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /^DuraPanel Delta 35/ })).toBeChecked();
+  });
+  it.each(["pool", "boundary"])("doesn't offer Urban Group for a %s fence", async (job) => {
+    open(`?for=${job}`);
+    await step(/style/i);
+    const urban = STYLES.filter((s) => s.supplier === "urban").map((s) => s.name);
+    for (const card of within(screen.getByRole("radiogroup", { name: "Look" })).getAllByRole("radio")) {
+      await userEvent.click(card);
+      expect(screen.queryByText("Urban Group")).not.toBeInTheDocument();
+      for (const name of screen.getAllByRole("radio").map((r) => r.closest("label")!.querySelector(".font-bold")?.textContent)) expect(urban).not.toContain(name);
+    }
+  });
+  it("still opens an Urban Group fence that was sent in before, on every side it was on", async () => {
+    const { unmount } = open(link("for=boundary&sides=12000o&style=ug-fresno&high=1800&fix=top&on=lawn"));
+    await step(/style/i);
+    expect(screen.getByRole("radio", { name: /^Fresno/ })).toBeChecked();
+    unmount();
+    open(link("for=pool&sides=5000o-3000o&style=siena&styles=siena~ug-premier&high=1200&fix=top&on=timber"));
+    await step(/style/i);
+    expect(within(screen.getByRole("list", { name: "The style on each side" })).getAllByRole("listitem").map((x) => x.textContent)).toEqual(["A Siena", "B Premier"]);
   });
   it("puts a different style on each side of a pool fence, and sends which is where", async () => {
     open("?for=pool");

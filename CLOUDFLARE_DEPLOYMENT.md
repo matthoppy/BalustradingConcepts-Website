@@ -3,7 +3,7 @@
 This project runs entirely on Cloudflare Pages:
 - **Frontend**: Static React app served from Cloudflare Pages
 - **Backend API**: Cloudflare Pages Function at `functions/api/submit-contact-form.ts`
-- **Email**: Resend (called server-side from the Pages Function)
+- **Email**: Cloudflare Email Service, through the `balustrading-mailer` Worker in `mailer/`
 
 > The admin dashboard at `/admin` and the enquiry database are covered in
 > [docs/ADMIN_DASHBOARD.md](docs/ADMIN_DASHBOARD.md). The bindings it needs
@@ -12,7 +12,8 @@ This project runs entirely on Cloudflare Pages:
 ## Prerequisites
 
 1. A Cloudflare account with Pages enabled
-2. A Resend account with `balustrading.co.nz` verified as a sending domain
+2. `balustrading.co.nz` switched on under Email Service → Email Sending, and the mail
+   Worker deployed: `npx wrangler deploy -c mailer/wrangler.toml`
 3. A Cloudflare Turnstile widget configured for your production hostname
    (Dashboard → Turnstile → Add site)
 
@@ -28,13 +29,14 @@ This project runs entirely on Cloudflare Pages:
            ▼
 ┌─────────────────────┐
 │ Cloudflare Pages    │  <- functions/api/submit-contact-form.ts
-│     Function        │     (verifies Turnstile, calls Resend)
+│     Function        │     (verifies Turnstile, writes the emails)
 └──────────┬──────────┘
            │
-           │ POST https://api.resend.com/emails
+           │ MAILER service binding (wrangler.toml)
            ▼
 ┌─────────────────────┐
-│      Resend         │  <- Email delivery
+│ balustrading-mailer │  <- mailer/worker.js, sends through
+│      Worker         │     Cloudflare Email Service
 └─────────────────────┘
 ```
 
@@ -63,7 +65,6 @@ Production and Preview** environments:
 
 | Variable | Type | Value |
 |---|---|---|
-| `RESEND_API_KEY` | Secret | Your Resend API key (`re_...`) |
 | `TURNSTILE_SECRET_KEY` | Secret | Your Cloudflare Turnstile secret key (`0x...`) |
 
 These are server-only — they are bound to the Pages Function at request time
@@ -102,7 +103,8 @@ Cloudflare Pages will automatically:
 /
 ├── functions/
 │   └── api/
-│       └── submit-contact-form.ts   # Pages Function: reCAPTCHA + Resend
+│       └── submit-contact-form.ts   # Pages Function: Turnstile, emails
+├── mailer/                           # The Worker that sends the emails
 ├── src/                              # React application (frontend)
 │   ├── components/
 │   │   ├── Contact.tsx               # Inline contact form
@@ -120,7 +122,7 @@ Cloudflare Pages will automatically:
 Handles contact form submissions:
 - Server-side Turnstile verification
 - Keeps the enquiry for the admin dashboard when the D1 binding is present
-- Email delivery via the Resend REST API
+- Emails the office and the customer through Cloudflare Email Service
 - Optional photo attachment (base64-encoded)
 
 **Request body:**
@@ -140,9 +142,9 @@ Handles contact form submissions:
 ```
 
 **Responses:**
-- `200 { success: true }` — email queued with Resend
+- `200 { success: true }` — the enquiry was kept or emailed
 - `400 { error: "..." }` — invalid body or Turnstile verification failed
-- `502 { error: "Failed to send email" }` — Resend rejected the request
+- `502 { error: "Failed to send email" }` — the enquiry was neither kept nor emailed
 
 ## Local Development
 
@@ -160,28 +162,28 @@ npx wrangler pages dev dist --compatibility-date=2024-01-01
 Then set the secrets locally:
 
 ```bash
-npx wrangler pages secret put RESEND_API_KEY
 npx wrangler pages secret put TURNSTILE_SECRET_KEY
 ```
 
 ## Email Configuration
 
-Emails are sent via Resend from the Pages Function:
+The Pages Function writes the emails and the `balustrading-mailer` Worker sends them:
 - **From**: `Balustrading Concepts NZ <noreply@balustrading.co.nz>`
 - **To**: `admin@balustrading.co.nz`
 - **Subject**: `New Quote Request from [Name]`
 
 To change these settings, edit `functions/api/submit-contact-form.ts` and
-push — Cloudflare Pages will redeploy automatically.
+push — Cloudflare Pages will redeploy automatically. A new from address also goes in
+`mailer/wrangler.toml`, and that Worker is deployed by hand.
 
 ## Troubleshooting
 
 ### Contact form not working
 - Check the browser network tab — `/api/submit-contact-form` should return 200
-- Confirm `RESEND_API_KEY` and `TURNSTILE_SECRET_KEY` are set in Cloudflare Pages
+- Confirm `TURNSTILE_SECRET_KEY` is set in Cloudflare Pages
 - Check **Workers & Pages → your project → Functions → Logs** in Cloudflare for
   runtime errors
-- Verify `balustrading.co.nz` is a verified sending domain in Resend
+- Check the email under Email Service → Email Sending → `balustrading.co.nz`
 
 ### CAPTCHA verification failed
 - The Turnstile site key (`TURNSTILE_SITE_KEY` in `Contact.tsx` and
