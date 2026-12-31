@@ -20,7 +20,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn-ui (Radix). Vitest + jsdom for 
 - Backend: **Cloudflare Pages Function** at `functions/api/submit-contact-form.ts` (logic in `functions/_lib/enquiries.ts`).
   - Verifies Cloudflare Turnstile token via `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
   - Keeps the enquiry in D1 (`DB` binding) with the photo in KV (`FILES_KV`) for the admin dashboard; never fatal if unbound.
-  - Emails the office through Cloudflare (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement. An online design goes to the Portal first, so the office gets one email with its job number and a link to the job.
+  - Emails the office through Cloudflare (enquiry number in the subject, link to the dashboard) and sends the customer an acknowledgement. An online design goes to the Portal first, so the office gets one email with its job number and a link to the job. The customer's email shows their design: a small picture made on their device (`emailPicture`), what they chose, and a link that opens it. Its words and link come from the design, never from the form's text, so the form can't be used to email strangers.
 - **Supabase is not used.** The form used to call a Supabase Edge Function; that was removed in commit `00bd09c`.
 
 ## Admin dashboard (`/admin`)

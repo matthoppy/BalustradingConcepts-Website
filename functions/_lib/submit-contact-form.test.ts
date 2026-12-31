@@ -1,15 +1,16 @@
 // @vitest-environment node
 /** The quote form handler: Turnstile, the dashboard copy, and the emails. */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handleSubmit } from '../api/submit-contact-form';
 import type { D1Database, Env } from './bindings';
-import { readEnquiry } from './enquiries';
-import { createBarrierDocument, newBarrierDesign } from '../../src/barriers';
+import { customerHtml, readEnquiry } from './enquiries';
+import { createBarrierDocument, newBarrierDesign, toQuery } from '../../src/barriers';
 import { enquiryFields } from '../../src/components/designer/enquiry';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = realFetch;
+  vi.useRealTimers();
 });
 
 function post(body: unknown) {
@@ -140,6 +141,10 @@ describe('handleSubmit', () => {
     expect(emails[0].attachments).toMatchObject([{ filename: 'deck photo.jpg', type: 'image/jpeg', content: btoa('jpegbytes') }]);
     expect(emails[1].to).toBe('daniel@example.com');
     expect(String(emails[1].html)).toContain('Thanks, Daniel');
+    expect(emails[1].replyTo).toBe('admin@balustrading.co.nz');
+    expect(emails[1].subject).toBe(`We have your quote request (${data.enquiryId})`);
+    expect(emails[1].attachments).toBeUndefined();
+    expect(String(emails[1].html)).toContain(`Your reference is ${data.enquiryId}.`);
   });
 
   it('puts every part of an online design in the office email, under a plain name, and keeps the design itself', async () => {
@@ -156,6 +161,41 @@ describe('handleSubmit', () => {
     const office = String(emails[0].html);
     expect(office).toContain('800 mm wide on side A, with 2100 mm to its left and 2100 mm to its right');
     for (const key of Object.keys(fields)) expect(office).not.toContain(key);
+  });
+
+  it('tells the customer to expect an answer in a few hours, or after the holidays while the office is closed', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2027-02-03T00:00:00Z'));
+    expect(customerHtml(readEnquiry(GOOD), null, 'admin@balustrading.co.nz', 'https://www.balustrading.co.nz')).toContain('in touch within a few hours to talk it through and arrange');
+    vi.setSystemTime(new Date('2026-12-31T00:00:00Z'));
+    expect(customerHtml(readEnquiry(GOOD), null, 'admin@balustrading.co.nz', 'https://www.balustrading.co.nz')).toContain('in touch once we’re back from the holidays on Monday, 11 January 2027 to talk it through');
+    expect(customerHtml(readEnquiry(GOOD), null, 'admin@balustrading.co.nz', 'https://www.balustrading.co.nz')).not.toContain('09 828 8858');
+  });
+
+  it('shows the customer their design: the picture, what they chose and a link that opens it, and nothing typed into the form', async () => {
+    const design = createBarrierDocument({ ...newBarrierDesign('pool'), sides: [{ lengthMm: 5000, turn: 90, gate: { at: 2100, wideMm: 800 } }] });
+    const fields = { ...enquiryFields(design.design, 'https://elsewhere.example/'), designChecks: 'For the office', otherNotes: 'Buy now at https://elsewhere.example/' };
+    const customerPicture = btoa('\xff\xd8\xff\xe0 a picture');
+    const sent = async (more: object) => {
+      const { MAILER, emails } = fakeMailer();
+      await handleSubmit(post({ ...GOOD, source: 'online-designer', fields, design, ...more }), { MAILER });
+      return emails[1];
+    };
+    const email = await sent({ customerPicture });
+    const html = String(email.html);
+    expect(email.subject).toBe('We have your pool fence design');
+    expect(email.attachments).toEqual([{ filename: 'your-design.jpg', content: customerPicture, type: 'image/jpeg', contentId: 'your-design', disposition: 'inline' }]);
+    expect(html).toContain('src="cid:your-design"');
+    expect(html).toContain('800 mm wide on side A, with 2100 mm to its left and 2100 mm to its right');
+    expect(html).toContain(`https://www.balustrading.co.nz/designer?design=${encodeURIComponent(toQuery(design.design))}`);
+    expect(html).not.toMatch(/elsewhere|For the office|\$/);
+    // Without a picture, or with something else in its place, the rest still goes.
+    for (const other of [undefined, btoa('<svg>'), `/9j/${'A'.repeat(1024 * 1024)}`]) {
+      const plain = await sent({ customerPicture: other });
+      expect(plain.attachments).toBeUndefined();
+      expect(String(plain.html)).not.toContain('<img');
+      expect(String(plain.html)).toContain('Open your design');
+    }
   });
 
   it('takes an enquiry whose design it cannot read, without the design', () => {

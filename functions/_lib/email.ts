@@ -14,8 +14,8 @@ export interface Email {
   replyTo?: string;
   subject: string;
   html: string;
-  /** `content` is base64. */
-  attachments?: { filename: string; content: string; type: string }[];
+  /** `content` is base64. One with a `contentId` is shown in the email, where the html has `src="cid:<contentId>"`. */
+  attachments?: { filename: string; content: string; type: string; contentId?: string }[];
 }
 
 const ADDRESS = /^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+$/;
@@ -61,7 +61,7 @@ async function viaCloudflare(mailer: NonNullable<Env['MAILER']>, email: Email): 
         attachments: email.attachments?.map((file) => ({
           ...file,
           type: /^[\w.+-]+\/[\w.+-]+$/.test(file.type) ? file.type : 'application/octet-stream',
-          disposition: 'attachment',
+          disposition: file.contentId ? 'inline' : 'attachment',
         })),
       }),
     });
@@ -84,7 +84,7 @@ async function viaResend(key: string, email: Email): Promise<boolean> {
         reply_to: email.replyTo,
         subject: email.subject,
         html: email.html,
-        attachments: email.attachments?.map(({ filename, content }) => ({ filename, content })),
+        attachments: email.attachments?.map(({ filename, content, contentId }) => ({ filename, content, content_id: contentId })),
       }),
     });
     if (res.ok) return true;

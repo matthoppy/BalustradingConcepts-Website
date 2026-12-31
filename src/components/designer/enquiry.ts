@@ -1,12 +1,5 @@
 /** What the office is sent with a design, in words. The design itself goes beside it. */
 import { computeBarrier, hasExampleSizes, layout, PROJECT_NAMES, summaryRows, totalMm, type BarrierDesign } from '../../barriers';
-import { formatNoticeDate, holidayNotice, nzToday } from '../../content/holidayNotice';
-
-/** When to expect an answer: not while the office is closed for the holidays. */
-export const answerBy = (today = nzToday()): string =>
-  today >= holidayNotice.closedFrom && today < holidayNotice.reopens
-    ? `once we’re back from the holidays on ${formatNoticeDate(holidayNotice.reopens)}`
-    : 'usually within one business day';
 
 /** Labels for these are in functions/_lib/enquiries.ts and src/admin/enquiries.ts. */
 export function enquiryFields(d: BarrierDesign, link: string): Record<string, string> {
