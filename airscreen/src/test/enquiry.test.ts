@@ -47,7 +47,7 @@ describe("enquiry", () => {
     expect(res.status).toBe(200);
   });
 
-  it("emails sales through Cloudflare Email Sending", async () => {
+  it("emails info@ through Cloudflare Email Sending", async () => {
     const calls: { url: string; body: Record<string, unknown> }[] = [];
     const original = globalThis.fetch;
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -63,7 +63,7 @@ describe("enquiry", () => {
       expect(calls).toHaveLength(1);
       expect(calls[0].url).toBe("https://api.cloudflare.com/client/v4/accounts/acct/email/sending/send");
       expect(calls[0].body).toMatchObject({
-        to: "sales@leeside.co.nz",
+        to: "info@leeside.co.nz",
         from: { address: "noreply@leeside.co.nz", name: "Leeside" },
         reply_to: "t@example.com",
         subject: "Leeside enquiry from Test",

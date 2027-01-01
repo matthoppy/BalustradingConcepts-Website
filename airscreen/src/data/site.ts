@@ -2,7 +2,7 @@ export const site = {
   name: "Leeside",
   tagline: "Designed to conceal.",
   descriptor: "Architectural heat pump screens",
-  email: "sales@leeside.co.nz",
+  email: "info@leeside.co.nz",
   location: "Auckland, New Zealand",
 };
 

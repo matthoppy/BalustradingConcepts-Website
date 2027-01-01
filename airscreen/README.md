@@ -29,7 +29,7 @@ Cloudflare Pages project `airscreen`, root directory `airscreen`, build `npm run
 
 Until `VITE_LIVE=1` is set the form sends nothing and search engines are told to stay away (`noindex`). Keep `noindex` until launch is approved. Do not attach `leeside.co.nz` as a custom domain until then.
 
-Enquiries go to a Pages Function at `/api/enquiry`, which emails `sales@leeside.co.nz` through Cloudflare Email Sending. Pages Functions cannot use a `send_email` binding, so the function calls the Email Sending REST API.
+Enquiries go to a Pages Function at `/api/enquiry`, which emails `info@leeside.co.nz` through Cloudflare Email Sending. Pages Functions cannot use a `send_email` binding, so the function calls the Email Sending REST API.
 
 ### What to set in Cloudflare
 
@@ -41,7 +41,7 @@ Leave Microsoft 365 mail alone: the MX on `leeside.co.nz` stays pointed at Outlo
    - `TURNSTILE_SECRET_KEY` — optional; only if you also set the site key below
 3. Optional spam check: create a Turnstile widget for `leeside.co.nz` and `*.airscreen-yjk.pages.dev`. Set build variable `VITE_TURNSTILE_SITE_KEY` to the site key, and secret `TURNSTILE_SECRET_KEY` to the secret. If the site key is missing, the form uses a honeypot only.
 4. When you are ready to send: set `VITE_LIVE=1` (build) and `ENQUIRY_LIVE=1` (runtime) on Production, then redeploy. Preview stays off unless you set those there too.
-5. Send a test enquiry and check it arrives at `sales@leeside.co.nz`. Reply-To is the customer's email. From is `Leeside <noreply@leeside.co.nz>`. On the Workers Free plan, first add `sales@leeside.co.nz` as a verified destination address.
+5. Send a test enquiry and check it arrives at `info@leeside.co.nz`. Reply-To is the customer's email. From is `Leeside <noreply@leeside.co.nz>`. On the Workers Free plan, first add `info@leeside.co.nz` as a verified destination address.
 
 `ACCOUNT_ID` is already in `wrangler.toml`. After changing env vars, retry the deployment. Pages Functions cannot bind `send_email`; the function calls the Email Sending REST API instead.
 

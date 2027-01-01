@@ -1,5 +1,5 @@
 /**
- * POST /api/enquiry: emails a Leeside enquiry to sales.
+ * POST /api/enquiry: emails a Leeside enquiry to info@.
  *
  * Pages Functions cannot use a send_email binding, so this calls Cloudflare
  * Email Sending's REST API. Nothing is sent unless ENQUIRY_LIVE=1.
@@ -19,7 +19,7 @@ interface Env {
   TURNSTILE_SECRET_KEY?: string;
 }
 
-const TO = "sales@leeside.co.nz";
+const TO = "info@leeside.co.nz";
 const FROM = { address: "noreply@leeside.co.nz", name: "Leeside" };
 const MAX_BODY = 3_500_000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
