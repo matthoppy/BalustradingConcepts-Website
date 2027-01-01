@@ -12,15 +12,10 @@ export function Footer() {
             <br />
             {site.tagline}
           </p>
-          <p>
-            By <a href={site.companyUrl}>{site.company}</a>
-          </p>
         </div>
         <address>
-          <a href={site.phoneHref}>{site.phone}</a>
           <a href={`mailto:${site.email}`}>{site.email}</a>
-          <span>{site.address}</span>
-          <span>{site.hours}</span>
+          <span>{site.location}</span>
         </address>
         <nav aria-label="Footer">
           <a href="/louvre">Leeside Louvre</a>

@@ -22,7 +22,7 @@ const copy = {
     points: [
       ["Hides the most", "The gaps are slim, so from the path you mostly see slats."],
       ["Goes with battens", "Upright lines sit well beside batten screens, fencing and vertical cladding."],
-      ["Gaps set for your unit", "Slat is the newer of the two. We settle the final gap with your heat pump in mind before we make it."],
+      ["Slim, even gaps", "The slats sit close together, with a slim gap between each one."],
     ],
     facts: ["Flat slats on the front and both sides", "Lid slopes slightly so water runs off", "Same lift-off front and lid as the Louvre"],
     other: { href: "/louvre", label: "Louvre", text: "Prefer level lines and wider gaps? Have a look at" },

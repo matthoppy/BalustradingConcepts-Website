@@ -7,11 +7,11 @@ export function Thanks() {
         <h1>{isLive ? "Got it, thanks" : "That's how it ends"}</h1>
         <p className="lead">
           {isLive
-            ? "We'll check your model and size, then come back to you with a written price."
-            : "This is a preview, so nothing was sent. Once the site is live, the enquiry goes to the office and the customer gets an email to say we have it."}
+            ? "We'll confirm the size, then come back to you with a written price."
+            : "This is a preview, so nothing was sent. Once the site is live, the enquiry goes to Leeside and we get back to you by email."}
         </p>
         <p>
-          In a hurry? Call <a href={site.phoneHref}>{site.phone}</a>, {site.hours}.
+          Email <a href={`mailto:${site.email}`}>{site.email}</a> if you need to add anything.
         </p>
         <p>
           <a href="/">Back to the start</a>
@@ -26,11 +26,11 @@ export function Privacy() {
     <section className="section section-first simple">
       <div className="wrap">
         <h1>Privacy</h1>
-        <p>Leeside is by Balustrading Concepts. This is what happens to what you give us.</p>
+        <p>Leeside, Auckland, New Zealand. This is what happens to what you give us.</p>
         <h2>When you send an enquiry</h2>
         <p>
-          We get your name, phone, email, suburb, your heat pump's details and any photos you add. We use them to size and price your cover and to get back to you. They're kept in our
-          enquiry system and our email. We don't sell them or add you to a mailing list.
+          We get your name, phone, email, suburb, your heat pump's details and any photos you add. We use them to size and price your cover and to get back to you. They arrive in our
+          email. We don't sell them or add you to a mailing list.
         </p>
         <h2>When you snap the label</h2>
         <p>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { powdercoatColours } from "../../../src/data/heatPumpCovers";
 import { colours, louvres, sizeCode, sizes } from "../data/covers";
+import { powdercoatColours } from "../data/powdercoatColours";
 
 describe("cover sizes", () => {
   it("are the ones on the sizes sheet", () => {
@@ -17,10 +17,8 @@ describe("cover sizes", () => {
   });
 });
 
-// The same colours are on balustrading.co.nz. If one changes there, it has to change here.
-// Its sizes are still the older six; compare those here too once that page changes over.
-describe("covers match balustrading.co.nz", () => {
-  it("colours", () => {
+describe("cover colours", () => {
+  it("match the powder-coat list kept with this site", () => {
     expect(colours.map(({ name, hex }) => ({ name, hex }))).toEqual(powdercoatColours);
   });
 });

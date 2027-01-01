@@ -1,5 +1,5 @@
 // Photos are shrunk on the phone before they go anywhere, and joined into one
-// picture because the enquiry inbox takes a single file.
+// picture so the enquiry email carries a single attachment.
 
 export interface Photo {
   id: string;

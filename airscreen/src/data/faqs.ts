@@ -7,7 +7,7 @@ export interface Faq {
 export const faqs: Faq[] = [
   {
     q: "Will it stop my heat pump working properly?",
-    a: "Air has to get in and out, so the size and the gaps matter. The louvres and slats leave open gaps, the back stays open, and we check your model's clearances before we make anything. If a cover won't suit your unit, or where it sits, we'll tell you.",
+    a: "The back of the cover is open, there are gaps between the louvres or slats, and the front panel lifts off for servicing. Check your heat pump's installation manual for the clearance the maker asks for around the outdoor unit.",
   },
   {
     q: "Can it still be serviced?",

@@ -3,8 +3,7 @@ import { AXIS_NAMES, dimsText, fitCover } from "./fit";
 import { joinPhotos, type Photo } from "./photos";
 import type { Selection } from "./store";
 
-/** The Balustrading Concepts enquiry inbox: keeps it in the dashboard and emails the office. */
-const ENDPOINT = "https://www.balustrading.co.nz/api/submit-contact-form";
+const ENDPOINT = "/api/enquiry";
 
 export interface Contact {
   name: string;
@@ -32,7 +31,7 @@ export function coverText(selection: Selection, withCode = false): string {
   return `Size ${fit.size.name}${code}, ${dimsText(fit.cover)}${fit.size.toOrder ? ", made to order" : ""}`;
 }
 
-/** The enquiry in the shape the office dashboard already understands (kind "heatpump"). */
+/** The enquiry as the Pages Function emails it to sales. */
 export function buildEnquiry(selection: Selection, contact: Contact, photoCount: number) {
   const { unit } = selection;
   const notes = [
@@ -77,14 +76,24 @@ export function buildEnquiry(selection: Selection, contact: Contact, photoCount:
     phone: contact.phone,
     email: contact.email,
     message,
-    kind: "heatpump" as const,
     source: "leeside",
     fields,
   };
 }
 
-export async function sendEnquiry(selection: Selection, contact: Contact, photos: Photo[], captchaToken: string) {
-  const body = { ...buildEnquiry(selection, contact, photos.length), captchaToken, photo: await joinPhotos(photos) };
+export async function sendEnquiry(
+  selection: Selection,
+  contact: Contact,
+  photos: Photo[],
+  captchaToken: string,
+  honeypot: string,
+) {
+  const body = {
+    ...buildEnquiry(selection, contact, photos.length),
+    captchaToken,
+    company: honeypot,
+    photo: await joinPhotos(photos),
+  };
   const res = await fetch(ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

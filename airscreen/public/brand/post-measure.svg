@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label="Snap the label. We'll find the size.">
+  <rect width="1080" height="1350" fill="#1d2123"/>
+  <g transform="translate(72 72) scale(0.72)" fill="#f8faf9">
+    <path d="M0 0h98v14h-98zM0 28h42v14h-42zM0 56h42v14h-42zM0 84h42v14h-42zM56 28h14v70h-14zM84 28h14v70h-14z"/>
+  </g>
+  <text x="168" y="128" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="42" font-weight="700" letter-spacing="6">LEESIDE</text>
+  <text x="72" y="320" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="84" font-weight="700">Snap the label.</text>
+  <text x="72" y="420" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="84" font-weight="700">We'll find</text>
+  <text x="72" y="520" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="84" font-weight="700">the size.</text>
+  <text x="72" y="640" fill="#c8cfcd" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="34">It's the sticker on the side of the outdoor unit,</text>
+  <text x="72" y="690" fill="#c8cfcd" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="34">near the pipes. Or measure it: across, out</text>
+  <text x="72" y="740" fill="#c8cfcd" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="34">from the house, and up.</text>
+  <rect x="0" y="1080" width="1080" height="270" fill="#c5ccc9"/>
+  <g stroke="#1d2123" stroke-width="3">
+    <path d="M40 1080v90M160 1080v50M280 1080v50M400 1080v50M520 1080v90M640 1080v50M760 1080v50M880 1080v50M1000 1080v90"/>
+  </g>
+  <text x="40" y="1220" fill="#1d2123" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="28">900</text>
+  <text x="500" y="1220" fill="#1d2123" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="28">940</text>
+  <text x="980" y="1220" fill="#1d2123" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="28">960</text>
+</svg>

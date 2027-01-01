@@ -94,7 +94,7 @@ export function SizeLineup() {
       </div>
       <p className="small">
         Side to side × out from the house × ground to the top, in mm. {MEASURED_IN_PLACE} Bigger than these, or a tricky spot?{" "}
-        <a href={site.phoneHref}>Call us</a> or <a href="#enquire">send a photo</a>, and we'll make one to measure.
+        <a href={`mailto:${site.email}`}>Email us</a> or <a href="#enquire">send a photo</a>, and we'll make one to measure.
       </p>
     </>
   );
