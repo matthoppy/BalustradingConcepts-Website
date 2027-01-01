@@ -73,6 +73,7 @@ export function Design({ name }: { name: DesignName }) {
               {c.facts.map((f) => (
                 <li key={f}>{f}</li>
               ))}
+              <li>5-year warranty on the cover</li>
             </ul>
           </div>
         </div>
