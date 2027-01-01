@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label="Leeside Louvre label">
+  <rect width="1080" height="1350" fill="#d9dedc"/>
+  <rect x="90" y="220" width="900" height="910" rx="28" fill="#1d2123"/>
+  <circle cx="150" cy="280" r="14" fill="#d9dedc"/>
+  <circle cx="930" cy="280" r="14" fill="#d9dedc"/>
+  <circle cx="150" cy="1070" r="14" fill="#d9dedc"/>
+  <circle cx="930" cy="1070" r="14" fill="#d9dedc"/>
+  <g transform="translate(150 340)" fill="#f8faf9">
+    <path d="M0 0h98v14h-98zM28 28h42v14h-42zM28 56h42v14h-42zM28 84h42v14h-42zM0 28h14v70h-14zM84 28h14v70h-14z"/>
+  </g>
+  <text x="270" y="410" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="52" font-weight="600">Leeside Louvre</text>
+  <line x1="150" y1="470" x2="930" y2="470" stroke="#3a4144" stroke-width="2"/>
+  <text x="150" y="540" fill="#aab3b0" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="32">Size</text>
+  <text x="340" y="540" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="32" font-weight="600">M, HP1100-875L</text>
+  <line x1="150" y1="575" x2="930" y2="575" stroke="#3a4144" stroke-width="2"/>
+  <text x="150" y="645" fill="#aab3b0" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="32">Outside</text>
+  <text x="340" y="645" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="32" font-weight="600">1100 × 500 × 875 mm</text>
+  <line x1="150" y1="680" x2="930" y2="680" stroke="#3a4144" stroke-width="2"/>
+  <text x="150" y="750" fill="#aab3b0" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="32">Colour</text>
+  <text x="340" y="750" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="32" font-weight="600">Ironsand</text>
+  <line x1="150" y1="785" x2="930" y2="785" stroke="#3a4144" stroke-width="2"/>
+  <text x="150" y="855" fill="#aab3b0" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="32">Made for</text>
+  <text x="340" y="855" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="32" font-weight="600">MUZ-AP50VG</text>
+  <text x="150" y="980" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="30">The front and the lid lift off for servicing.</text>
+  <text x="150" y="1025" fill="#f8faf9" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="30">Leeside, Auckland · info@leeside.co.nz</text>
+</svg>

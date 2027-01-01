@@ -1,21 +1,19 @@
 export const site = {
   name: "Leeside",
-  tagline: "Designed to conceal. Engineered to breathe.",
+  tagline: "Designed to conceal.",
   descriptor: "Architectural heat pump screens",
-  company: "Balustrading Concepts",
-  companyUrl: "https://www.balustrading.co.nz",
-  phone: "09 828 8858",
-  phoneHref: "tel:+6498288858",
-  email: "admin@balustrading.co.nz",
-  address: "661a Rosebank Road, Auckland",
-  hours: "Monday to Friday, 7:00 am to 2:30 pm",
+  email: "info@leeside.co.nz",
+  location: "Auckland, New Zealand",
 };
 
-/** Set VITE_SITE_URL once the site has its own domain. */
-export const siteUrl = (import.meta.env.VITE_SITE_URL ?? "https://airscreen-yjk.pages.dev").replace(/\/$/, "");
+/** Canonical site address. Override with VITE_SITE_URL only if you need a different host in a one-off build. */
+export const siteUrl = (import.meta.env.VITE_SITE_URL ?? "https://leeside.co.nz").replace(/\/$/, "");
 
 /**
  * Off until the site is approved to go live: the form then checks everything
  * but sends nothing, and says so. VITE_LIVE=1 at build time turns it on.
  */
 export const isLive = import.meta.env.VITE_LIVE === "1";
+
+/** Public Turnstile site key. Leave unset to rely on the honeypot alone. */
+export const turnstileSiteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY ?? "").trim();

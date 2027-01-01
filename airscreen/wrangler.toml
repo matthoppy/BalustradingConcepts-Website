@@ -1,7 +1,12 @@
 # Leeside website: its own Cloudflare Pages project, built from this folder.
+# The Pages project name stays `airscreen` so existing deploys keep working.
 name = "airscreen"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
+
+# Cloudflare account that owns Email Sending. Not a secret.
+[vars]
+ACCOUNT_ID = "5e3acc2fe5882999a951630ffd6eb59d"
 
 # Reads the model number off a photo of the heat pump's label (functions/api/read-label.ts).
 [ai]

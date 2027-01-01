@@ -1,14 +1,11 @@
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useRef, useState, type FormEvent } from "react";
 import { colours } from "../data/covers";
-import { isLive, site } from "../data/site";
+import { isLive, site, turnstileSiteKey } from "../data/site";
 import { coverText, sendEnquiry, sizeSource, type Contact } from "../lib/enquiry";
 import { dimsText } from "../lib/fit";
 import { useStore, type Selection } from "../lib/store";
 import { PhotoButton, PhotoList } from "./Photos";
-
-/** The balustrading.co.nz widget. This site's address has to be added to it before going live. */
-const TURNSTILE_SITE_KEY = "0x4AAAAAADOAJJhmHWvuf7PX";
 
 export function EnquiryForm() {
   const store = useStore();
@@ -17,6 +14,7 @@ export function EnquiryForm() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const captcha = useRef<TurnstileInstance>(null);
+  const useTurnstile = isLive && Boolean(turnstileSiteKey);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -31,17 +29,18 @@ export function EnquiryForm() {
       quantity: get("quantity"),
       notes: get("notes"),
     };
+    const honeypot = String(data.get("company") ?? "").trim();
     setError("");
     if (isLive) {
-      if (!token) return setError("Tick the box above the button first.");
+      if (useTurnstile && !token) return setError("Tick the box above the button first.");
       setSending(true);
       try {
-        await sendEnquiry(store, contact, photos, token);
+        await sendEnquiry(store, contact, photos, token ?? "", honeypot);
       } catch (err) {
         setSending(false);
         setToken(null);
         captcha.current?.reset();
-        return setError(`${err instanceof Error ? err.message : "It didn't send."} Try again, or call us on ${site.phone}.`);
+        return setError(`${err instanceof Error ? err.message : "It didn't send."} Try again, or email ${site.email}.`);
       }
     }
     window.location.assign("/thanks");
@@ -131,11 +130,15 @@ export function EnquiryForm() {
           <span>Anything else</span>
           <textarea name="notes" rows={4} maxLength={1500} placeholder="Wall brackets, tight access, a deadline…" />
         </label>
+        <label className="hp" aria-hidden="true">
+          <span>Company</span>
+          <input name="company" tabIndex={-1} autoComplete="off" />
+        </label>
       </div>
 
-      {isLive ? (
-        <Turnstile ref={captcha} siteKey={TURNSTILE_SITE_KEY} onSuccess={setToken} onExpire={() => setToken(null)} options={{ theme: "light" }} />
-      ) : (
+      {useTurnstile ? (
+        <Turnstile ref={captcha} siteKey={turnstileSiteKey} onSuccess={setToken} onExpire={() => setToken(null)} options={{ theme: "light" }} />
+      ) : isLive ? null : (
         <p className="preview-note">Preview: this form works, but nothing is sent yet.</p>
       )}
       <div aria-live="polite">{error && <p className="error">{error}</p>}</div>

@@ -29,7 +29,7 @@ export function Home() {
           <div className="designs">
             <article>
               <a href="/louvre" className="designs-picture">
-                <Picture {...detail} name="detail-louvre" alt="Close view of the angled louvre blades and lid of an Leeside Louvre" />
+                <Picture {...detail} name="detail-louvre" alt="Close view of the angled louvre blades and lid of a Leeside Louvre" />
               </a>
               <h3>
                 <Mark kind="louvre" className="inline-mark" />
@@ -40,7 +40,7 @@ export function Home() {
             </article>
             <article>
               <a href="/slat" className="designs-picture">
-                <Picture {...detail} name="detail-slat" alt="Close view of the upright slats and lid of an Leeside Slat" />
+                <Picture {...detail} name="detail-slat" alt="Close view of the upright slats and lid of a Leeside Slat" />
               </a>
               <h3>
                 <Mark kind="slat" className="inline-mark" />
@@ -48,6 +48,22 @@ export function Home() {
               </h3>
               <p>Upright slats with slim, even gaps. The more closed-in look, and a good match for battens, fencing and vertical cladding.</p>
               <a href="/slat">More about Slat</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="coming-soon">
+        <div className="wrap">
+          <h2>Coming soon</h2>
+          <div className="soon">
+            <article>
+              <h3>Gas bottle covers</h3>
+              <p>Coming soon.</p>
+            </article>
+            <article>
+              <h3>Storage boxes</h3>
+              <p>Coming soon.</p>
             </article>
           </div>
         </div>

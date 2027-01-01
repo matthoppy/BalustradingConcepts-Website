@@ -6,7 +6,7 @@ const says = [
   ["Snap the label and we'll work out your size.", "Leverage our intelligent sizing solution."],
   ["The front lifts off for a service.", "Seamless access for ongoing maintenance needs."],
   ["Up close, you'll see a little of the unit.", "Completely invisible, guaranteed."],
-  ["We check your model before we make it.", "Fits every heat pump on the market."],
+  ["We confirm the size with you before we make it.", "Fits every heat pump on the market."],
 ];
 
 const palette = [
@@ -24,7 +24,7 @@ export function Brand() {
           <h1>Brand guide</h1>
           <Wordmark className="brand-word" />
           <p>
-            {site.descriptor}. {site.tagline} By {site.company}.
+            {site.descriptor}. {site.tagline}
           </p>
         </div>
       </section>
@@ -104,15 +104,10 @@ export function Brand() {
           </div>
           <div className="brand-grid">
             <div>
-              <div className="brand-tile section-white">
-                <img src="/brand/leeside-logo-endorsed-ink.svg" alt="Leeside by Balustrading Concepts" />
-              </div>
-              <h3>With the company name</h3>
-              <p>Quotes, invoices, signs and ads. At least 40 px high on screen or 14 mm in print, so the small line stays readable.</p>
-            </div>
-            <div>
               <h3>Give it room</h3>
               <p>Keep a gap around it as tall as two bars of the mark.</p>
+            </div>
+            <div>
               <h3>Smallest size</h3>
               <p>21 px high on screen, 6 mm high in print. Any smaller, use the mark by itself.</p>
             </div>
@@ -197,10 +192,10 @@ export function Brand() {
         <div className="wrap">
           <h2>Out in the world</h2>
           <div className="uses">
-            <img src="/brand/post-louvre.jpg" alt="Post: Same heat pump, half bare and half covered" loading="lazy" width={1080} height={1350} />
-            <img src="/brand/post-measure.jpg" alt="Post: Snap the label, white on ink" loading="lazy" width={1080} height={1350} />
-            <img src="/brand/post-slat.jpg" alt="Post: Leeside Slat" loading="lazy" width={1080} height={1350} />
-            <img src="/brand/label.jpg" alt="Label for the inside of the cover, with size, colour and phone number" loading="lazy" width={1080} height={1350} />
+            <img src="/brand/post-louvre.svg" alt="Post: Same heat pump, half bare and half covered" loading="lazy" width={1080} height={1350} />
+            <img src="/brand/post-measure.svg" alt="Post: Snap the label, white on ink" loading="lazy" width={1080} height={1350} />
+            <img src="/brand/post-slat.svg" alt="Post: Leeside Slat" loading="lazy" width={1080} height={1350} />
+            <img src="/brand/label.svg" alt="Label for the inside of the cover, with size and colour" loading="lazy" width={1080} height={1350} />
           </div>
           <h3 style={{ marginTop: 32 }}>Logo files</h3>
           <div className="downloads">

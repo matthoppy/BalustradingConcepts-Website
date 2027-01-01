@@ -24,7 +24,7 @@ interface Store extends Selection {
 }
 
 const empty: Selection = { method: "photo", unit: null, measured: [], model: "", design: "Louvre", colour: "Black" };
-const KEY = "airscreen-selection";
+const KEY = "leeside-selection";
 const StoreContext = createContext<Store | null>(null);
 
 /** What the visitor has picked so far. Kept for the visit so it follows them from page to page. */

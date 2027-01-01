@@ -50,9 +50,9 @@ export function Hero() {
       </div>
       <div className="wrap hero-text">
         <h1>
-          Designed to conceal. <span>Engineered to breathe.</span>
+          Designed to conceal.
         </h1>
-        <p>{site.descriptor} in powder-coated aluminium, by {site.company}. Two designs, five sizes, or made to fit yours.</p>
+        <p>{site.descriptor} in powder-coated aluminium. Two designs, five sizes, or made to fit yours.</p>
         <div className="hero-actions">
           <a className="button" href="#fit">
             Find my size

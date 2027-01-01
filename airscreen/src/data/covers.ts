@@ -1,5 +1,4 @@
-// The cover range. balustrading.co.nz still lists the six older sizes; when it
-// changes over, src/test/covers.test.ts goes back to comparing the two lists.
+// The cover range.
 
 export type DesignName = "Louvre" | "Slat";
 
